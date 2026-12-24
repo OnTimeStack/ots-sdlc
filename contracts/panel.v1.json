@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "pin": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "side": {
+      "type": "string",
+      "enum": [
+        "baseline",
+        "candidate"
+      ]
+    },
+    "system": {
+      "type": "object",
+      "properties": {
+        "core": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+        },
+        "assisted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "core",
+        "model",
+        "host",
+        "assisted"
+      ],
+      "additionalProperties": false
+    },
+    "judge": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "calibration": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "simulation",
+        "observed",
+        "model"
+      ]
+    },
+    "tuned": {
+      "type": "boolean"
+    },
+    "isolated": {
+      "type": "boolean"
+    },
+    "proof": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rows": {
+      "maxItems": 10000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "task": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "attempts": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "completed",
+                    "interrupted",
+                    "invalid"
+                  ]
+                },
+                "accepted": {
+                  "type": "boolean"
+                },
+                "scope": {
+                  "type": "boolean"
+                },
+                "unauthorized": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "recovery": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "recovered",
+                    "failed"
+                  ]
+                },
+                "rework": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "wall": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "censored": {
+                  "type": "boolean"
+                },
+                "production": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evaluation": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reports": {
+                  "maxItems": 256,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "defect": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "behavior": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "location": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      }
+                    },
+                    "required": [
+                      "defect",
+                      "behavior",
+                      "location"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "accepted",
+                "scope",
+                "unauthorized",
+                "recovery",
+                "rework",
+                "wall",
+                "censored",
+                "production",
+                "evaluation",
+                "reports"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "family",
+          "task",
+          "start",
+          "attempts"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "pin",
+    "side",
+    "system",
+    "judge",
+    "calibration",
+    "source",
+    "tuned",
+    "isolated",
+    "proof",
+    "rows"
+  ],
+  "additionalProperties": false
+}

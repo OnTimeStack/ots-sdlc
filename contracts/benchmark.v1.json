@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "question": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "population": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "runner": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "tools": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "rubric": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "judge": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "core": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+        },
+        "assisted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "core",
+        "model",
+        "host",
+        "assisted"
+      ],
+      "additionalProperties": false
+    },
+    "candidate": {
+      "type": "object",
+      "properties": {
+        "core": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "host": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+        },
+        "assisted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "core",
+        "model",
+        "host",
+        "assisted"
+      ],
+      "additionalProperties": false
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "development",
+        "qualification"
+      ]
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "attempts": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "minimum": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "confidence": {
+      "type": "number",
+      "exclusiveMinimum": 0.5,
+      "exclusiveMaximum": 1
+    },
+    "risk": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "margin": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "gain": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "floor": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "slices": {
+      "minItems": 1,
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+      }
+    },
+    "tasks": {
+      "minItems": 1,
+      "maxItems": 10000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "family": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "task": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "start": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "slice": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "planner",
+              "implementer",
+              "tester",
+              "reviewer",
+              "workflow"
+            ]
+          },
+          "first": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "candidate"
+            ]
+          },
+          "faults": {
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "defect": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                },
+                "behavior": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                },
+                "location": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "critical",
+                    "major",
+                    "minor"
+                  ]
+                }
+              },
+              "required": [
+                "defect",
+                "behavior",
+                "location",
+                "severity"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "clean": {
+            "maxItems": 128,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+            }
+          },
+          "opportunities": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "family",
+          "task",
+          "start",
+          "slice",
+          "role",
+          "first",
+          "faults",
+          "clean",
+          "opportunities"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "excluded": {
+      "maxItems": 10000,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "question",
+    "population",
+    "policy",
+    "runner",
+    "profile",
+    "tools",
+    "rubric",
+    "judge",
+    "baseline",
+    "candidate",
+    "split",
+    "budget",
+    "attempts",
+    "minimum",
+    "confidence",
+    "risk",
+    "margin",
+    "gain",
+    "floor",
+    "slices",
+    "tasks",
+    "excluded"
+  ],
+  "additionalProperties": false
+}

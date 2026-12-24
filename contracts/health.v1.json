@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "pin": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "artifact": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "cohort": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "stage": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "at": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "through": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "health": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "breach",
+        "missing",
+        "conflict"
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "latency": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reverts": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unitCost": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sample": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "successes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "variance": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "quality": {
+      "type": "string",
+      "enum": [
+        "stable",
+        "drift",
+        "delayed",
+        "unknown"
+      ]
+    },
+    "complete": {
+      "type": "boolean"
+    },
+    "shadowEffects": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    }
+  },
+  "required": [
+    "pin",
+    "artifact",
+    "cohort",
+    "stage",
+    "at",
+    "through",
+    "health",
+    "error",
+    "latency",
+    "reverts",
+    "unitCost",
+    "sample",
+    "successes",
+    "variance",
+    "quality",
+    "complete",
+    "shadowEffects"
+  ],
+  "additionalProperties": false
+}

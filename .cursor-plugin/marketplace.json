@@ -1,0 +1,13 @@
+{
+  "name": "ots-local",
+  "owner": {
+    "name": "OTS SDLC contributors"
+  },
+  "plugins": [
+    {
+      "name": "ots-sdlc",
+      "source": "./plugins/grok",
+      "description": "Use local software delivery checks, discovery and adversarial review with explicit evidence limits."
+    }
+  ]
+}

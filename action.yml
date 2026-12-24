@@ -1,0 +1,10 @@
+name: OTS SDLC signed change verification
+description: Verify task signatures, review choices, inventory binding and implementation scope
+author: OTS SDLC contributors
+inputs:
+  public-key:
+    description: Trusted base64 Ed25519 SPKI verification key
+    required: true
+runs:
+  using: node24
+  main: scripts/github.mjs

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "tenant": "orchard",
+  "revision": 1,
+  "records": [
+    {
+      "id": "keyboard",
+      "kind": "lesson",
+      "owner": "design",
+      "purpose": "review",
+      "product": "garden",
+      "project": "web",
+      "task": "search",
+      "contract": "controls",
+      "session": "study",
+      "sources": [],
+      "expires": 2000000000,
+      "value": "Preserve keyboard focus after a search."
+    },
+    {
+      "id": "summary",
+      "kind": "summary",
+      "owner": "design",
+      "purpose": "review",
+      "product": "garden",
+      "project": "web",
+      "task": "search",
+      "contract": "controls",
+      "session": "notes",
+      "sources": ["keyboard"],
+      "expires": 2000000000,
+      "value": "Keep focus in the result list."
+    }
+  ]
+}

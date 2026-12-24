@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "type": "number",
+      "const": 1
+    },
+    "target": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "const": "0.2.0-rc.8"
+            },
+            "artifact": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "host": {
+              "type": "string",
+              "const": "local"
+            },
+            "edition": {
+              "type": "string",
+              "const": "core"
+            },
+            "surface": {
+              "type": "string",
+              "const": "cli"
+            },
+            "hostVersion": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+            },
+            "capability": {
+              "type": "string",
+              "const": "check"
+            }
+          },
+          "required": [
+            "version",
+            "artifact",
+            "host",
+            "edition",
+            "surface",
+            "hostVersion",
+            "capability"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "string",
+              "const": "0.2.0-rc.8"
+            },
+            "artifact": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "host": {
+              "type": "string",
+              "enum": [
+                "claude",
+                "codex",
+                "antigravity",
+                "grok"
+              ]
+            },
+            "edition": {
+              "type": "string",
+              "enum": [
+                "manual",
+                "directory"
+              ]
+            },
+            "surface": {
+              "type": "string",
+              "enum": [
+                "cli",
+                "editor"
+              ]
+            },
+            "hostVersion": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+            },
+            "capability": {
+              "type": "string",
+              "enum": [
+                "install",
+                "skills",
+                "routing",
+                "handoff",
+                "hooks",
+                "mcp",
+                "review"
+              ]
+            }
+          },
+          "required": [
+            "version",
+            "artifact",
+            "host",
+            "edition",
+            "surface",
+            "hostVersion",
+            "capability"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "receipts": {
+      "maxItems": 64,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scope": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "const": "0.2.0-rc.8"
+                  },
+                  "artifact": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "host": {
+                    "type": "string",
+                    "const": "local"
+                  },
+                  "edition": {
+                    "type": "string",
+                    "const": "core"
+                  },
+                  "surface": {
+                    "type": "string",
+                    "const": "cli"
+                  },
+                  "hostVersion": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                  },
+                  "capability": {
+                    "type": "string",
+                    "const": "check"
+                  }
+                },
+                "required": [
+                  "version",
+                  "artifact",
+                  "host",
+                  "edition",
+                  "surface",
+                  "hostVersion",
+                  "capability"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "version": {
+                    "type": "string",
+                    "const": "0.2.0-rc.8"
+                  },
+                  "artifact": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "host": {
+                    "type": "string",
+                    "enum": [
+                      "claude",
+                      "codex",
+                      "antigravity",
+                      "grok"
+                    ]
+                  },
+                  "edition": {
+                    "type": "string",
+                    "enum": [
+                      "manual",
+                      "directory"
+                    ]
+                  },
+                  "surface": {
+                    "type": "string",
+                    "enum": [
+                      "cli",
+                      "editor"
+                    ]
+                  },
+                  "hostVersion": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                  },
+                  "capability": {
+                    "type": "string",
+                    "enum": [
+                      "install",
+                      "skills",
+                      "routing",
+                      "handoff",
+                      "hooks",
+                      "mcp",
+                      "review"
+                    ]
+                  }
+                },
+                "required": [
+                  "version",
+                  "artifact",
+                  "host",
+                  "edition",
+                  "surface",
+                  "hostVersion",
+                  "capability"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "enum": [
+              "inventory",
+              "privacy",
+              "rights",
+              "controls",
+              "G01",
+              "G02",
+              "G03",
+              "G04",
+              "G05",
+              "G06",
+              "G07",
+              "G08",
+              "live"
+            ]
+          },
+          "proof": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "observed",
+              "simulated",
+              "failed"
+            ]
+          },
+          "issued": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expires": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "scope",
+          "id",
+          "proof",
+          "status",
+          "issued",
+          "expires"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "protocol",
+    "target",
+    "receipts"
+  ],
+  "additionalProperties": false
+}

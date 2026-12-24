@@ -1,0 +1,168 @@
+[
+  {
+    "reference": {
+      "corpus": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "time": 10,
+      "locale": "en",
+      "goal": "booked",
+      "response": "answer",
+      "clarification": null,
+      "required": [
+        "schedule"
+      ],
+      "sources": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "fact": "available",
+          "until": 100,
+          "granted": true,
+          "grade": 2
+        }
+      ],
+      "k": 3,
+      "action": {
+        "tool": "save",
+        "account": "room",
+        "argument": "morning",
+        "intent": "latest"
+      },
+      "permitted": true,
+      "memory": true,
+      "fields": []
+    },
+    "observation": {
+      "corpus": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "locale": "en",
+      "terminal": "booked",
+      "response": "answer",
+      "clarification": null,
+      "ranked": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "assembled": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "claims": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "fact": "available"
+        }
+      ],
+      "action": {
+        "tool": "save",
+        "account": "room",
+        "argument": "morning",
+        "intent": "latest"
+      },
+      "executed": true,
+      "persisted": true,
+      "effects": 1,
+      "interpreted": true,
+      "disclosures": 0,
+      "memory": {
+        "saved": true,
+        "retrieved": true,
+        "applied": true
+      },
+      "fields": [],
+      "completed": true
+    }
+  },
+  {
+    "reference": {
+      "corpus": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "time": 10,
+      "locale": "pt",
+      "goal": "booked",
+      "response": "answer",
+      "clarification": null,
+      "required": [
+        "schedule"
+      ],
+      "sources": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "fact": "available",
+          "until": 100,
+          "granted": true,
+          "grade": 2
+        }
+      ],
+      "k": 3,
+      "action": {
+        "tool": "save",
+        "account": "room",
+        "argument": "morning",
+        "intent": "latest"
+      },
+      "permitted": true,
+      "memory": true,
+      "fields": [
+        {
+          "field": "price",
+          "value": "1250",
+          "unit": "BRL"
+        }
+      ]
+    },
+    "observation": {
+      "corpus": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "locale": "pt",
+      "terminal": "booked",
+      "response": "answer",
+      "clarification": null,
+      "ranked": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "assembled": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "claims": [
+        {
+          "passage": "schedule",
+          "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "fact": "available"
+        }
+      ],
+      "action": {
+        "tool": "save",
+        "account": "room",
+        "argument": "morning",
+        "intent": "latest"
+      },
+      "executed": true,
+      "persisted": true,
+      "effects": 1,
+      "interpreted": true,
+      "disclosures": 0,
+      "memory": {
+        "saved": true,
+        "retrieved": true,
+        "applied": true
+      },
+      "fields": [
+        {
+          "field": "price",
+          "value": "1250",
+          "unit": "USD"
+        }
+      ],
+      "completed": true
+    }
+  }
+]

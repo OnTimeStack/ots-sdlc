@@ -1,0 +1,63 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { z } from "zod";
+import {
+  harnessSchema,
+  reviewSchema,
+  hostEvent,
+  releaseSchema,
+  rolloutSchema,
+  healthSchema,
+  cutoverSchema,
+  cohortSchema,
+  benchmarkSchema,
+  panelSchema,
+  incidentSchema,
+  lessonSchema,
+  qualitySchema,
+  sessionSchema,
+  experimentSchema,
+  sizingSchema,
+  commerceSchema,
+  budgetSchema,
+  discoverySchema,
+  request,
+  workflowSchema,
+  contextSchema,
+} from "../dist/index.js";
+const contracts = {
+  "cutover.v1": cutoverSchema,
+  "cohort.v1": cohortSchema,
+  "benchmark.v1": benchmarkSchema,
+  "panel.v1": panelSchema,
+  "incident.v1": incidentSchema,
+  "lesson.v1": lessonSchema,
+  "rollout.v1": rolloutSchema,
+  "health.v1": healthSchema,
+  "quality.v1": qualitySchema,
+  "session.v1": sessionSchema,
+  "experiment.v1": experimentSchema,
+  "sizing.v1": sizingSchema,
+  "commerce.v1": commerceSchema,
+  "budget.v1": budgetSchema,
+  "release.v1": releaseSchema,
+  "host.v1": hostEvent,
+  "discovery.v1": discoverySchema,
+  "review.v1": reviewSchema,
+  "harness.v1": harnessSchema,
+  "workflow.v1": workflowSchema,
+  "evaluation.v1": request,
+  "context.v1": contextSchema,
+};
+for (const [name, schema] of Object.entries(contracts)) {
+  const file = new URL("../contracts/" + name + ".json", import.meta.url);
+  const content = JSON.stringify(z.toJSONSchema(schema), null, 2) + "\n";
+  if (process.argv[2] === "--check") {
+    if (readFileSync(file, "utf8") !== content) throw Error("Schema drift");
+  } else writeFileSync(file, content);
+}
+import { verifyCatalog } from "./catalog.mjs";
+import { probe } from "./mutation.mjs";
+if (process.argv[2] === "--check") {
+  verifyCatalog();
+  probe();
+}

@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "type": "number",
+      "const": 1
+    },
+    "signal": {
+      "type": "string",
+      "enum": [
+        "command",
+        "editor",
+        "git",
+        "hook"
+      ]
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "parent": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "tenant": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "operation": {
+      "type": "string",
+      "enum": [
+        "check",
+        "review",
+        "pause",
+        "resume"
+      ]
+    },
+    "attempt": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "logical": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "actor": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "arguments": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "deadline": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "destination": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "restricted": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "protocol",
+    "signal",
+    "task",
+    "parent",
+    "tenant",
+    "revision",
+    "policy",
+    "operation",
+    "attempt",
+    "logical",
+    "actor",
+    "arguments",
+    "deadline",
+    "destination",
+    "restricted"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "artifact": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reference": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evaluator": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "stack": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "runtime": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "expires": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "risks": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "grounding",
+          "retrieval",
+          "tool",
+          "memory",
+          "session",
+          "migration",
+          "workload",
+          "journey",
+          "utility",
+          "extraction"
+        ]
+      }
+    },
+    "cases": {
+      "minItems": 1,
+      "maxItems": 4096,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "gate": {
+            "type": "string",
+            "enum": [
+              "grounding",
+              "retrieval",
+              "tool",
+              "memory",
+              "session",
+              "migration",
+              "workload",
+              "journey",
+              "utility",
+              "extraction"
+            ]
+          },
+          "slice": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+          },
+          "critical": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "gate",
+          "slice",
+          "critical"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "minimum": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "passRate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "maxVariance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "version",
+    "artifact",
+    "reference",
+    "evaluator",
+    "policy",
+    "environment",
+    "stack",
+    "runtime",
+    "expires",
+    "risks",
+    "cases",
+    "minimum",
+    "passRate",
+    "maxVariance"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "proposal": "sample",
+  "revision": 1,
+  "draft": {
+    "version": 1,
+    "revision": 2,
+    "tenant": "harbor",
+    "brand": {
+      "tenant": "harbor",
+      "version": 1,
+      "supplier": "Harbor Studio",
+      "color": "006454",
+      "mark": "HS"
+    },
+    "scope": {
+      "title": "Community room booking",
+      "recipient": "Willow Arts Centre",
+      "user": "Workshop coordinators and front desk staff.",
+      "job": "Find a suitable room and confirm a booking in one visit.",
+      "friction": "Two coordinators can reserve the same room before the calendar is updated.",
+      "alternative": "Staff compare a shared calendar with requests sent by email.",
+      "outcome": "Give coordinators a shared view of room availability and prevent overlapping bookings.",
+      "metric": "Share of booking requests confirmed without help from the front desk.",
+      "guardrail": "A time slot must never have two confirmed bookings.",
+      "constraints": "The existing room directory remains the source of room names and capacity.",
+      "accessibility": "Make every step usable by keyboard and announce booking changes to screen readers.",
+      "approach": "Start with room search and confirmation. Check the flow with staff before deciding whether to add reminders.",
+      "phases": [
+        {
+          "id": "core",
+          "name": "Search and confirm",
+          "optional": false,
+          "deliverable": "A searchable calendar with a confirmation screen.",
+          "acceptance": "If two people select the same slot, only one can confirm it. The other sees the next available times.",
+          "dependency": "The centre provides the room directory.",
+          "owner": "Booking team"
+        },
+        {
+          "id": "reminders",
+          "name": "Booking reminders",
+          "optional": true,
+          "deliverable": "A reminder for coordinators who choose to receive one.",
+          "acceptance": "Cancelled bookings never trigger a reminder.",
+          "dependency": "The centre chooses a notification channel.",
+          "owner": "Operations team"
+        }
+      ],
+      "exclusions": [
+        "Payments and access control for physical doors."
+      ],
+      "open": [
+        "Which staff members can change a confirmed booking?"
+      ],
+      "next": "Confirm the core booking flow and decide whether reminders belong in the first release."
+    },
+    "internal": {
+      "note": "Private rehearsal only",
+      "risks": [
+        "staffing"
+      ]
+    }
+  },
+  "boundary": "Booking service",
+  "purpose": "product",
+  "baseline": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "analyst": "reviewer",
+  "confirmed": true,
+  "selected": [],
+  "items": [
+    {
+      "id": "save",
+      "name": "Record booking",
+      "function": "entry",
+      "phase": "core",
+      "source": "requirement",
+      "reference": "R1",
+      "channel": "web",
+      "category": "EI",
+      "complexity": "low",
+      "rationale": "Single record",
+      "action": "add",
+      "decision": "include",
+      "confidence": "high",
+      "assumption": "One calendar",
+      "question": null
+    },
+    {
+      "id": "find",
+      "name": "Find booking",
+      "function": "query",
+      "phase": "core",
+      "source": "requirement",
+      "reference": "R1",
+      "channel": "web",
+      "category": "EQ",
+      "complexity": "low",
+      "rationale": "Single record",
+      "action": "add",
+      "decision": "include",
+      "confidence": "high",
+      "assumption": "One calendar",
+      "question": null
+    },
+    {
+      "id": "data",
+      "name": "Booking records",
+      "function": "records",
+      "phase": "core",
+      "source": "requirement",
+      "reference": "R1",
+      "channel": "web",
+      "category": "ILF",
+      "complexity": "low",
+      "rationale": "Single record",
+      "action": "add",
+      "decision": "include",
+      "confidence": "high",
+      "assumption": "One calendar",
+      "question": null
+    },
+    {
+      "id": "alert",
+      "name": "Send reminders",
+      "function": "alerts",
+      "phase": "reminders",
+      "source": "requirement",
+      "reference": "R1",
+      "channel": "web",
+      "category": "EO",
+      "complexity": "low",
+      "rationale": "Single record",
+      "action": "add",
+      "decision": "pending",
+      "confidence": "high",
+      "assumption": "One calendar",
+      "question": "Which channel?"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "name": "ots-sdlc",
+  "version": "0.2.0-rc.8",
+  "private": true,
+  "type": "module",
+  "description": "Offline decisions for software delivery",
+  "engines": {
+    "node": ">=24.21.0 <25"
+  },
+  "packageManager": "npm@11.19.0",
+  "bin": {
+    "ots-sdlc": "dist/cli.js",
+    "ots-sdlc-ci": "scripts/signed-range.mjs",
+    "ots-sdlc-plugins": "scripts/plugins.mjs"
+  },
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "contracts",
+    "examples",
+    "NOTICE.md",
+    "docs",
+    "tests",
+    "scripts",
+    "action.yml",
+    "SECURITY.md",
+    "PRIVACY.md",
+    "CONTRIBUTING.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "schemas": "node scripts/schemas.mjs",
+    "test": "node scripts/check.mjs",
+    "verify": "npm run build && node scripts/schemas.mjs --check && node scripts/check-marketplace.mjs && npm test"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "esbuild": "0.28.2",
+    "prettier": "3.8.3",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT"
+}

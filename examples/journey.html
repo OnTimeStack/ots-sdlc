@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Reading room reservations</title>
+<style>
+*{box-sizing:border-box}
+body{background:#edf2ee;color:#183b35;font:17px/1.5 system-ui;margin:0}
+main{width:min(100% - 32px,560px);margin:8vh auto;padding:clamp(18px,5vw,44px);border:1px solid #bdcdc5;border-radius:18px;background:#fff}
+small{letter-spacing:.14em;font-weight:700;color:#336555}
+h1{font:normal clamp(30px,6vw,44px)/1.12 Georgia,serif;margin:12px 0 24px}
+label{font-weight:600;display:block}
+select,button{background:white;color:inherit;border:1px solid #55786a;border-radius:8px;font:inherit;width:100%;min-height:48px;padding:10px;margin:8px 0}
+select{border-radius:0;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#184c3d 50%),linear-gradient(135deg,#184c3d 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}
+button{background:#184c3d;color:white;font-weight:600;cursor:pointer}
+button:disabled{background:#485d56}
+:focus-visible{outline:3px solid #aa471a;outline-offset:3px}
+output{display:block;min-height:84px;padding:14px;background:#eff5f1;border-radius:8px;margin-top:12px}
+</style></head>
+<body><main>
+<small>LIBRARY / STUDY SPACES</small>
+<h1>Find a reading room</h1>
+<form><label for="time">Preferred time</label>
+<select id="time"><option value="open">Morning</option><option value="empty">Afternoon</option><option value="error">Evening</option><option value="degraded">Weekend</option></select>
+<button type="submit">Check availability</button>
+</form>
+<output role="status" aria-live="polite" aria-atomic="true">Choose a time to see available rooms.</output>
+</main>
+<script>
+const time=document.querySelector('select'),statusBox=document.querySelector('output'),button=document.querySelector('button')
+const responses={open:'Room A is available.',empty:'No rooms available. Try another time.',error:'Lookup failed. Please try again.',degraded:'Offline. Ask the library desk for availability.'}
+document.querySelector('form').addEventListener('submit',event=>{
+ event.preventDefault()
+ time.disabled=button.disabled=true
+ statusBox.textContent='Checking availability…'
+ setTimeout(()=>{
+ statusBox.textContent=responses[time.value]
+ time.disabled=button.disabled=false
+ button.focus()
+ },300)
+})
+</script></body></html>

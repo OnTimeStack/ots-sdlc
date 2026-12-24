@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "snapshot": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "definition": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "regression",
+        "invariant",
+        "guardrail",
+        "static-check"
+      ]
+    },
+    "rule": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "example": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "privacy": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reviewer": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "expires": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "recheck": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "labels": {
+      "maxItems": 2048,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "modes": {
+            "maxItems": 32,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+            }
+          }
+        },
+        "required": [
+          "session",
+          "modes"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "mode": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "cause": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "alternative": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "intervention": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "resourceLimit": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "disqualifier": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "before": {
+      "type": "object",
+      "properties": {
+        "failures": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "exposure": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "failures",
+        "exposure"
+      ],
+      "additionalProperties": false
+    },
+    "after": {
+      "type": "object",
+      "properties": {
+        "failures": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "exposure": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000000
+        }
+      },
+      "required": [
+        "failures",
+        "exposure"
+      ],
+      "additionalProperties": false
+    },
+    "control": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "failures": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "exposure": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "failures",
+            "exposure"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "baseline": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "correction": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "neighbor": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reproduced": {
+      "type": "boolean"
+    },
+    "fixed": {
+      "type": "boolean"
+    },
+    "healthy": {
+      "type": "boolean"
+    },
+    "maxFalseRate": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    }
+  },
+  "required": [
+    "version",
+    "snapshot",
+    "definition",
+    "scope",
+    "kind",
+    "rule",
+    "example",
+    "privacy",
+    "reviewer",
+    "expires",
+    "recheck",
+    "labels",
+    "mode",
+    "cause",
+    "alternative",
+    "intervention",
+    "resourceLimit",
+    "disqualifier",
+    "before",
+    "after",
+    "control",
+    "baseline",
+    "correction",
+    "neighbor",
+    "reproduced",
+    "fixed",
+    "healthy",
+    "maxFalseRate"
+  ],
+  "additionalProperties": false
+}
