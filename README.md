@@ -186,12 +186,12 @@ See [archives, checksums, upgrade and removal](docs/release.md), [contributing](
 <!-- capability results -->
 ## Harnesses and evals
 
-The [versioned catalog](contracts/capabilities.v1.json) records 670 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
+The [versioned catalog](contracts/capabilities.v1.json) records 671 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
 | [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 18 | Offline configuration checks only. No Docker required |
-| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 6 | Local files only. No listing approval |
+| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 7 | Local files only. No listing approval |
 | [Distribution integrity](tests/package-integrity.test.mjs) | Required skills, rule, license and declared surface | 5 | Requires a separately trusted inventory |
 | [First use](tests/presentation.test.mjs) | CLI tour and local documentation | 4 | No live provider |
 | [Host compatibility](tests/compatibility.test.mjs) | MCP negotiation, routing and frame isolation | 15 | Local transport only |

@@ -24,7 +24,7 @@ Product teams and developers can start with a fictional scope, define acceptance
 | Grok Build | Native plugin directory and catalog | Verify the isolated editor install and reviewed public repository link before submission |
 | Antigravity | Antigravity directory ZIP or local folder | Five skills and a manual review rule. Confirm server connectivity separately |
 
-The [mark](mark.svg) is the source artwork. Its ring represents the delivery cycle and its check represents a verified observation. Keep the mark distinct from vendor endorsement. Verify display and contrast in each submission preview.
+The [mark](mark.svg) is the source artwork. The Claude package uses an equivalent [512 px PNG](mark.png). Validate that build with `claude plugin validate "$parent/catalog/plugins/claude" --profile directory --strict` before any upload. Its ring represents the delivery cycle and its check represents a verified observation. Keep the mark distinct from vendor endorsement. Verify display and contrast in each submission preview.
 
 The directory ZIPs contain guidance only. Never upload a generated manual profile, local paths, prompts, traces or company context. Use the [verification table](../README.md#harnesses-and-evals) for evidence. Avoid claims of live enforcement, guaranteed savings or official listing.
 

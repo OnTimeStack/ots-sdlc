@@ -102,4 +102,15 @@ describe("Marketplace packaging", () => {
       );
     }
   });
+  it("P26-07 Given the Claude directory profile, when assembling the archive, then supply a square PNG in the manifest directory", () => {
+    // Given
+    const files = listing("fixture");
+    // When
+    const icon = files["plugins/claude/.claude-plugin/icon.png"];
+    // Then
+    assert.ok(Buffer.isBuffer(icon) && icon.length < 2000000);
+    assert.equal(icon.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.equal(icon.readUInt32BE(16), 512);
+    assert.equal(icon.readUInt32BE(20), 512);
+  });
 });

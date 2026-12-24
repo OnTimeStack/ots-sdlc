@@ -218,6 +218,7 @@ export function fingerprint() {
       "NOTICE.md",
       "docs/*.md",
       "docs/*.svg",
+      "docs/mark.png",
       "README.md",
       "PRIVACY.md",
       "SECURITY.md",
@@ -243,7 +244,9 @@ export function fingerprint() {
           name,
           name === "README.md"
             ? read(name).split(start)[0].trimEnd()
-            : read(name),
+            : name === "docs/mark.png"
+              ? readFileSync(root + name, "base64")
+              : read(name),
         ]),
       ),
     )

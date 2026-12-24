@@ -236,7 +236,7 @@ export function checkDirectory(root, expected) {
           stat.nlink === 1 &&
           stat.size === Buffer.byteLength(expected[name]),
       );
-      assert(readFileSync(file, "utf8") === expected[name]);
+      assert(readFileSync(file).equals(Buffer.from(expected[name])));
     } else {
       const prefix = name + "/";
       checkDirectory(
