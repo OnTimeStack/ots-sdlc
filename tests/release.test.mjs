@@ -406,6 +406,29 @@ describe("Release evidence boundaries", () => {
     // Then
     assert.equal(result, false);
   });
+  it("P09-30 Given the core contributor profile, when inspecting its exact files, then both setup inputs are portable", () => {
+    // Given
+    const f = coreFixture();
+    for (const path of [
+      ".nvmrc",
+      ".devcontainer/devcontainer.json",
+      ".devcontainer/setup.mjs",
+    ])
+      f[path] = Buffer.from("fixture");
+    // When
+    const result = inspectBundle("core", hashes(f), f);
+    // Then
+    assert.equal(result, true);
+  });
+  it("P09-31 Given an unrecognized container script, when inspecting the archive, then reject even a matching checksum", () => {
+    // Given
+    const f = coreFixture();
+    f[".devcontainer/other.sh"] = Buffer.from("fixture");
+    // When
+    const result = inspectBundle("core", hashes(f), f);
+    // Then
+    assert.equal(result, false);
+  });
 });
 
 function coreFixture() {

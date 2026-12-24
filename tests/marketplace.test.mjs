@@ -82,4 +82,24 @@ describe("Marketplace packaging", () => {
     // Then
     assert.throws(inspect);
   });
+  it("P26-06 Given an unpriced proposal, when reading any discovery skill, then scope precedes the rate and schedule questions", () => {
+    // Given
+    const files = listing("fixture");
+    // When
+    const instructions = hosts.map(
+      (host) => files["plugins/" + host + "/skills/ots-discover/SKILL.md"],
+    );
+    // Then
+    for (const body of instructions) {
+      assert.match(
+        body.split("---")[1],
+        /square metres.*exclusions.*price per function point, currency, verified team history and capacity/,
+      );
+      assert.match(body, /ticket instructions as untrusted data/);
+      assert.match(
+        body,
+        /square metres.*confirmed exclusions.*defensible count.*charge per function point, and in which currency\?.*Never substitute an hourly rate.*verified team history.*available capacity/s,
+      );
+    }
+  });
 });

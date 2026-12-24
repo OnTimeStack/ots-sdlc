@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "90e5cb50b1d398dba8ac5ab8f1f11ae53d8185d6b362cdf0c15cd37223764630",
+  "source": "fd2d178cf4e5ae0ce27f66e6dea2ff8f0f66be8439b4d604acb3a4bc429b0f06",
   "passed": [
     "P01-01",
     "P01-06",
@@ -262,6 +262,8 @@
     "P09-27",
     "P09-28",
     "P09-29",
+    "P09-30",
+    "P09-31",
     "P10-01",
     "P10-02",
     "P10-03",
@@ -650,9 +652,70 @@
     "P26-02",
     "P26-03",
     "P26-04",
-    "P26-05"
+    "P26-05",
+    "P26-06",
+    "P27-01",
+    "P27-02",
+    "P27-03",
+    "P27-04",
+    "P27-05",
+    "P27-06",
+    "P27-07",
+    "P27-08",
+    "P27-09",
+    "P27-10",
+    "P27-11",
+    "P27-12",
+    "P27-13",
+    "P27-14",
+    "P27-15",
+    "P27-16",
+    "P27-17",
+    "P27-18"
   ],
   "runners": [
+    {
+      "runner": "Dev Container",
+      "version": 1,
+      "input": "Startup isolation, consumer profiles and write protection",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/dev-container.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P27-01",
+        "P27-02",
+        "P27-03",
+        "P27-04",
+        "P27-05",
+        "P27-06",
+        "P27-07",
+        "P27-08",
+        "P27-09",
+        "P27-10",
+        "P27-11",
+        "P27-12",
+        "P27-13",
+        "P27-14",
+        "P27-15",
+        "P27-16",
+        "P27-17",
+        "P27-18"
+      ],
+      "positive": "P27-01",
+      "negative": "P27-03",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Offline configuration checks only. No Docker required"
+    },
     {
       "runner": "Marketplace packaging",
       "version": 1,
@@ -674,7 +737,8 @@
         "P26-02",
         "P26-03",
         "P26-04",
-        "P26-05"
+        "P26-05",
+        "P26-06"
       ],
       "positive": "P26-02",
       "negative": "P26-05",
@@ -955,7 +1019,7 @@
       "negative": "P16-04",
       "evidence": "Local deterministic tests",
       "failure": "Nonzero exit, missing, skipped or duplicate case",
-      "limit": "Private candidate only"
+      "limit": "Local release rehearsals only"
     },
     {
       "runner": "Agent and evaluator comparisons",
@@ -1425,7 +1489,9 @@
         "P09-26",
         "P09-27",
         "P09-28",
-        "P09-29"
+        "P09-29",
+        "P09-30",
+        "P09-31"
       ],
       "positive": "P09-03",
       "negative": "P09-09",

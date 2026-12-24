@@ -4,7 +4,7 @@
 
 Take a product idea from discovery to a testable release decision. Size the scope, connect requirements to tests, and challenge a change against what actually happened.
 
-**Private candidate 0.2.0-rc.8** · [MIT](LICENSE) · [Stack](#stack-and-engineering-coverage) · [Harnesses and evals](#harnesses-and-evals) · [Plugins](#plugins-and-local-automation) · [Privacy](PRIVACY.md)
+**Public beta 0.2.0-rc.8** · [MIT](LICENSE) · [Stack](#stack-and-engineering-coverage) · [Harnesses and evals](#harnesses-and-evals) · [Plugins](#plugins-and-local-automation) · [Privacy](PRIVACY.md)
 
 Try a [community room booking](docs/start.md) without an account or a model. The local core runs offline after setup. It does not install hooks or publish changes. Agent clients and CI runners may incur charges. No marketplace listing or production enforcement has been verified.
 
@@ -15,7 +15,13 @@ Try a [community room booking](docs/start.md) without an account or a model. The
 | AI evaluation | [Harnesses](docs/harness.md) and [quality](docs/quality.md) | Deterministic checks for tool effects, retrieval, calibration and regressions |
 | Adopt in a team | [Agent setup](docs/host.md) and [CI](docs/ci.md) | Five shared skills, optional read-only MCP and signed change verification |
 
+## Generate a Dev Container for your project
+
+From the consumer root, run `ots-sdlc devcontainer` with a trusted installation to preview the detected stack. Review the versions and warnings. Run `ots-sdlc devcontainer --write` to create one new `.devcontainer.json`. Existing configurations are protected. Supports Node.js/TypeScript, Python, Go, Rust, Java and .NET, including mixed projects. [Detection, limits and examples](docs/dev-container.md#consumer-projects).
+
 ## Run locally
+
+Optional [Dev Container](docs/dev-container.md) for contributors. Open the checkout with **Dev Containers: Reopen in Container** to install and build in Linux. Docker is optional for the native workflow below.
 
 Use Git, Node 24.21.0 and npm 11.19.0 in a clean source checkout. For an installed package, skip the build and run the tour from its directory.
 
@@ -146,7 +152,7 @@ Read [installation and removal](docs/host.md) before use. The manual generator a
 
 The [marketplace builds](docs/distribution.md#build-the-listing-candidates) share five skills across Claude Code, Codex, Antigravity and Grok Build. The first Codex desktop candidate bundles the read-only MCP server. The other marketplace packages supply guidance only. No official distribution is claimed.
 
-Both RC6 editions passed local installation, listing and removal in disposable profiles with network access denied. The installed [profile generator and diagnostic](docs/host.md#p19--local-plugin-profiles) check the exact catalog. The manual diagnostic runs a synthetic read-only MCP exchange directly with the shared runtime. This does not establish agent behavior or official marketplace availability.
+The installed [profile generator and diagnostic](docs/host.md#p19--local-plugin-profiles) check the exact catalog. The manual diagnostic runs a synthetic read-only MCP exchange directly with the shared runtime. This does not establish agent behavior or official marketplace availability.
 
 | Skill | Starting point |
 | --- | --- |
@@ -180,25 +186,26 @@ See [archives, checksums, upgrade and removal](docs/release.md), [contributing](
 <!-- capability results -->
 ## Harnesses and evals
 
-The [versioned catalog](contracts/capabilities.v1.json) records 649 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
+The [versioned catalog](contracts/capabilities.v1.json) records 670 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
-| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 5 | Local files only. No listing approval |
+| [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 18 | Offline configuration checks only. No Docker required |
+| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 6 | Local files only. No listing approval |
 | [Distribution integrity](tests/package-integrity.test.mjs) | Required skills, rule, license and declared surface | 5 | Requires a separately trusted inventory |
 | [First use](tests/presentation.test.mjs) | CLI tour and local documentation | 4 | No live provider |
 | [Host compatibility](tests/compatibility.test.mjs) | MCP negotiation, routing and frame isolation | 15 | Local transport only |
 | [Qualification integrity](tests/qualification.test.mjs) | Lineage, cancellation and retry isolation | 9 | Synthetic evidence only |
 | [Local profiles](tests/local-profiles.test.mjs) | Local profile and MCP probes | 7 | No editor or model |
 | [Signed Git changes](tests/ci.test.mjs) | Synthetic signed pairs | 16 | No hosted enforcement |
-| [Release and migration](tests/cutover.test.mjs) | Bound receipts and cohort rehearsals | 49 | Private candidate only |
+| [Release and migration](tests/cutover.test.mjs) | Bound receipts and cohort rehearsals | 49 | Local release rehearsals only |
 | [Agent and evaluator comparisons](tests/benchmark.test.mjs) | Matched synthetic family panels | 44 | No live provider ranking |
 | [Incident learning](tests/incident.test.mjs) | Reviewed regression controls | 33 | Private local simulations |
 | [Progressive rollout](tests/rollout.test.mjs) | Synthetic aggregate signals | 53 | Simulation only, no deployment |
 | [Product and data quality](tests/quality.test.mjs) | Scoped validation cases | 50 | Local controls and simulated decisions |
 | [Experiments](tests/experiment.test.mjs) | Isolated synthetic comparisons | 45 | Fresh production evidence required |
 | [Sizing, proposals and budgets](tests/commerce.test.mjs) | Reviewed scope and simulated usage | 54 | No live spending authority |
-| [Distribution checks](tests/release.test.mjs) | Scoped receipts | 29 | Offline rehearsal only |
+| [Distribution checks](tests/release.test.mjs) | Scoped receipts | 31 | Offline rehearsal only |
 | [Host adapters](tests/host.test.mjs) | Bound events | 35 | Simulated hosts only |
 | [Discovery and proposals](tests/discovery.test.mjs) | Approved scope | 39 | Unpriced local drafts only |
 | [Adversarial review](tests/review.test.mjs) | Frozen observations | 28 | Trusted independent context required |

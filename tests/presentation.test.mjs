@@ -75,14 +75,14 @@ describe("First use", () => {
     // Then
     assert.deepEqual(result, ["#unknown-section", "docs/absent.md"]);
   });
-  it("P22-04 Given the current package, when reading its introduction, then show the current private version and license", () => {
+  it("P22-04 Given the current package, when reading its introduction, then show the current beta version and license", () => {
     // Given
     const pkg = JSON.parse(read("package.json"));
     // When
     const first = read("README.md").split("## Run locally")[0];
     // Then
     assert.equal(adapterVersion, pkg.version);
-    assert(first.includes("Private candidate " + pkg.version));
+    assert(first.includes("Public beta " + pkg.version));
     assert(first.includes("[" + pkg.license + "](LICENSE)"));
   });
 });

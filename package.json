@@ -18,6 +18,9 @@
   },
   "files": [
     "dist",
+    ".nvmrc",
+    ".devcontainer/devcontainer.json",
+    ".devcontainer/setup.mjs",
     "contracts",
     "examples",
     "NOTICE.md",

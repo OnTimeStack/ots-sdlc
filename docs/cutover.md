@@ -1,6 +1,6 @@
 # Release qualification and recovery
 
-This is a private release candidate. No consumer is enrolled automatically. The [executable examples](../tests/cutover.test.mjs) use synthetic verifiers, clocks and consumers. All changes affect a rehearsal registry only. There is no deployment, publishing or Git configuration client.
+This is a public beta candidate. No consumer is enrolled automatically. The [executable examples](../tests/cutover.test.mjs) use synthetic verifiers, clocks and consumers. All changes affect a rehearsal registry only. There is no deployment, publishing or Git configuration client.
 
 ## What the owner verifies
 
@@ -22,6 +22,6 @@ Stop expansion on failure. Use `rollback(proof)` with a separate current recover
 
 ## Support and withdrawal
 
-The candidate and context schema v1 have a closed evaluation window only. It ends at the earliest of the approved support deadline, receipt expiry, revocation or replacement. No stable maintenance period or response time is promised. The owner must publish supported version pairs, dates, contact and compatibility policy before a stable listing. Retain a verified recovery installation for the entire migration and observation window.
+The candidate and context schema v1 have an evaluation window only. It ends at the earliest of the approved support deadline, receipt expiry, revocation or replacement. No stable maintenance period or response time is promised. The owner must publish supported version pairs, dates, contact and compatibility policy before a stable listing. Retain a verified recovery installation for the entire migration and observation window.
 
 Verify each authorized listing with a clean install from that actual channel. Record adoption and support issues in the [outcome workflow](rollout.md), then propose [private lessons](incident.md). On a critical change freeze adoption, invalidate affected claims and follow [withdrawal and reporting](../SECURITY.md). Rebuild and requalify the patched artifacts before restoring access.

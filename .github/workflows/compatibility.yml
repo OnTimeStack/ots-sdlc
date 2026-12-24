@@ -59,7 +59,7 @@ jobs:
           appendFileSync(process.env.GITHUB_OUTPUT, process.env.RUNNER_OS + "=" + hash + "\n");
           NODE
           node scripts/compatibility.mjs
-          node --test tests/compatibility.test.mjs tests/presentation.test.mjs tests/package-integrity.test.mjs
+          node --test tests/compatibility.test.mjs tests/presentation.test.mjs tests/package-integrity.test.mjs tests/dev-container.test.mjs
 
   parity:
     needs: package

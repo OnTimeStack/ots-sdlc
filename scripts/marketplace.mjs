@@ -59,8 +59,11 @@ export function listing(server) {
       files[base + "README.md"] =
         "# OTS SDLC for Grok Build\n\nFive shared skills cover discovery, planning, implementation, adversarial review and delivery. Use synthetic inputs. This catalog edition has no MCP server, hooks or automatic enforcement. Verify the publisher and version before enabling it. Disable and remove the plugin from your editor to retire it.\n";
     }
-    if (h === "antigravity")
+    if (h === "antigravity") {
       Object.assign(manifest, { logo, suggestedPrompts: prompts });
+      files[base + "README.md"] =
+        "# OTS SDLC for Antigravity\n\nStart with /ots-discover for a scope draft. Use /ots-plan, /ots-implement, /ots-review and /ots-deliver for engineering work. Use sanitized inputs only. This edition provides guidance without MCP or automatic enforcement. Disable and remove the plugin in the editor after testing.\n";
+    }
     if (h === "codex") {
       manifest.mcpServers = "./mcp.json";
       manifest.interface = {

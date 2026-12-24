@@ -101,7 +101,7 @@ The first command creates disposable catalogs and checks the installed version, 
 
 The manual workflow in `.github/workflows/compatibility.yml` builds a package per runner, logs its SHA-256 and probes that installation. Each observation applies to that package and runner only. Check costs before dispatch. No workflow is automatically triggered by installing the package. The matrix does not install third-party agents or cover WSL.
 
-Local RC6 observations on macOS arm64 used isolated profiles. Claude Code reported the plugin MCP connection. Codex listed the enabled server. Antigravity showed the server in the plugin metadata but its separate MCP listing did not confirm a connection. A separate on-device model pilot used a narrow local tool bridge to select review, fix and plan workflows. That pilot provides no vendor model or editor qualification. No hosted run or public directory installation has been verified.
+Verify installation, command discovery and removal in an isolated profile. Test model responses separately. For an unpriced scope, check the functional size analogy, confirmed exclusions, explicit rate per function point and currency, verified productivity and available capacity. Reject invented totals or dates.
 
 ## Grok Build
 

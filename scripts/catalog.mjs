@@ -10,6 +10,14 @@ const start = "<!-- capability results -->";
 const end = "<!-- end capability results -->";
 const groups = [
   [
+    "Dev Container",
+    "P27",
+    "Startup isolation, consumer profiles and write protection",
+    "P27-01",
+    "P27-03",
+    "Offline configuration checks only. No Docker required",
+  ],
+  [
     "Marketplace packaging",
     "P26",
     "Desktop MCP, Grok Build and shared roles",
@@ -71,7 +79,7 @@ const groups = [
     "Bound receipts and cohort rehearsals",
     "P16-01",
     "P16-04",
-    "Private candidate only",
+    "Local release rehearsals only",
   ],
   [
     "Agent and evaluator comparisons",
@@ -197,6 +205,7 @@ const groups = [
 export function fingerprint() {
   const files = globSync(
     [
+      ".devcontainer/*",
       "action.yml",
       ".cursor-plugin/marketplace.json",
       "plugins/grok/.cursor-plugin/plugin.json",
@@ -274,6 +283,7 @@ function catalog(ids) {
           P22: "presentation",
           P23: "package-integrity",
           P26: "marketplace",
+          P27: "dev-container",
           P13: "rollout",
         }[prefix] +
         ".test.mjs",

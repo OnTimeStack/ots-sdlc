@@ -1,0 +1,16 @@
+{
+  "name": "OTS SDLC",
+  "image": "node:24.21.0-bookworm@sha256:3d27e5c11e5786e309ec3e03f93ae536eb36e6e5eb3714d5eb3300a36157add0",
+  "containerUser": "node",
+  "remoteUser": "node",
+  "workspaceFolder": "/workspaces/ots-sdlc",
+  "workspaceMount": "type=bind,source=${localWorkspaceFolder},target=/workspaces/ots-sdlc",
+  "runArgs": [
+    "--tmpfs",
+    "/workspaces/ots-sdlc/node_modules:rw,exec,nosuid,nodev,mode=1777,size=512m",
+    "--tmpfs",
+    "/workspaces/ots-sdlc/dist:rw,noexec,nosuid,nodev,mode=1777,size=128m"
+  ],
+  "postStartCommand": ["node", ".devcontainer/setup.mjs"],
+  "waitFor": "postStartCommand"
+}

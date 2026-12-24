@@ -93,12 +93,16 @@ export function inspectBundle(
         .split("/")
         .every(
           (s, i, parts) =>
-            !/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s) &&
-            !all.has(parts.slice(0, i).join("/").toLowerCase()) &&
-            /^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*|\.cursor-plugin|\.claude-plugin|\.codex-plugin|\.agents|\.nvmrc|\.gitignore|\.github)$/.test(
-              s,
-            ) &&
-            !s.endsWith("."),
+            (s === ".devcontainer" &&
+              i === 0 &&
+              (n === ".devcontainer/devcontainer.json" ||
+                n === ".devcontainer/setup.mjs")) ||
+            (!/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(s) &&
+              !all.has(parts.slice(0, i).join("/").toLowerCase()) &&
+              /^(?:[A-Za-z0-9_-][A-Za-z0-9_.-]*|\.cursor-plugin|\.claude-plugin|\.codex-plugin|\.agents|\.nvmrc|\.gitignore|\.github)$/.test(
+                s,
+              ) &&
+              !s.endsWith(".")),
         ) ||
       /\.(map|log|sqlite)$/i.test(n)
     )

@@ -1,6 +1,6 @@
-# Closed release rehearsal
+# Public beta release
 
-The private candidate has no public repository history, supported registry installation or verified listing. Use only a separately authenticated archive and checksum. A checksum delivered alongside an archive detects accidental changes but cannot establish who produced it.
+The public beta is distributed through GitHub. There is no supported npm registry installation or verified marketplace listing. Use only a separately authenticated archive and checksum. A checksum delivered alongside an archive detects accidental changes but cannot establish who produced it.
 
 ## Editions
 

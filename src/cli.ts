@@ -8,7 +8,29 @@ import {
 import { serve } from "./adapters/host.js";
 import { invoke } from "./application/host.js";
 import { measure, laborEstimate } from "./domain/sizing.js";
+import { generateContainer } from "./adapters/dev-container.js";
+import { ProfileIssue } from "./domain/dev-container.js";
+
 async function main() {
+  if (process.argv[2] === "devcontainer") {
+    const write = process.argv.length === 4 && process.argv[3] === "--write";
+    if (!write && process.argv.length !== 3) return false;
+    try {
+      console.log(JSON.stringify(generateContainer(write), null, 2));
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          status: "blocked",
+          reason:
+            error instanceof ProfileIssue
+              ? error.message
+              : "invalid-or-inaccessible-project",
+        }),
+      );
+      process.exitCode = 2;
+    }
+    return true;
+  }
   if (process.argv.length === 3 && process.argv[2] === "session") {
     console.log("{}");
     return true;
