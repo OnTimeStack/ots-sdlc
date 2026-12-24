@@ -11,7 +11,14 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
+    outputs:
+      linux: ${{ steps.inventory.outputs.Linux }}
+      mac: ${{ steps.inventory.outputs.macOS }}
+      windows: ${{ steps.inventory.outputs.Windows }}
     steps:
+      - name: Preserve repository line endings on disposable Windows runners
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
@@ -21,6 +28,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - name: Install and probe the exact local package
+        id: inventory
         shell: bash
         run: |
           set -euo pipefail
@@ -33,5 +41,38 @@ jobs:
           target="$(mktemp -d)"
           npm install --prefix "$target" --cache "$target/cache" --offline --ignore-scripts --no-audit --no-fund "./$dependency" "./$archive"
           cd "$target/node_modules/ots-sdlc"
+          # Compare exact paths and bytes. Archive modes are platform dependent.
+          node --input-type=module <<'NODE'
+          import { createHash } from "node:crypto";
+          import { appendFileSync, lstatSync, readFileSync, readdirSync } from "node:fs";
+          const digest = bytes => createHash("sha256").update(bytes).digest("hex");
+          const rows = [];
+          for (const path of readdirSync(".", {recursive:true}).sort()) {
+            const stat = lstatSync(path);
+            if (stat.isDirectory()) continue;
+            if (!stat.isFile()) throw Error("Unexpected package member");
+            rows.push([path.replaceAll("\\","/"), digest(readFileSync(path))]);
+          }
+          if (!rows.length) throw Error("Empty package");
+          const hash = digest(JSON.stringify(rows.sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)));
+          console.log("Installed files", rows.length, hash);
+          appendFileSync(process.env.GITHUB_OUTPUT, process.env.RUNNER_OS + "=" + hash + "\n");
+          NODE
           node scripts/compatibility.mjs
           node --test tests/compatibility.test.mjs tests/presentation.test.mjs tests/package-integrity.test.mjs
+
+  parity:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require identical installed files across all three platforms
+        env:
+          LINUX_HASH: ${{ needs.package.outputs.linux }}
+          MAC_HASH: ${{ needs.package.outputs.mac }}
+          WINDOWS_HASH: ${{ needs.package.outputs.windows }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$LINUX_HASH" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$LINUX_HASH" == "$MAC_HASH" && "$LINUX_HASH" == "$WINDOWS_HASH" ]]
