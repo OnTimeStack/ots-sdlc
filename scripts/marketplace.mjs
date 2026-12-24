@@ -59,6 +59,15 @@ export function listing(server) {
       keywords: ["engineering", "testing", "review"],
     };
     if (h === "claude") {
+      const repository = "https://github.com/OnTimeStack/ots-sdlc";
+      Object.assign(manifest, {
+        displayName: "OTS SDLC",
+        homepage: repository,
+        repository,
+        documentationUrl: repository + "/blob/main/README.md",
+        supportUrl: repository + "/issues",
+        privacyPolicyUrl: repository + "/blob/main/PRIVACY.md",
+      });
       files[base + ".claude-plugin/icon.png"] = readFileSync(
         join(root, "docs/mark.png"),
       );
