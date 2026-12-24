@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">OTS SDLC • verified delivery</title>
+  <rect width="128" height="128" rx="29" fill="#0B2430"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M101 67a38 38 0 1 1-17-35" stroke="#F0F6F3" stroke-width="10"/>
+    <path d="m48 61 15 15 39-42" stroke="#48E2B1" stroke-width="12"/>
+  </g>
+  <circle cx="101" cy="67" r="7" fill="#48E2B1"/>
+</svg>

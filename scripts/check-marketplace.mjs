@@ -10,8 +10,23 @@ try {
   await generate("build", out);
   await generate("check", out);
   const reference = listing("unused");
-  for (const folder of [".cursor-plugin", "plugins/grok"]) {
+  for (const folder of [
+    ".cursor-plugin",
+    "plugins/grok",
+    "plugins/claude",
+    "plugins/antigravity",
+  ]) {
     const prefix = folder + "/";
+    if (folder.startsWith("plugins/")) {
+      assert.match(
+        reference[prefix + "README.md"],
+        /https:\/\/github.com\/OnTimeStack\/ots-sdlc\/issues/,
+      );
+      const path = Object.keys(reference).find(
+        (x) => x.startsWith(prefix) && x.endsWith("/plugin.json"),
+      );
+      assert.equal(JSON.parse(reference[path]).author.name, "OnTimeStack");
+    }
     checkDirectory(
       folder,
       Object.fromEntries(

@@ -209,6 +209,14 @@ export function fingerprint() {
       "action.yml",
       ".cursor-plugin/marketplace.json",
       "plugins/grok/.cursor-plugin/plugin.json",
+      "plugins/claude/.claude-plugin/*",
+      "plugins/claude/commands/*.md",
+      "plugins/antigravity/plugin.json",
+      "plugins/antigravity/rules/*.md",
+      "plugins/{claude,antigravity}/README.md",
+      "plugins/{claude,antigravity}/LICENSE",
+      "plugins/antigravity/assets/mark.svg",
+      "plugins/{claude,antigravity}/skills/*/SKILL.md",
       "plugins/grok/README.md",
       "plugins/grok/LICENSE",
       "plugins/grok/assets/mark.svg",
@@ -244,7 +252,7 @@ export function fingerprint() {
           name,
           name === "README.md"
             ? read(name).split(start)[0].trimEnd()
-            : name === "docs/mark.png"
+            : name.endsWith(".png")
               ? readFileSync(root + name, "base64")
               : read(name),
         ]),

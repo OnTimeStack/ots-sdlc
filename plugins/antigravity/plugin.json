@@ -1,0 +1,22 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "ots-sdlc",
+  "version": "0.2.0-rc.8",
+  "description": "Scope product work, plan tests, implement approved changes, challenge defects and review delivery evidence.",
+  "displayName": "OTS SDLC",
+  "author": {
+    "name": "OnTimeStack"
+  },
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "testing",
+    "review"
+  ],
+  "logo": "./assets/mark.svg",
+  "suggestedPrompts": [
+    "Explore an unpriced room booking scope.",
+    "Review a reservation change for double bookings.",
+    "Plan a reversible release with a recovery check."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "ots-sdlc",
+  "version": "0.2.0-rc.8",
+  "description": "Scope product work, plan tests, implement approved changes, challenge defects and review delivery evidence.",
+  "author": {
+    "name": "OnTimeStack"
+  },
+  "license": "MIT",
+  "keywords": [
+    "engineering",
+    "testing",
+    "review"
+  ]
+}

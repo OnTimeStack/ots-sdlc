@@ -1,7 +1,7 @@
 {
   "name": "ots-local",
   "owner": {
-    "name": "OTS SDLC contributors"
+    "name": "OnTimeStack"
   },
   "plugins": [
     {
