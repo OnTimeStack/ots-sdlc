@@ -77,13 +77,13 @@ Review the count first. Then supply your price per point and currency, revise th
 
 Keep the project's current architecture unless you decide to change it. For example, ask `ots-plan` to compare a single booking module with a separate service. Ask where the booking rule lives, how each option handles concurrent requests and what each costs to operate.
 
-The core uses **ports and adapters**. [Domain rules](src/domain/workflow.ts) define valid steps. The [application](src/application/workflow.ts) coordinates them through interfaces. [Adapters](src/adapters/workflow.ts) handle storage and other external details.
+The core uses **ports and adapters**. [Domain rules](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/domain/workflow.ts) define valid steps. The [application](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/application/workflow.ts) coordinates them through interfaces. [Adapters](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/adapters/workflow.ts) handle storage and other external details.
 
 | Pattern in the core | Why it matters |
 | --- | --- |
-| Adapter | A [host adapter](src/adapters/host.ts) translates editor events so different tools can share the same rules. |
+| Adapter | A [host adapter](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/adapters/host.ts) translates editor events so different tools can share the same rules. |
 | Dependency injection | The caller supplies the clock and proof verifier. Tests can reproduce expired approvals without waiting. |
-| Strategy | [Comparison logic](src/application/check.ts) can be swapped and tested against known good and bad outcomes. |
+| Strategy | [Comparison logic](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/application/check.ts) can be swapped and tested against known good and bad outcomes. |
 | State machine | The [signed workflow](docs/workflow.md) tracks which step comes next, when to stop and how to resume interrupted work. |
 
 ## Plugins and local automation
