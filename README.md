@@ -15,6 +15,10 @@ Try a [community room booking](docs/start.md) without an account or a model. The
 | AI evaluation | [Harnesses](docs/harness.md) and [quality](docs/quality.md) | Deterministic checks for tool effects, retrieval, calibration and regressions |
 | Adopt in a team | [Agent setup](docs/host.md) and [CI](docs/ci.md) | Five shared skills, optional read-only MCP and signed change verification |
 
+## Choose where to work
+
+No workspace registration is required. Mention a skill such as `ots-plan` or use the editor's skill picker. In Claude Code, try `/ots-sdlc:ots-plan Give acceptance tests for two people booking the same room.` For guidance, the request alone is enough. For code changes, select the project in the host and specify the allowed scope. [Optional project selection](docs/host.md#choose-a-project) stays local to the user.
+
 ## Generate a Dev Container for your project
 
 From the consumer root, run `ots-sdlc devcontainer` with a trusted installation to preview the detected stack. Review the versions and warnings. Run `ots-sdlc devcontainer --write` to create one new `.devcontainer.json`. Existing configurations are protected. Supports Node.js/TypeScript, Python, Go, Rust, Java and .NET, including mixed projects. [Detection, limits and examples](docs/dev-container.md#consumer-projects).
@@ -186,12 +190,12 @@ See [archives, checksums, upgrade and removal](docs/release.md), [contributing](
 <!-- capability results -->
 ## Harnesses and evals
 
-The [versioned catalog](contracts/capabilities.v1.json) records 671 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
+The [versioned catalog](contracts/capabilities.v1.json) records 674 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
 | [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 18 | Offline configuration checks only. No Docker required |
-| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 7 | Local files only. No listing approval |
+| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 10 | Local files only. No listing approval |
 | [Distribution integrity](tests/package-integrity.test.mjs) | Required skills, rule, license and declared surface | 5 | Requires a separately trusted inventory |
 | [First use](tests/presentation.test.mjs) | CLI tour and local documentation | 4 | No live provider |
 | [Host compatibility](tests/compatibility.test.mjs) | MCP negotiation, routing and frame isolation | 15 | Local transport only |

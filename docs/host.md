@@ -9,6 +9,20 @@ node dist/cli.js check < examples/refusal.json
 
 Use `review` with a sanitized [snapshot](../contracts/review.v1.json) on stdin. It returns a summary and exit 2 because human disposition is outstanding. Use `mcp` as a local stdio server with a trusted absolute Node executable and CLI file. Supply a clean environment from the launcher. The adapter never forwards environment variables or runs supplied commands. Initialize JSON-RPC, acknowledge initialization, then list tools. Each newline-delimited request is limited to 65536 bytes. Tools expose status, intent routing, check and review. Calls are synchronous, read-only and short. Disconnect to end a session. Notifications cannot undo completed calls. There is no shell, memory, outbound grant, approval or effect tool.
 
+## Choose a project
+
+A skill can work from a task description alone. Name the skill in your request or invoke it with the host's command picker. Natural language routing depends on the editor. The Claude directory plugin describes its five workflows with `/ots-sdlc:status`. It provides guidance without requiring a separate CLI or MCP connection.
+
+For a project-specific task, open the directory you choose in the editor or explicitly name the target in your request. Scope any optional persistent activation using the host's own project settings. For example, Claude Code offers a user scope for use across projects and a local scope for personal use in one project. Choose the scope yourself in the host. Keep that preference outside distributed plugins. Selecting a directory grants no permissions. Without a clear target the skills can still plan in chat.
+
+For optional CLI operations, the working directory selects the project. Set `PROJECT_DIR` to the absolute directory you choose. The subshell leaves the caller's working directory unchanged. A missing or invalid target stops the preview.
+
+```sh
+(cd -- "${PROJECT_DIR:?Choose a project directory}" && ots-sdlc devcontainer)
+```
+
+Review the preview before authorizing any file creation. See the [Dev Container guide](dev-container.md) for the separate write operation.
+
 ## Disposable installation
 
 Use a new canonical local directory outside version control with an owner-only parent. From the built tree in a disposable profile, generate one edition at a time.

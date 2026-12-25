@@ -64,7 +64,7 @@ export function listing(server) {
         displayName: "OTS SDLC",
         homepage: repository,
         repository,
-        documentationUrl: repository + "/blob/main/README.md",
+        documentationUrl: repository + "/blob/main/plugins/claude/README.md",
         supportUrl: repository + "/issues",
         privacyPolicyUrl: repository + "/blob/main/PRIVACY.md",
       });

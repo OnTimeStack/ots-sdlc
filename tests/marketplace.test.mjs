@@ -20,8 +20,19 @@ describe("Marketplace packaging", () => {
       const suffix = "/skills/ots-" + role + "/SKILL.md";
       const original = current["plugins/claude" + suffix];
       assert.ok(original);
-      for (const host of hosts)
-        assert.equal(files["plugins/" + host + suffix], original);
+      for (const host of hosts) {
+        const path = "plugins/" + host + suffix;
+        assert.equal(files[path], current[path]);
+        assert.equal(files[path].slice(0, original.length), original);
+        const extra = files[path].slice(original.length).trim();
+        if (host === "claude" || ["plan", "implement"].includes(role))
+          assert.equal(extra, "");
+        else {
+          assert.match(extra, /^(?:If|Only if) the user explicitly requests/);
+          assert.doesNotMatch(extra, /[\r\n]/);
+          assert.equal(files[path], files["plugins/codex" + suffix]);
+        }
+      }
     }
   });
   it("P26-02 Given the desktop edition, when resolving the MCP launch, then only the bundled relative server is selected", () => {
@@ -112,5 +123,75 @@ describe("Marketplace packaging", () => {
     assert.equal(icon.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
     assert.equal(icon.readUInt32BE(16), 512);
     assert.equal(icon.readUInt32BE(20), 512);
+  });
+});
+
+describe("Claude directory policy", () => {
+  it("P26-08 Given the Claude listing, when reading its instructions, then no external integration is assumed", () => {
+    // Given
+    const all = listing("fixture");
+    // When
+    const files = Object.entries(all).filter(([k]) =>
+      k.startsWith("plugins/claude/"),
+    );
+    const text = files
+      .filter(([k]) => k.endsWith(".md"))
+      .map(([, v]) => v)
+      .join("\n");
+    // Then
+    assert.doesNotMatch(
+      text,
+      /ots_(?:status|review|check|route)|ots-sdlc devcontainer|\/plugin install|@ots-local|--write|allowed-tools:|!\x60/,
+    );
+    assert.match(
+      all["plugins/claude/commands/status.md"],
+      /without calling tools/i,
+    );
+    assert.ok(text.match(/^- `\/ots-sdlc:ots-/gm)?.length >= 3);
+    assert.match(text, /troubleshooting/i);
+    assert.match(text, /without changing exposure/i);
+    const manifest = JSON.parse(
+      all["plugins/claude/.claude-plugin/plugin.json"],
+    );
+    assert.match(manifest.documentationUrl, /plugins\/claude\/README\.md$/);
+    assert.ok(manifest.supportUrl && manifest.privacyPolicyUrl);
+    assert.equal(files.length, 10);
+    assert.equal(manifest.mcpServers, undefined);
+    assert.equal(manifest.hooks, undefined);
+  });
+  it("P26-09 Given no folder binding, when invoking any skill, then a prompt suffices and the user chooses any project scope", () => {
+    // Given
+    const profiles = [listing("fixture"), views("manual"), views("directory")];
+    // When
+    for (const profile of profiles) {
+      const skills = Object.entries(profile).filter(([k]) =>
+        k.endsWith("/SKILL.md"),
+      );
+      // Then
+      assert.equal(skills.length, hosts.length * 5);
+      for (const [, text] of skills) {
+        assert.match(text, /No folder binding is required/);
+        assert.match(text, /project the user selects/);
+        assert.doesNotMatch(
+          text,
+          /\/(?:Users|home)\/|\b[A-Z]:[\\/]|\bfile:\/\//i,
+        );
+      }
+    }
+  });
+  it("P26-10 Given a manual Claude profile, when comparing directory guidance, then explicit local integrations remain available only on request", () => {
+    // Given
+    const manual = views("manual");
+    // When
+    const skill = (id) =>
+      manual["plugins/claude/skills/ots-" + id + "/SKILL.md"];
+    // Then
+    assert.match(skill("discover"), /ots-sdlc devcontainer --write/);
+    assert.match(skill("review"), /explicitly requests.*ots_review/);
+    assert.match(skill("deliver"), /explicitly requests.*ots_check/);
+    assert.match(
+      manual["plugins/claude/commands/status.md"],
+      /explicitly requests.*ots_status/,
+    );
   });
 });

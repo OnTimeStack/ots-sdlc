@@ -323,8 +323,16 @@ describe("host cases from 1", () => {
       (id) => files["plugins/" + id + "/skills/ots-review/SKILL.md"],
     );
     // Then
-    assert.equal(new Set(result).size, 1);
-    assert.ok(result[0].includes("ots_review"));
+    const standalone = result[hosts.indexOf("claude")];
+    assert.doesNotMatch(standalone, /ots_review/);
+    for (const skill of result) {
+      assert.ok(skill.startsWith(standalone));
+      assert.match(skill, /Challenge each invariant/);
+    }
+    assert.match(
+      result[hosts.indexOf("codex")],
+      /explicitly requests.*ots_review/,
+    );
     assert.equal(
       Object.keys(files).some((k) => k.includes("hook") || k.includes("mcp")),
       false,
