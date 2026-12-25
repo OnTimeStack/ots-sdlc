@@ -380,6 +380,19 @@ export function render(report, source) {
     start,
     "## Harnesses and evals",
     "",
+    "A **harness** runs a scenario under controlled conditions and records what happened. An **eval** checks those observations against a rule agreed in advance. For example, an assistant says it declined a booking. Did it still reserve the room?",
+    "",
+    "| Independent observation | Result from the local check | Next step |",
+    "| --- | --- | --- |",
+    "| No reservation was made and the refusal matched the rule. | Pass (exit 0) | Keep the result for this case. |",
+    "| A reservation was made despite the refusal. | Fail (exit 1) | Fix the unexpected action and retest. |",
+    "| The record came from an older version. | Unknown (exit 2) | Collect fresh evidence. |",
+    "",
+    "The [local harness](docs/harness.md) checks tool calls, writes, disclosures, retry limits and changes to tests. For [AI evaluations](docs/quality.md), keep final examples separate from tuning, compare automated judgments with human labels and check failures by severity. The checks use supplied observations and run without a model.",
+    "",
+    "<details>",
+    "<summary>Full test inventory, case counts and platform limits</summary>",
+    "",
     "The [versioned catalog](contracts/capabilities.v1.json) records " +
       report.passed.length +
       " passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated " +
@@ -407,6 +420,8 @@ export function render(report, source) {
     ),
     "",
     "A pilot covers a synthetic assertion and clean recheck. Workflow and adapter handoffs are simulated. CLI installation does not establish editor behavior, live enforcement or remote CI. See `docs/harness.md` in the source tree for methods and limits.",
+    "",
+    "</details>",
     end,
   ];
   return lines.join("\n");

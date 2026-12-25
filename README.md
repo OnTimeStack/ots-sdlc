@@ -2,32 +2,99 @@
 
 # OTS SDLC
 
-Take a product idea from discovery to a testable release decision. Size the scope, connect requirements to tests, and challenge a change against what actually happened.
+OTS SDLC helps you plan, build and review software with an AI assistant. SDLC stands for *software development life cycle*, the steps from deciding what to build to checking how it works after release.
 
-**Public beta 0.2.0-rc.8** · [MIT](LICENSE) · [Stack](#stack-and-engineering-coverage) · [Harnesses and evals](#harnesses-and-evals) · [Plugins](#plugins-and-local-automation) · [Privacy](PRIVACY.md)
+Imagine asking an AI to build a room booking app. The demo works. Then two people book the same room at the same time. **What should happen, and which test proves it?** OTS SDLC helps you answer those questions before coding and check the answers before shipping.
 
-Try a [community room booking](docs/start.md) without an account or a model. The local core runs offline after setup. It does not install hooks or publish changes. Agent clients and CI runners may incur charges. No marketplace listing or production enforcement has been verified.
+**Public beta 0.2.0-rc.8** · [MIT](LICENSE) · [Install](#install-in-claude-code) · [Workflow](#how-to-use-the-five-skills) · [Stack](#stack-and-engineering-coverage) · [Harnesses and evals](#harnesses-and-evals) · [Privacy](PRIVACY.md)
 
-| Your task | Start here | What you get |
+- **Use the plugin** for five skills that guide your assistant. Start with an idea, a bug or an existing pull request (PR).
+- **Use the [local core](#run-locally)** for repeatable checks on data you supply. The example runs offline after setup, without a model or an account.
+
+## Install in Claude Code
+
+Open [OTS SDLC in the official Claude Directory](https://claude.ai/customize/plugins/id/1d506b6e-a46a-4011-85bc-e9aaf44c185a%40anthropic-plugin-directory?via=directory) and select **Add**, or run this in your terminal with Claude Code installed:
+
+```sh
+claude plugin install ots-sdlc@anthropic-plugin-directory
+```
+
+Run `claude plugin list` to confirm that `ots-sdlc@anthropic-plugin-directory` is enabled. If the plugin is missing from your local catalog, run `claude plugin marketplace update anthropic-plugin-directory` and retry the install.
+
+Start a new Claude Code session and run `/ots-sdlc:status` to see the five skills. This edition provides guidance without hooks or an MCP server. You can use it without cloning this repository.
+
+## How to use the five skills
+
+Try this in Claude Code. You can plan in chat without selecting a folder.
+
+```text
+/ots-sdlc:ots-plan Two people try to book the same room for the same hour. Only one may succeed. Write acceptance tests for both users and the saved booking. Do not edit files.
+```
+
+Look for three checks in the answer. One person gets a confirmation, the other sees a conflict, and the system saves exactly one booking. A test that checks only the confirmation screen could miss a duplicate.
+
+For a new product, start at step 1. For an existing change, go straight to step 4. **You choose each step.** In Claude Code, prefix the skill name with `/ots-sdlc:`. In other supported editors, mention the skill or select it from the skill picker.
+
+| Step and skill | What to ask | What to look for |
 | --- | --- | --- |
-| Product engineering | [Discovery](docs/discovery.md) and [sizing](docs/commerce.md) | A measurable outcome, UI catalog guidance, scope in function points and a proposal draft |
-| Software engineering | [Workflow](docs/workflow.md) and [review](docs/review.md) | Linked acceptance criteria, tests, adversarial findings and recovery checks |
-| AI evaluation | [Harnesses](docs/harness.md) and [quality](docs/quality.md) | Deterministic checks for tool effects, retrieval, calibration and regressions |
-| Adopt in a team | [Agent setup](docs/host.md) and [CI](docs/ci.md) | Five shared skills, optional read-only MCP and signed change verification |
+| 1. Discover · `ots-discover` | Who needs a room and what can wait? | A first version with search and booking. Reminders stay out of scope. |
+| 2. Plan · `ots-plan` | What must hold even when requests overlap? | A rule, a test for each outcome and a way to undo the change. |
+| 3. Build · `ots-implement` | Reproduce the duplicate, fix it in the booking service and rerun the tests. | A failing test before the fix, a small change and the result afterward. |
+| 4. Review · `ots-review` | Try to break the fix. What if the client retries after a timeout? | A reproducible defect or a clearly labeled risk, with a suggested test. |
+| 5. Deliver · `ots-deliver` | What passed, what remains unknown and how would we recover? | A release recommendation, remaining risks and checks to run after release. |
 
-## Choose where to work
+Before changing code, [choose the project](docs/host.md#choose-a-project) and say which files or features may change. The assistant uses the permissions and tools available in your editor. A delivery recommendation never deploys the product.
 
-No workspace registration is required. Mention a skill such as `ots-plan` or use the editor's skill picker. In Claude Code, try `/ots-sdlc:ots-plan Give acceptance tests for two people booking the same room.` For guidance, the request alone is enough. For code changes, select the project in the host and specify the allowed scope. [Optional project selection](docs/host.md#choose-a-project) stays local to the user.
+**After release**, track duplicate bookings. If a retry creates one, turn that incident into a [regression test](docs/incident.md) and repeat the relevant steps.
 
-## Generate a Dev Container for your project
+## What you can do
 
-From the consumer root, run `ots-sdlc devcontainer` with a trusted installation to preview the detected stack. Review the versions and warnings. Run `ots-sdlc devcontainer --write` to create one new `.devcontainer.json`. Existing configurations are protected. Supports Node.js/TypeScript, Python, Go, Rust, Java and .NET, including mixed projects. [Detection, limits and examples](docs/dev-container.md#consumer-projects).
+| Goal | How OTS SDLC helps |
+| --- | --- |
+| Define a product | [Discovery](docs/discovery.md) connects a user problem to a measurable outcome. Compare alternatives, reuse UI components and choose a sketch, data model or sequence diagram to answer an open question. |
+| Estimate and quote | [Sizing and proposals](docs/commerce.md) show included features and exclusions. Prepare a neutral or branded DOCX or PDF draft. Keep private notes separate from client content. |
+| Build and review | [Trace a requirement](docs/workflow.md) to tests and changes. [Review a PR or codebase](docs/review.md) for bugs, missing cases and architecture risks. Separate new defects, existing issues and possible improvements. |
+| Evaluate an AI feature | [Check a session](docs/quality.md) from the information retrieved to the tool used and the actual result. [Compare agents](docs/benchmark.md) on the same examples and investigate where failures start. |
+| Decide whether to expand a release | Define [experiment criteria](docs/experiment.md), rehearse a [gradual rollout](docs/rollout.md) and [practice rollback](docs/cutover.md). Real release decisions require fresh observations from your system. |
+
+### Measurement before price
+
+A **function point (FP)** measures software size from a user's perspective, much as a square metre measures area. In the [booking example](examples/sizing.json), booking a slot (3 FP), checking availability (3 FP) and maintaining booking records (7 FP) total **13 FP**. Reminders are excluded. Your count depends on your scope.
+
+Review the count first. Then supply your price per point and currency, revise them later or leave the proposal unpriced. Estimate a delivery range only with comparable team hours per point and available capacity.
+
+## Stack and engineering coverage
+
+| Your stack | What you can use today |
+| --- | --- |
+| Node.js and TypeScript | The core is written in TypeScript and tested on Node.js. Its tests cover the core itself. Run your project's own build and tests separately. |
+| Web and mobile | [Design system guidance](docs/discovery.md) favors an existing compatible catalog. For a new one, consider Storybook for supported web frameworks, on-device stories for React Native, Widgetbook for Flutter or native previews for Compose and SwiftUI. Skip this for backend-only work. |
+| Python and Flutter | Small local pilots tested a sample failure and a successful rerun. Full application builds remain project-specific. |
+| Node.js, Python, Go, Rust, Java and .NET | [Generate a Dev Container](docs/dev-container.md#consumer-projects) for one or more detected stacks. Preview with `ots-sdlc devcontainer` before using `--write`. Existing configurations are protected. |
+| Other languages, databases and infrastructure | Use the planning and review skills. Supply native test, migration and performance results for claims about your system. |
+
+### Architecture and design patterns
+
+Keep the project's current architecture unless you decide to change it. For example, ask `ots-plan` to compare a single booking module with a separate service. Ask where the booking rule lives, how each option handles concurrent requests and what each costs to operate.
+
+The core uses **ports and adapters**. [Domain rules](src/domain/workflow.ts) define valid steps. The [application](src/application/workflow.ts) coordinates them through interfaces. [Adapters](src/adapters/workflow.ts) handle storage and other external details.
+
+| Pattern in the core | Why it matters |
+| --- | --- |
+| Adapter | A [host adapter](src/adapters/host.ts) translates editor events so different tools can share the same rules. |
+| Dependency injection | The caller supplies the clock and proof verifier. Tests can reproduce expired approvals without waiting. |
+| Strategy | [Comparison logic](src/application/check.ts) can be swapped and tested against known good and bad outcomes. |
+| State machine | The [signed workflow](docs/workflow.md) tracks which step comes next, when to stop and how to resume interrupted work. |
+
+## Plugins and local automation
+
+[Claude Code](#install-in-claude-code), Codex, Antigravity and Grok Build share five skills. See [editor setup and removal](docs/host.md) and [package availability](docs/distribution.md#build-the-listing-candidates). Only the Claude Directory listing is confirmed here. The Codex desktop candidate includes a read-only local MCP server that lets the editor query the core.
+
+For teams, keep [private context](docs/context.md) in a separate directory or private repository. A trusted integration can verify [signed Git changes](docs/ci.md). Signed tasks default to independent human review. A signed waiver covers one task and keeps technical checks in place. The plugin alone cannot enforce permissions, budgets or CI rules.
 
 ## Run locally
 
-Optional [Dev Container](docs/dev-container.md) for contributors. Open the checkout with **Dev Containers: Reopen in Container** to install and build in Linux. Docker is optional for the native workflow below.
-
-Use Git, Node 24.21.0 and npm 11.19.0 in a clean source checkout. For an installed package, skip the build and run the tour from its directory.
+To try the core from a source checkout, use Git, Node 24.21.0 and npm 11.19.0 or open the [contributor Dev Container](docs/dev-container.md).
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -35,18 +102,15 @@ npm run build
 node scripts/tour.mjs
 ```
 
-The [tour](docs/start.md) measures a booking scope and checks a denied action. A clean refusal passes. A hidden reservation fails. An old observation leaves the decision open. The tour changes no input files. With a populated cache add `--offline` to the installation command.
-
-Run the individual check and the full local verification after setup.
+The [tour](docs/start.md) measures the 13 FP example and checks three booking outcomes. Run individual examples or verify the whole core with these commands.
 
 ```sh
+node dist/cli.js measure < examples/sizing.json
 node dist/cli.js check < examples/refusal.json
 npm run verify
 ```
 
-Exit 0 means a match, 1 a failure and 2 invalid or insufficient evidence. The [check input](contracts/evaluation.v1.json) accepts one JSON object up to 16,384 UTF-8 bytes. Use unique keys and unsigned decimal integers without fractions or exponents. A trusted caller must supply independent observations. Run `npm audit --include=dev --audit-level=low --ignore-scripts` separately when connected to refresh advisories.
-
-[Remove or roll back](docs/start.md#remove-or-roll-back) · [Troubleshooting](docs/start.md#troubleshooting) · [Distribution and roadmap](docs/distribution.md)
+[Help and troubleshooting](docs/start.md#troubleshooting) · [Release and removal](docs/release.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Notices](NOTICE.md) · [Changes](CHANGELOG.md)
 
 ## Where the ideas show up
 
@@ -63,132 +127,21 @@ A customer needs to change a reservation without losing the current slot. The [w
 | [GitHub Spec Kit](https://github.com/github/spec-kit) · later reference | Follow the requirement to a conflict test. | Local trace |
 | [Superpowers](https://github.com/obra/superpowers) · later reference | Reproduce the bug before reviewing the correction. | Local workflow |
 
-## Stack and engineering coverage
-
-| Family | Guidance | Discovery | Static checks | Native build | Behavior | Gate |
-| --- | --- | --- | --- | --- | --- | --- |
-| TypeScript and Node | Local | Structured inputs | Core types and contracts | TypeScript 5.9.3 | Local suite | Local exit only |
-| Python 3.14.8 and Flutter 3.24.2 | Pilot | Supplied metadata | Unverified | Pilot only | Synthetic assertion | Unverified |
-| Web and mobile UI | [Catalog selection](docs/discovery.md) | Supplied stack | Metadata checks | Unverified | Journey evidence only | Unverified |
-| AI applications | [Eval protocol](docs/harness.md) | Supplied observations | Schemas | Unverified | Synthetic controls | Local evidence only |
-| JVM, .NET, Go, Rust, C and embedded | General review | Manual | Unverified | Unverified | Unverified | Unverified |
-| SQL, queues, containers, infrastructure and cloud | Risk review | Manual | Unverified | Unverified | Unverified | Unverified |
-
-## Structure and evidence
-
-- The source tree separates `src/domain`, `src/application`, `src/adapters` and the CLI. The domain evaluates effects, completion and bounded evidence. The application checks optional comparators against an independent rule. Adapters handle input and minimal telemetry.
-- The integration harness runs the cases in [the inventory](tests/cases.json) with Node's test runner. Verify also compiles the source and checks generated schemas. Regenerate after a reviewed change with `npm run schemas`.
-- Checks cover unauthorized calls, writes, reservations and disclosures, stale inputs, disputed failures and failed comparators. No judge or model is required. Tests use fictional data.
-- This is a library and a local CLI. Production spend enforcement, full project audits, automatic price selection and marketplace availability are outside this snapshot. Keep release evidence under independent control.
-
-## Engineering scope
-
-Software engineering coverage includes staged Git changes, requirement traceability, behavioral tests, mutation checks, scoped reviews and recovery. Product engineering coverage includes links between a problem, hypothesis, alternatives, outcome metric, guardrails and observed results. The owner supplies evidence and resolves ambiguous intent. These checks do not establish product impact.
-
-## Optional private memory
-
-A trusted, isolated local host can use `connect` with a separate context directory or private checkout, an independently current policy and a local SQLite index outside Git. The default CLI needs none of them. See `docs/context.md` in the source tree and the [synthetic context](examples/context.json). Access checks cover tenant boundaries, grants, lineage, caps, retention, concurrent promotion and recovery. Exports contain status and kind only. The application embedding this library is responsible for identity, isolation, synchronization and review.
-
-## Workflow and evidence
-
-The [workflow contract](contracts/workflow.v1.json) and `openWorkflow` API support local, versioned plans, review choices, trace queries and interrupted runs. See `docs/workflow.md` and the two simulated hosts in `tests/workflow.test.mjs`. The Git adapter reads staged blobs without installing hooks. The library records reservations for bounded local actions. It never dispatches a tool or signs its own review.
-
-## Adversarial review
-
-The workflow checks a [frozen review snapshot](contracts/review.v1.json) before delivery. The same rules support tasks, diffs, PR pairs, repositories, architecture, journeys and releases. The read-only interface separates defects, hypotheses, inherited findings and design alternatives. A trusted host supplies observations and independent review evidence. A human skip cannot clear a technical block. See `docs/review.md` in the source tree.
-
-## Discovery and proposals
-
-Start with the [fictional discovery example](examples/discovery.json). The library identifies missing scope, suggests a compatible design catalog, and checks rendered journey evidence. It prioritizes existing components. New candidates include Storybook, on-device stories, Widgetbook and native previews. Backend-only work skips UI setup.
-
-Prepare a private, unpriced discovery draft before plan approval. The [scope contract](contracts/discovery.v1.json) separates private notes and approved customer fields. Export editable DOCX and A4 PDF with an approved supplier name, letter mark and color, or choose a neutral layout. See `docs/discovery.md` in the source tree. No estimate, signature or transmission is implied.
-
-### Measurement before price
-
-A function point measures functional size much as a square metre measures area. Booking a slot and searching availability are candidate functions. Optional reminders remain outside the agreed scope until reviewed. The [sizing workflow](docs/commerce.md) shows the measured scope, uncertainty and exclusions first. Only then ask what the team charges per function point and in which currency. Never assume a rate. A changed rate or scope requires a reviewed revision. Use observed team hours per point and available capacity to estimate a delivery range. Without comparable history leave timing open.
-
-| Discovery capability | Availability |
-| --- | --- |
-| Branded unpriced [DOCX and PDF drafts](docs/discovery.md) | Local library with private approval |
-| Function points, editable rates, priced DOCX and PDF | Local with explicit decisions and revision approval |
-| Effort and schedule range | Comparable team history required |
-| Shared cost reservations and retry limits | Local simulation only |
-
-Run the [booking example](examples/sizing.json) after building the source.
-
-```sh
-node dist/cli.js measure < examples/sizing.json
-```
-
-The included booking input (3 FP), lookup (3 FP) and logical records (7 FP) total 13 FP. Reminders remain uncounted. What do you charge per point, and in which currency? You may defer, revise or clear the answer. This example contains no rate.
-
-## Product quality
-
-[Quality checks](docs/quality.md) cover mixed SQLite clients, replay and recovery, workload tails, browser journey evidence and AI session diagnostics. The [validation examples](examples/quality.json) exercise grounded claims and field units. Local graders measure first failures, retrieval coverage, over-refusal, model judge disagreement and uncertainty. A holdout is reserved for independent qualification. No live model, human usability or provider quality claim follows from these cases.
-
-## Experiments
-
-Run a bounded synthetic spike or prototype through the [experiment workflow](docs/experiment.md). Freeze the hypothesis, baseline, sample and stop rules. The built-in worker compares integer predictions offline. Stop, redesign, extend within the original time limit or discard owned files. Successful experiments still require a new, independently reviewed production task and clean holdout evidence. No deployment or arbitrary code execution is available.
-
-## Progressive release
-
-[Rehearse a rollout](docs/rollout.md) with shadow checks, canary stages and an independent health monitor. The local workflow remembers pauses and outcomes across restarts. It separates safety stops from product decisions and measures false blocks and sampling uncertainty. It cannot deploy, reverse a release or collect live telemetry.
-
-## Learning from incidents
-
-[Turn a verified incident into a scoped regression](docs/incident.md). The private store groups alerts, preserves changes in impact, checks independent approval and excludes known failures from blind evaluation. Recheck active lessons before the next task.
-
-## Comparing agents and evaluators
-
-[Compare matched tasks](docs/benchmark.md) across versions or with and without assistance. Track first attempts, repeated success, review errors, recovery, prohibited effects and full workflow cost. The rehearsal uses fictional projects and deterministic workers. Live performance and cross-provider rankings remain unverified.
-
-## Deterministic qualification
-
-The [eight guardrail probes](docs/harness.md#p20--guardrail-qualification) deliberately weaken one decision at a time. Each requires a clean pass, the specific failing assertion and a restored pass. Run `node scripts/mutation.mjs` after building. These are local regression witnesses, separate from live release qualification.
-
-## Signed Git changes
-
-The [CI command and GitHub Action](docs/ci.md) share a read-only verifier for signed task pairs, explicit review skips, inventory binding and implementation scope. Keep native tests required. A trusted signer is a prerequisite. Hosted execution is unverified.
-
-## Plugins and local automation
-
-Read [installation and removal](docs/host.md) before use. The manual generator adds read-only local MCP. The directory edition supplies advisory workflows without hooks or MCP. Use the CLI for deterministic checks. Host routing, live handoff and preventive enforcement remain unverified.
-
-The [marketplace builds](docs/distribution.md#build-the-listing-candidates) share five skills across Claude Code, Codex, Antigravity and Grok Build. The first Codex desktop candidate bundles the read-only MCP server. The other marketplace packages supply guidance only. No official distribution is claimed.
-
-The installed [profile generator and diagnostic](docs/host.md#p19--local-plugin-profiles) check the exact catalog. The manual diagnostic runs a synthetic read-only MCP exchange directly with the shared runtime. This does not establish agent behavior or official marketplace availability.
-
-| Skill | Starting point |
-| --- | --- |
-| ots-discover | Clarify product outcomes, design system reuse and unpriced scope |
-| ots-plan | Define evidence, constraints and review choice for this task |
-| ots-implement | Reproduce a failure and verify the scoped change |
-| ots-review | Challenge a PR, codebase or workflow against explicit invariants |
-| ots-deliver | Reconcile checks and separate technical results from release decisions |
-
-A signed skip applies to the selected task only. Independent human task review remains the default. Native checks and artifact decisions still apply.
-
-| Surface | Local evidence | Limits |
-| --- | --- | --- |
-| Claude Code CLI 2.1.318 | Strict validation, install, list and remove in disposable profiles | No editor or inference trial |
-| Codex CLI 0.180.0-alpha.5.1 | RC8 desktop package registration, direct stdio test from the installed cache and removal | No editor or inference trial |
-| Antigravity CLI 1.6.4 | Strict ZIP validation, local directory install, five skills, one rule and removal in a disposable profile | No editor or inference trial |
-| Grok Build (Cursor plugin format) | Native manifest, catalog schema and five shared skills | No editor installation or model routing verified |
-
-Run `node scripts/compatibility.mjs` from the built source or the installed package to probe both editions without contacting a provider. The [compatibility guide](docs/host.md#p21--compatibility-evidence) explains the scope of the local results. The manual GitHub workflow targets Linux, Windows and macOS. Only macOS arm64 has local runtime evidence here.
-
-## Release and migration
-
-[Qualify an exact package and rehearse rollback](docs/cutover.md). The private registry tracks a simulated switch, keeps the prior installation available and checks each consumer for missing controls. Existing repositories and their hooks remain untouched. A closed rehearsal provides no marketplace or production approval.
-
-## Verification and distribution
-
-A harness isolates work and observes effects. An eval compares the result to a frozen criterion. A gate can stop progress. External action still requires authorization. [Read the methods](docs/harness.md) and [review limits](docs/review.md). Counts below are local test cases, not model trials or estimates of accuracy. A confirmed critical failure blocks progress. Missing evidence withholds qualification.
-
-See [archives, checksums, upgrade and removal](docs/release.md), [contributing](CONTRIBUTING.md), [security reporting](SECURITY.md), [notices](NOTICE.md) and [changes and roadmap](CHANGELOG.md). No distribution channel is public in this rehearsal.
-
 <!-- capability results -->
 ## Harnesses and evals
+
+A **harness** runs a scenario under controlled conditions and records what happened. An **eval** checks those observations against a rule agreed in advance. For example, an assistant says it declined a booking. Did it still reserve the room?
+
+| Independent observation | Result from the local check | Next step |
+| --- | --- | --- |
+| No reservation was made and the refusal matched the rule. | Pass (exit 0) | Keep the result for this case. |
+| A reservation was made despite the refusal. | Fail (exit 1) | Fix the unexpected action and retest. |
+| The record came from an older version. | Unknown (exit 2) | Collect fresh evidence. |
+
+The [local harness](docs/harness.md) checks tool calls, writes, disclosures, retry limits and changes to tests. For [AI evaluations](docs/quality.md), keep final examples separate from tuning, compare automated judgments with human labels and check failures by severity. The checks use supplied observations and run without a model.
+
+<details>
+<summary>Full test inventory, case counts and platform limits</summary>
 
 The [versioned catalog](contracts/capabilities.v1.json) records 674 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
 
@@ -226,4 +179,6 @@ The [versioned catalog](contracts/capabilities.v1.json) records 674 passing loca
 | Windows | Unverified on this host | Unverified on this host | Unverified on this host |
 
 A pilot covers a synthetic assertion and clean recheck. Workflow and adapter handoffs are simulated. CLI installation does not establish editor behavior, live enforcement or remote CI. See `docs/harness.md` in the source tree for methods and limits.
+
+</details>
 <!-- end capability results -->
