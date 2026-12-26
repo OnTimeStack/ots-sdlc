@@ -90,7 +90,9 @@ function parse(text: string) {
     }
     if (t.type === "text" && !t.tokens) page.prose += " " + t.text;
     if (
-      (t.type === "paragraph" || t.type === "list_item") &&
+      (t.type === "paragraph" ||
+        (t.type === "list_item" &&
+          !t.tokens?.some((child) => child.type === "paragraph"))) &&
       /\bgiven\b.+\bwhen\b.+\bthen\b/i.test(t.text)
     )
       page.scenarios++;

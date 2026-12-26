@@ -32,6 +32,24 @@ export const launch = {
   cwd: ".",
 };
 
+// Check the entire submitted directory, including unchanged text. The remote
+// reviewer can reject skill edits because of links elsewhere in the package.
+export function checkClaudeText(files) {
+  const prefix = "plugins/claude/";
+  const flagged =
+    /(?:[a-z][a-z0-9+.-]*:\/\/|\bwww\.|\]\(|\x60{3}|~{3}|\b(?:npm|npx|pnpm|yarn|curl|wget|SessionStart|CLAUDE\.md)\b|--allowedTools|\$(?:\{|[A-Z_])|&#(?:x[0-9a-f]+|\d+);)/i;
+  for (const [path, value] of Object.entries(files)) {
+    if (!path.startsWith(prefix) || path === prefix + ".claude-plugin/icon.png")
+      continue;
+    const text = path.endsWith(".json")
+      ? JSON.stringify(JSON.parse(value))
+      : value;
+    if (typeof text !== "string" || flagged.test(text)) {
+      throw Error("Claude directory text requires review in " + path);
+    }
+  }
+}
+
 export function listing(server) {
   assert(typeof server === "string" && server.length > 0);
   const files = views("directory");
@@ -59,15 +77,7 @@ export function listing(server) {
       keywords: ["engineering", "testing", "review"],
     };
     if (h === "claude") {
-      const repository = "https://github.com/OnTimeStack/ots-sdlc";
-      Object.assign(manifest, {
-        displayName: "OTS SDLC",
-        homepage: repository,
-        repository,
-        documentationUrl: repository + "/blob/main/plugins/claude/README.md",
-        supportUrl: repository + "/issues",
-        privacyPolicyUrl: repository + "/blob/main/PRIVACY.md",
-      });
+      manifest.displayName = "OTS SDLC";
       files[base + ".claude-plugin/icon.png"] = readFileSync(
         join(root, "docs/mark.png"),
       );
@@ -117,6 +127,7 @@ export function listing(server) {
         "\n## Support\n\nContact OnTimeStack via [GitHub Issues](https://github.com/OnTimeStack/ots-sdlc/issues). Use [private reporting](https://github.com/OnTimeStack/ots-sdlc/security/advisories/new) for vulnerabilities.\n";
     files[path] = json(manifest);
   }
+  checkClaudeText(files);
   return files;
 }
 

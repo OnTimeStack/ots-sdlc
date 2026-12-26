@@ -217,6 +217,7 @@ export function behavioralRed(value: unknown) {
     green.outcome === "pass" &&
     again.outcome === "pass" &&
     red.tree !== green.tree &&
+    green.tree === again.tree &&
     parsed.data.every(
       (row) => row.assertion === red.assertion && row.scenario === red.scenario,
     )

@@ -40,7 +40,26 @@ export const manifest = {
   name: "ots-governance",
   private: true,
   type: "module",
-  dependencies: { marked: "17.0.6", typescript: "5.9.3", zod: "4.6.7" },
+  dependencies: {
+    "@lumis-sh/wasm-c": "0.26.5",
+    "@lumis-sh/wasm-cpp": "0.26.4",
+    "@lumis-sh/wasm-csharp": "0.26.8",
+    "@lumis-sh/wasm-css": "0.26.6",
+    "@lumis-sh/wasm-dart": "0.26.8",
+    "@lumis-sh/wasm-go": "0.26.6",
+    "@lumis-sh/wasm-html": "0.26.7",
+    "@lumis-sh/wasm-java": "0.26.5",
+    "@lumis-sh/wasm-python": "0.26.7",
+    "@lumis-sh/wasm-rust": "0.26.7",
+    "@lumis-sh/wasm-sql": "0.26.8",
+    "@lumis-sh/wasm-terraform": "0.26.5",
+    "@lumis-sh/wasm-vue": "0.26.5",
+    "gonzales-pe": "4.3.0",
+    marked: "17.0.6",
+    typescript: "5.9.3",
+    "web-tree-sitter": "0.27.3",
+    zod: "4.6.7",
+  },
 };
 export const lock = {
   name: "ots-governance",
@@ -49,7 +68,175 @@ export const lock = {
   packages: {
     "": {
       name: "ots-governance",
-      dependencies: { marked: "17.0.6", typescript: "5.9.3", zod: "4.6.7" },
+      dependencies: {
+        "@lumis-sh/wasm-c": "0.26.5",
+        "@lumis-sh/wasm-cpp": "0.26.4",
+        "@lumis-sh/wasm-csharp": "0.26.8",
+        "@lumis-sh/wasm-css": "0.26.6",
+        "@lumis-sh/wasm-dart": "0.26.8",
+        "@lumis-sh/wasm-go": "0.26.6",
+        "@lumis-sh/wasm-html": "0.26.7",
+        "@lumis-sh/wasm-java": "0.26.5",
+        "@lumis-sh/wasm-python": "0.26.7",
+        "@lumis-sh/wasm-rust": "0.26.7",
+        "@lumis-sh/wasm-sql": "0.26.8",
+        "@lumis-sh/wasm-terraform": "0.26.5",
+        "@lumis-sh/wasm-vue": "0.26.5",
+        "gonzales-pe": "4.3.0",
+        marked: "17.0.6",
+        typescript: "5.9.3",
+        "web-tree-sitter": "0.27.3",
+        zod: "4.6.7",
+      },
+    },
+    "node_modules/@lumis-sh/wasm-c": {
+      version: "0.26.5",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-c/-/wasm-c-0.26.5.tgz",
+      integrity:
+        "sha512-uspNeFyqZsj4TPx+wSpC7XW8YPXVVkcV5F2ZzL8kVxINRO6rVHIcqXw6linpmLLOKDYSfK3tiLG00F2hBDYpQA==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-cpp": {
+      version: "0.26.4",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-cpp/-/wasm-cpp-0.26.4.tgz",
+      integrity:
+        "sha512-TSUmApKkdI1fToWqSpdLGS8IOtMqqq+v/HXqrhD62hXeZbGBiY2zJ1cLV/+NHwccpX5KZ1lQcYVripotlY99Vg==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-csharp": {
+      version: "0.26.8",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-csharp/-/wasm-csharp-0.26.8.tgz",
+      integrity:
+        "sha512-ssjdIhKUmtbkE3sWESMJJO4MYUp6dvN46h9+f8dOa6SqKoYZuh4Vl+IFSdunKOVbWpwggVu+x2NVJPzvUUuRzQ==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-css": {
+      version: "0.26.6",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-css/-/wasm-css-0.26.6.tgz",
+      integrity:
+        "sha512-SjtON6QnUJC4gX5MOVP2uMOgK8DE8fRgXDK1ImVsTwewOOnBbq2/0KtGBl0gT4+k+65BsR3i+X5za9B5tvXlqQ==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-dart": {
+      version: "0.26.8",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-dart/-/wasm-dart-0.26.8.tgz",
+      integrity:
+        "sha512-crdpa0dXeP3y4s4oxclXhSnkpzFww28TxjmwAdMMSTiQ/QVb5QCFEWa2BEU1ft5QduWhpczc/PPJ8daxK5EaSw==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-go": {
+      version: "0.26.6",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-go/-/wasm-go-0.26.6.tgz",
+      integrity:
+        "sha512-9NDiEXQAeCb0kL93EjpqY+TuUFQbadR0GDOPQ73C6CNXMXbXMAtjeqA3YDqazDRmQVlstGuTb0rrOmh8q7Glmw==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-html": {
+      version: "0.26.7",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-html/-/wasm-html-0.26.7.tgz",
+      integrity:
+        "sha512-Qhk8Psq/tHGehvt+H4jgDWZAoNIrzt0DKfBXJaXI8nTHl3kHRWHdsrtldxiufsMD+CJKrfdr9gJfUsXErbFtBw==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-java": {
+      version: "0.26.5",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-java/-/wasm-java-0.26.5.tgz",
+      integrity:
+        "sha512-aZvC82UsHtKxc1qWJg0S4XlBcJKitret/Dlb99oEX7v4jYvjSy919QO9chpwRQAC7I9B4VI+dBokIkEQJdAwag==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-python": {
+      version: "0.26.7",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-python/-/wasm-python-0.26.7.tgz",
+      integrity:
+        "sha512-GTpIhy6xrKpIfduy+KeGkF14LwB4GZIXLfxayGVw3xnzO4LfT9z0PayS/g+4XIVFxrQ8nX/D3EFovlrM+X1etg==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-rust": {
+      version: "0.26.7",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-rust/-/wasm-rust-0.26.7.tgz",
+      integrity:
+        "sha512-zuV3WtKUoE9ISKL/FsskopJSr7NP+4XsCffuh8BCym6d9uImjabj9aNEKbWPQF53nkCI66hFV4O7reBNJlufcQ==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-sql": {
+      version: "0.26.8",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-sql/-/wasm-sql-0.26.8.tgz",
+      integrity:
+        "sha512-h/buz7dkqIxFGdTnpwnAbAMai2tKo27dO629zf8YHe0HTsh10noGqaiz6sdMCgZ05Tqd6JU4kBoFRyE5PPJNFg==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-terraform": {
+      version: "0.26.5",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-terraform/-/wasm-terraform-0.26.5.tgz",
+      integrity:
+        "sha512-63pspPQTolEcdUq6dye5no7kwRUX4lrFu+6gI0bq7GEn8JqPDgAm8nM4G4lwE/MgYH0oX1Tsmx8v5j8OLNcb1g==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/@lumis-sh/wasm-vue": {
+      version: "0.26.5",
+      resolved:
+        "https://registry.npmjs.org/@lumis-sh/wasm-vue/-/wasm-vue-0.26.5.tgz",
+      integrity:
+        "sha512-R3f1KM+iUkP5FH8q1KKb0f5/d47Ciu8voKPP+uFpLNzqmzvL31eftdkfKAk1k3OcTFeXIYwRHVR9yVk7Vp4AXw==",
+      license: "MIT",
+      peerDependencies: { "@lumis-sh/lumis": ">=0.9.0" },
+      peerDependenciesMeta: { "@lumis-sh/lumis": { optional: true } },
+    },
+    "node_modules/gonzales-pe": {
+      version: "4.3.0",
+      resolved:
+        "https://registry.npmjs.org/gonzales-pe/-/gonzales-pe-4.3.0.tgz",
+      integrity:
+        "sha512-otgSPpUmdWJ43VXyiNgEYE4luzHCL2pz4wQ0OnDluC6Eg4Ko3Vexy/SrSynglw/eR+OhkzmqFCZa/OFa/RgAOQ==",
+      license: "MIT",
+      dependencies: { minimist: "^1.2.5" },
+      bin: { gonzales: "bin/gonzales.js" },
+      engines: { node: ">=0.6.0" },
+    },
+    "node_modules/minimist": {
+      version: "1.2.8",
+      resolved: "https://registry.npmjs.org/minimist/-/minimist-1.2.8.tgz",
+      integrity:
+        "sha512-2yyAR8qBkN3YuheJanUpWC5U3bb5osDywNB8RzDVlDwDHbocAJveqqj1u8+SVD7jkWT4yvsHCpWqqWqAxb0zCA==",
+      license: "MIT",
+      funding: { url: "https://github.com/sponsors/ljharb" },
     },
     "node_modules/marked": {
       version: "17.0.6",
@@ -68,6 +255,14 @@ export const lock = {
       license: "Apache-2.0",
       bin: { tsc: "bin/tsc", tsserver: "bin/tsserver" },
       engines: { node: ">=14.17" },
+    },
+    "node_modules/web-tree-sitter": {
+      version: "0.27.3",
+      resolved:
+        "https://registry.npmjs.org/web-tree-sitter/-/web-tree-sitter-0.27.3.tgz",
+      integrity:
+        "sha512-SBd9kag4k16bwomKQ/vMEEAZGsgJkIGaDErvOrCPgRM9W1pPe5C3YOnmQnvEWovAEGEVccm+qgdt3rWkD8Q0pA==",
+      license: "MIT",
     },
     "node_modules/zod": {
       version: "4.6.7",

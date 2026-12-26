@@ -1,8 +1,10 @@
+import { artifacts } from "./artifacts.js";
+import { environment } from "./dev-container.js";
 import { governanceCI } from "./governance-ci.js";
 import { createHash } from "node:crypto";
 import { homedir } from "node:os";
 import { join, sep } from "node:path";
-import { lstatSync } from "node:fs";
+import { lstatSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import { identify, restricted, outsideGit } from "./local.js";
 import { readProjectFile } from "./project-files.js";
@@ -93,10 +95,15 @@ function verifiedProtection(input: unknown) {
   );
 }
 
-export function govern(phase: string, protection?: unknown) {
+export async function govern(
+  phase: string,
+  protection?: unknown,
+  provision = false,
+  provisionCI = false,
+) {
   const checkout = hash(identify(process.cwd()));
-  const a = inspectArchitecture();
-  const evidence = inspectDocumentation();
+  const a = await inspectArchitecture();
+  let evidence = inspectDocumentation();
 
   if (phase === "draft") {
     if (a.gaps.length) throw Error();
@@ -111,17 +118,8 @@ export function govern(phase: string, protection?: unknown) {
     };
   }
   const r = lookup(checkout);
-  const ci = governanceCI();
-  const github = githubProject();
-  const candidate = hash([
-    checkout,
-    evidence.snapshot,
-    ci,
-    r?.architecture,
-    r?.selection,
-    r?.patterns,
-    r?.documentation,
-  ]);
+  let ci = governanceCI(a.families);
+  let github = githubProject();
   const architecture = r
     ? evaluateArchitecture(a.modules, r.architecture)
     : {
@@ -129,7 +127,7 @@ export function govern(phase: string, protection?: unknown) {
         reason: "owner-decision-required",
         authorized: false,
       };
-  const docs = auditDocumentation(evidence, r?.documentation);
+  let docs = auditDocumentation(evidence, r?.documentation);
   const blockers: string[] = [];
   if (!r) blockers.push("registration-required");
   if (a.gaps.length) blockers.push("incomplete-architecture");
@@ -139,6 +137,23 @@ export function govern(phase: string, protection?: unknown) {
         ? "architecture-drift"
         : "architecture-decision-required",
     );
+  if (
+    provision &&
+    phase === "prepare" &&
+    r &&
+    !blockers.length &&
+    !lstatSync("README.md", { throwIfNoEntry: false }) &&
+    hash(evidence.snapshot) === hash(r.documentation)
+  ) {
+    writeFileSync(
+      "README.md",
+      "# Project guide\n\nDraft. Describe the user outcome, prerequisites and limits.\n\n## Local use\nAdd a verified first run.\n\n## Architecture and layout\nDocument the selected boundaries.\n\n## Tests\nLink the acceptance plan and provide verified commands.\n",
+      { flag: "wx" },
+    );
+    evidence = inspectDocumentation();
+    docs = auditDocumentation(evidence, r.documentation);
+    blockers.push("documentation-baseline-required");
+  }
   if (docs.verdict === "unknown" && !docs.coverage)
     blockers.push("invalid-documentation-reference");
   if (r) {
@@ -152,20 +167,109 @@ export function govern(phase: string, protection?: unknown) {
       blockers.push("bundle-review-required");
   }
   const preparationBlockers = [...blockers];
+  const canWrite =
+    provision && phase === "prepare" && !preparationBlockers.length;
+  let records = r
+    ? artifacts(
+        r.architecture,
+        r.documentation,
+        a.families,
+        !!docs.coverage?.specifications,
+        false,
+      )
+    : null;
+  if (records?.conflicts.length) preparationBlockers.push("artifact-conflict");
+  if (provisionCI && ci.conflicts.length)
+    preparationBlockers.push("ci-conflict");
+  const profile = environment(canWrite && !preparationBlockers.length);
+  if (provision && !profile.pass)
+    preparationBlockers.push("devcontainer-required");
+  if (canWrite && r && records && !preparationBlockers.length) {
+    const created = artifacts(
+      r.architecture,
+      r.documentation,
+      a.families,
+      !!docs.coverage?.specifications,
+      true,
+    );
+    if (provisionCI) ci = governanceCI(a.families, true);
+    if (created.written.length || ci.written) {
+      const written = ci.written;
+      ci = { ...governanceCI(a.families), written };
+      github = githubProject();
+      evidence = inspectDocumentation();
+      docs = auditDocumentation(evidence, r.documentation);
+      records = {
+        ...artifacts(
+          r.architecture,
+          r.documentation,
+          a.families,
+          !!docs.coverage?.specifications,
+          false,
+        ),
+        written: created.written,
+      };
+    }
+  }
+  if (provisionCI && !ci.pass)
+    preparationBlockers.push("versioned-ci-required");
+  if (records?.conflicts.length || records?.missing.length)
+    blockers.push("engineering-artifacts-required");
+  const candidate = hash([
+    profile,
+    checkout,
+    records?.conflicts,
+    records?.missing,
+    records?.digest,
+    evidence.snapshot,
+    { ...ci, written: 0 },
+    r?.architecture,
+    r?.selection,
+    r?.patterns,
+    r?.documentation,
+  ]);
+  if (!profile.pass) blockers.push("devcontainer-required");
   if (github && !verifiedProtection(protection))
     blockers.push("required-check-unverified");
   if (github && !ci.pass) blockers.push("versioned-ci-required");
   if (docs.verdict !== "pass") blockers.push("documentation-" + docs.verdict);
   if (!docs.coverage?.specifications) blockers.push("acceptance-plan-required");
-  if (!a.signals.tests) blockers.push("test-evidence-required");
+  if (!a.signals.tests || a.missingTests.length)
+    blockers.push("test-evidence-required");
   if (a.signals.browser && !docs.coverage?.diagrams)
     blockers.push("architecture-diagram-required");
   if (r?.verified?.candidate !== candidate)
     blockers.push("current-verification-required");
+  for (const item of [
+    "engineering-artifacts-required",
+    "devcontainer-required",
+    "versioned-ci-required",
+    "acceptance-plan-required",
+  ]) {
+    if (blockers.includes(item) && !preparationBlockers.includes(item))
+      preparationBlockers.push(item);
+  }
   const active = phase === "prepare" ? preparationBlockers : blockers;
   const pass = active.length === 0;
   return {
     route: "governance",
+    skill:
+      phase === "inspect" || !r
+        ? "ots-discover"
+        : architecture.verdict !== "pass" || !docs.coverage?.specifications
+          ? "ots-plan"
+          : phase === "prepare" ||
+              blockers.some(
+                (b) =>
+                  ![
+                    "current-verification-required",
+                    "required-check-unverified",
+                  ].includes(b),
+              )
+            ? "ots-implement"
+            : blockers.includes("current-verification-required")
+              ? "ots-review"
+              : "ots-deliver",
     phase,
     checkout,
     candidate,
@@ -180,12 +284,16 @@ export function govern(phase: string, protection?: unknown) {
         : "unknown",
     blockers: active,
     deliveryBlockers: blockers,
+    devcontainer: profile,
+    artifacts: records,
     ci: { ...ci, required: github },
     architecture,
     documentation: docs,
     signals: a.signals,
     gaps: a.gaps,
     portable: a.portable,
+    families: a.families,
+    missingTests: a.missingTests,
     cycles: a.cycles,
     opaque: a.opaque,
     entries: a.entries,

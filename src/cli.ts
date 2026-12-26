@@ -11,12 +11,20 @@ import { measure, laborEstimate } from "./domain/sizing.js";
 import { generateContainer } from "./adapters/dev-container.js";
 import { ProfileIssue } from "./domain/dev-container.js";
 
-async function readReference() {
+async function readReference(expected?: string) {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of process.stdin) {
     if ((size += chunk.length) > 1048576) throw Error();
     chunks.push(chunk);
+  }
+  if (expected !== undefined) {
+    const { createHash } = await import("node:crypto");
+    if (
+      createHash("sha256").update(Buffer.concat(chunks)).digest("hex") !==
+      expected
+    )
+      throw Error();
   }
   const data = new TextDecoder("utf8", { fatal: true }).decode(
     Buffer.concat(chunks),
@@ -25,13 +33,76 @@ async function readReference() {
 }
 
 async function main() {
+  if (process.argv[2] === "checkpoint" && process.argv.length === 4) {
+    const { checkpoint, operationSchema } =
+      await import("./adapters/checkpoint.js");
+    const { z } = await import("zod");
+    const { digest } = await import("./domain/workflow.js");
+    const operation = operationSchema.parse(process.argv[3]);
+    const expected = digest.parse(process.env.OTS_CHECKPOINT_SHA256);
+    const tree = digest.parse(process.env.OTS_CHECKPOINT_TREE);
+    const packet = z
+      .strictObject({
+        scope: z.looseObject({ tree: z.literal(tree) }),
+        activation: z
+          .strictObject({
+            firstSkill: z.literal("discover"),
+            pin: digest,
+            receipt: digest,
+          })
+          .nullable(),
+        facts: z.array(z.unknown()).max(4096),
+      })
+      .parse(await readReference(expected));
+    // The protected observer authenticates the whole envelope, including every fact.
+    const reportReceipts = new Set(
+      packet.facts.map(
+        (row) => z.looseObject({ receipt: digest }).parse(row).receipt,
+      ),
+    );
+    if (reportReceipts.size !== packet.facts.length) throw Error();
+    const report = checkpoint(
+      operation,
+      packet.scope,
+      packet.facts,
+      Date.now(),
+      {
+        scope: () => true,
+        fact: () => true,
+        activation: (pin) =>
+          packet.activation?.pin === pin &&
+          !reportReceipts.has(packet.activation.receipt),
+      },
+    );
+    console.log(JSON.stringify(report));
+    if (report.hold) process.exitCode = report.status === "FAIL" ? 1 : 2;
+    return true;
+  }
+  if (process.argv[2] === "conformance") {
+    if (process.argv.length === 3) {
+      const { engineeringContract } = await import("./domain/conformance.js");
+      console.log(JSON.stringify(engineeringContract(), null, 2));
+    } else if (process.argv.length === 4 && process.argv[3] === "--plan") {
+      const { planConformance } = await import("./adapters/conformance.js");
+      console.log(
+        JSON.stringify(planConformance(await readReference()), null, 2),
+      );
+    } else return false;
+    return true;
+  }
   if (process.argv[2] === "ci") {
     const mode = process.argv[3];
     if (process.argv.length > 4 || (mode !== undefined && mode !== "--write"))
       return false;
     try {
       const { governanceCI } = await import("./adapters/governance-ci.js");
-      const report = governanceCI(mode === "--write");
+      const { inspectArchitecture } =
+        await import("./adapters/architecture.js");
+      const graph = await inspectArchitecture();
+      const report = governanceCI(
+        graph.families,
+        mode === "--write" && !graph.gaps.length,
+      );
       console.log(JSON.stringify(report));
       if (!report.pass) process.exitCode = 1;
     } catch {
@@ -48,18 +119,28 @@ async function main() {
   }
   if (process.argv[2] === "auto") {
     const phase = process.argv[3] ?? "inspect";
+    const provisionCI = process.argv.length === 6 && process.argv[5] === "--ci";
+    const provision =
+      phase === "prepare" &&
+      (process.argv.length === 5 || provisionCI) &&
+      process.argv[4] === "--write";
     const proof =
       phase === "finish" &&
       process.argv.length === 5 &&
       process.argv[4] === "--github";
     if (
-      (process.argv.length > 4 && !proof) ||
+      (process.argv.length > 4 && !proof && !provision) ||
       !["inspect", "prepare", "finish", "draft"].includes(phase)
     )
       return false;
     try {
       const { govern } = await import("./adapters/governance.js");
-      const report = govern(phase, proof ? await readReference() : undefined);
+      const report = await govern(
+        phase,
+        proof ? await readReference() : undefined,
+        provision,
+        provisionCI,
+      );
       console.log(JSON.stringify(report));
       if ("pass" in report && !report.pass && phase !== "inspect")
         process.exitCode = report.verdict === "fail" ? 1 : 2;
@@ -127,7 +208,7 @@ async function main() {
         await import("./adapters/architecture.js");
       const { evaluateArchitecture, proposeArchitecture } =
         await import("./domain/architecture.js");
-      const report = inspectArchitecture();
+      const report = await inspectArchitecture();
 
       let result: unknown = report;
       if (report.gaps.length) {

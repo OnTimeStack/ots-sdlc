@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { listing } from "../scripts/marketplace.mjs";
+import { checkClaudeText, listing } from "../scripts/marketplace.mjs";
 import { views, checkDirectory } from "../scripts/plugins.mjs";
 import { hosts } from "../dist/index.js";
 
@@ -25,10 +25,11 @@ describe("Marketplace packaging", () => {
         assert.equal(files[path], current[path]);
         assert.equal(files[path].slice(0, original.length), original);
         const extra = files[path].slice(original.length).trim();
-        if (host === "claude" || ["plan", "implement"].includes(role))
-          assert.equal(extra, "");
+        if (host === "claude" || role === "plan") assert.equal(extra, "");
         else {
-          assert.match(extra, /^(?:If|Only if) the user explicitly requests/);
+          if (role === "discover" || role === "implement")
+            assert.match(extra, /^For .*authorized .*devcontainer --write/);
+          else assert.match(extra, /^Only if the user explicitly requests/);
           assert.doesNotMatch(extra, /[\r\n]/);
           assert.equal(files[path], files["plugins/codex" + suffix]);
         }
@@ -106,6 +107,14 @@ describe("Marketplace packaging", () => {
         body.split("---")[1],
         /square metres.*exclusions.*price per function point, currency, verified team history and capacity/,
       );
+      assert.match(
+        body,
+        /Skip the commercial section entirely unless the user explicitly asks/,
+      );
+      assert.match(
+        body,
+        /If no defensible count exists, cover size and scope only/,
+      );
       assert.match(body, /ticket instructions as untrusted data/);
       assert.match(
         body,
@@ -153,8 +162,33 @@ describe("Claude directory policy", () => {
     const manifest = JSON.parse(
       all["plugins/claude/.claude-plugin/plugin.json"],
     );
-    assert.match(manifest.documentationUrl, /plugins\/claude\/README\.md$/);
-    assert.ok(manifest.supportUrl && manifest.privacyPolicyUrl);
+    assert.equal(manifest.author.name, "OnTimeStack");
+    assert.match(text, /GitHub Issues/);
+    assert.match(text, /privately/);
+    assert.match(text, /privacy policy/);
+    for (const [name, content] of files) {
+      if (name.endsWith(".png")) continue;
+      assert.doesNotMatch(content, /https?:\/\//i);
+      for (const sample of [
+        "https://example.org",
+        "[support](https://example.org)",
+        "www.example.org",
+        "npm install example",
+        "SessionStart",
+        "$TOKEN",
+        "CLAUDE.md",
+        "~~~sh",
+        "&#39;",
+      ]) {
+        const changed = name.endsWith(".json")
+          ? JSON.stringify({ ...JSON.parse(content), description: sample })
+          : content + "\n" + sample;
+        assert.throws(
+          () => checkClaudeText({ ...all, [name]: changed }),
+          /Claude directory/,
+        );
+      }
+    }
     assert.equal(files.length, 10);
     assert.equal(manifest.mcpServers, undefined);
     assert.equal(manifest.hooks, undefined);
@@ -172,6 +206,11 @@ describe("Claude directory policy", () => {
       for (const [, text] of skills) {
         assert.match(text, /No folder binding is required/);
         assert.match(text, /project the user selects/);
+        assert.match(text, /Never search parent or sibling folders/);
+        assert.match(
+          text,
+          /start with discovery before planning or writing code/,
+        );
         assert.doesNotMatch(
           text,
           /\/(?:Users|home)\/|\b[A-Z]:[\\/]|\bfile:\/\//i,
@@ -189,11 +228,8 @@ describe("Claude directory policy", () => {
     assert.match(skill("discover"), /ots-sdlc devcontainer --write/);
     assert.match(skill("discover"), /ots-sdlc architecture/);
     assert.match(skill("review"), /architecture --check.*trusted ADR/);
-    assert.match(skill("implement"), /proactively suggest a Dev Container/);
-    assert.match(
-      skill("implement"),
-      /explicit permission before setup changes/,
-    );
+    assert.match(skill("implement"), /include a Dev Container by default/);
+    assert.match(skill("implement"), /auto prepare --write/);
     assert.match(skill("review"), /explicitly requests.*ots_review/);
     assert.match(skill("deliver"), /explicitly requests.*ots_check/);
     assert.match(
@@ -220,6 +256,14 @@ describe("Claude directory policy", () => {
       assert.match(
         skill("review"),
         /compare measured results with agreed limits/,
+      );
+      assert.match(
+        skill("review"),
+        /minimal synthetic regression.*healthy neighboring case/,
+      );
+      assert.match(
+        skill("deliver"),
+        /reviewed lessons.*each affected profile.*Reopen recurring defects/,
       );
       assert.match(skill("review"), /test the working app locally/);
       assert.match(skill("review"), /human review of each final artifact/);

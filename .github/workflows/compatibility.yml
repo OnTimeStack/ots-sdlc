@@ -35,15 +35,12 @@ jobs:
           archive="$(npm pack --ignore-scripts --silent)"
           [[ "$archive" =~ ^ots-sdlc-[0-9a-z.-]+\.tgz$ ]]
           node -e "const fs=require('node:fs'); console.log(require('node:crypto').createHash('sha256').update(fs.readFileSync(process.argv[1])).digest('hex'))" "$archive"
-          # npm ci verifies the locked runtime dependencies but need not cache registry metadata.
-          dependency="$(npm pack ./node_modules/zod --ignore-scripts --offline --silent)"
-          [[ "$dependency" =~ ^zod-[0-9.]+\.tgz$ ]]
-          parser="$(npm pack ./node_modules/typescript --ignore-scripts --offline --silent)"
-          [[ "$parser" =~ ^typescript-[0-9.]+\.tgz$ ]]
-          markdown="$(npm pack ./node_modules/marked --ignore-scripts --offline --silent)"
-          [[ "$markdown" =~ ^marked-[0-9.]+\.tgz$ ]]
+          # Reuse the integrity-checked tarballs from npm ci without registry lookups.
           target="$(mktemp -d)"
-          npm install --prefix "$target" --cache "$target/cache" --offline --ignore-scripts --no-audit --no-fund "./$dependency" "./$parser" "./$markdown" "./$archive"
+          cp package.json package-lock.json "$target/"
+          npm ci --prefix "$target" --offline --omit=dev --ignore-scripts --no-audit --no-fund
+          mkdir "$target/node_modules/ots-sdlc"
+          tar -xzf "$archive" -C "$target/node_modules/ots-sdlc" --strip-components=1
           cd "$target/node_modules/ots-sdlc"
           # Compare exact paths and bytes. Archive modes are platform dependent.
           node --input-type=module <<'NODE'

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "tenant": "example",
+  "task": "CODE-01",
+  "work": "feature",
+  "through": "verification",
+  "tree": "dc9c5edb8b2d479e697b4b0b8ab874f32b325138598ce9e7b759eb8292110622",
+  "policy": "823412d1eacb67956220e532959f0104603057c88704863ca38e7cd188fda812",
+  "toolchain": "0db3de82a739e43a2b560d166d037c3c0061601bb194866eb79b2c87045d00f2",
+  "environment": "ba5285161ba6eed0085fb13784ce5c92f70ebc268b94fd66aa1d68a32884204d",
+  "cases": "352b84777d8dd96ac9c0b3c170ecb2c7cca7fc2dbae41a1ec1ed4286fb2c43db",
+  "evaluator": "27f6343f980c4c0ab821d9c72d211d0eb76b0853825cefd80476a05e43cab27e",
+  "actor": "fixture",
+  "purpose": "test",
+  "expires": 100,
+  "profiles": [
+    "python",
+    "js-ts"
+  ],
+  "features": {
+    "ui": true,
+    "schemaChange": false,
+    "ai": null,
+    "personalData": true,
+    "deployment": false
+  }
+}

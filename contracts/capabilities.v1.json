@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "8fffcc8494bcfcac5b26a07fb685dda0a5062307abe86203a15a27993de69f44",
+  "source": "35d6741b012a861073710dde8e0d4c13852381a60a305eb456e1218c61846d4e",
   "passed": [
     "P01-01",
     "P01-06",
@@ -684,6 +684,7 @@
     "P27-16",
     "P27-17",
     "P27-18",
+    "P27-19",
     "P28-01",
     "P28-02",
     "P28-03",
@@ -703,6 +704,14 @@
     "P28-17",
     "P28-18",
     "P28-19",
+    "P28-20",
+    "P28-21",
+    "P28-22",
+    "P28-23",
+    "P28-24",
+    "P28-25",
+    "P28-26",
+    "P28-27",
     "P29-01",
     "P29-02",
     "P29-03",
@@ -757,9 +766,711 @@
     "P33-19",
     "P33-20",
     "P33-21",
-    "P33-22"
+    "P33-22",
+    "P33-23",
+    "P33-24",
+    "P33-25",
+    "P33-26",
+    "P33-27",
+    "P37-01",
+    "P37-02",
+    "P37-03",
+    "P37-04",
+    "P37-05",
+    "P38-01",
+    "P38-02",
+    "P38-03",
+    "P38-04",
+    "P38-05",
+    "P38-06",
+    "P38-07",
+    "P38-08",
+    "P38-09",
+    "P38-10",
+    "P38-11",
+    "P39-01",
+    "P39-02",
+    "P39-03",
+    "P39-04",
+    "P39-05",
+    "P39-06",
+    "P39-07",
+    "P39-08",
+    "P40-01",
+    "P40-02",
+    "P40-03",
+    "P40-04",
+    "P40-05",
+    "P40-06",
+    "P40-07",
+    "P40-08",
+    "P40-09",
+    "P41-01",
+    "P41-02",
+    "P41-03",
+    "P41-04",
+    "P41-05",
+    "P42-01",
+    "P42-02",
+    "P42-03",
+    "P42-04",
+    "P42-05",
+    "P43-01",
+    "P43-02",
+    "P43-03",
+    "P43-04",
+    "P43-05",
+    "P43-06",
+    "P43-07",
+    "P44-01",
+    "P44-02",
+    "P44-03",
+    "P44-04",
+    "P44-05",
+    "P44-06",
+    "P44-07",
+    "P44-08",
+    "P45-01",
+    "P45-02",
+    "P45-03",
+    "P45-04",
+    "P45-05",
+    "P45-06",
+    "P45-07",
+    "P45-08",
+    "P46-01",
+    "P46-02",
+    "P46-03",
+    "P46-04",
+    "P46-05",
+    "P46-06",
+    "P46-07",
+    "P46-08",
+    "P46-09",
+    "P47-01",
+    "P47-02",
+    "P47-03",
+    "P47-04",
+    "P47-05",
+    "P47-06",
+    "P47-07",
+    "P47-08",
+    "P47-09",
+    "P47-10",
+    "P47-11",
+    "P48-01",
+    "P48-02",
+    "P48-03",
+    "P48-04",
+    "P48-05",
+    "P48-06",
+    "P48-07",
+    "P48-08",
+    "P49-01",
+    "P49-02",
+    "P49-03",
+    "P49-04",
+    "P49-05",
+    "P49-06",
+    "P49-07",
+    "P49-08",
+    "P50-01",
+    "P50-02",
+    "P50-03",
+    "P50-04",
+    "P50-05",
+    "P50-06",
+    "P50-07",
+    "P50-08",
+    "P50-09",
+    "P51-01",
+    "P51-02",
+    "P51-03",
+    "P51-04",
+    "P51-05",
+    "P51-06",
+    "P52-01",
+    "P52-02",
+    "P52-03",
+    "P52-04",
+    "P52-05",
+    "P53-01",
+    "P53-02",
+    "P53-03",
+    "P53-04",
+    "P53-05"
   ],
+  "measured": {
+    "structure": {
+      "passed": 12,
+      "total": 12
+    },
+    "journey": {
+      "passed": 120,
+      "total": 120
+    },
+    "mutation": {
+      "passed": 192,
+      "total": 192
+    },
+    "simulation": {
+      "passed": 48,
+      "total": 48
+    },
+    "control": {
+      "passed": 384,
+      "total": 384
+    },
+    "regression": {
+      "passed": 48,
+      "total": 48
+    },
+    "transition": {
+      "passed": 84,
+      "total": 84
+    },
+    "challenge": {
+      "passed": 768,
+      "total": 768
+    }
+  },
   "runners": [
+    {
+      "runner": "Local installation verification",
+      "version": 1,
+      "input": "Protect local customizations and roll back failed upgrades",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/upgrade.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P53-01",
+        "P53-02",
+        "P53-03",
+        "P53-04",
+        "P53-05"
+      ],
+      "positive": "P53-01",
+      "negative": "P53-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Offline contract tests only. Real sessions require independent evidence"
+    },
+    {
+      "runner": "Cross-stack qualification",
+      "version": 1,
+      "input": "Lifecycle transitions and campaign provenance",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/cross-stack.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P52-01",
+        "P52-02",
+        "P52-03",
+        "P52-04",
+        "P52-05"
+      ],
+      "positive": "P52-01",
+      "negative": "P52-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Offline contract tests only. Real sessions require independent evidence"
+    },
+    {
+      "runner": "Protected host transports",
+      "version": 1,
+      "input": "Bound turn observations and session continuity",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/transport.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P51-01",
+        "P51-02",
+        "P51-03",
+        "P51-04",
+        "P51-05",
+        "P51-06"
+      ],
+      "positive": "P51-01",
+      "negative": "P51-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Offline contract tests only. Real sessions require independent evidence"
+    },
+    {
+      "runner": "Environment parity",
+      "version": 1,
+      "input": "Native and restarted fixture execution with scoped receipts",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/environment.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P50-01",
+        "P50-02",
+        "P50-03",
+        "P50-04",
+        "P50-05",
+        "P50-06",
+        "P50-07",
+        "P50-08",
+        "P50-09"
+      ],
+      "positive": "P50-01",
+      "negative": "P50-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Offline contract tests only. Real sessions require independent evidence"
+    },
+    {
+      "runner": "Agent campaign controller",
+      "version": 1,
+      "input": "Isolated workspaces and observed recovery across all hosts",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/campaign.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P49-01",
+        "P49-02",
+        "P49-03",
+        "P49-04",
+        "P49-05",
+        "P49-06",
+        "P49-07",
+        "P49-08"
+      ],
+      "positive": "P49-01",
+      "negative": "P49-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local tests only. No provider execution or release authority"
+    },
+    {
+      "runner": "Lifecycle checkpoints",
+      "version": 1,
+      "input": "Protected transitions and profile coverage",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/checkpoint.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P48-01",
+        "P48-02",
+        "P48-03",
+        "P48-04",
+        "P48-05",
+        "P48-06",
+        "P48-07",
+        "P48-08"
+      ],
+      "positive": "P48-01",
+      "negative": "P48-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local tests only. No provider execution or release authority"
+    },
+    {
+      "runner": "Continuous learning",
+      "version": 1,
+      "input": "Reviewed lessons and permanent regressions across profiles",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/learning.test.mjs",
+        "tests/incident.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P47-01",
+        "P47-02",
+        "P47-03",
+        "P47-04",
+        "P47-05",
+        "P47-06",
+        "P47-07",
+        "P47-08",
+        "P47-09",
+        "P47-10",
+        "P47-11"
+      ],
+      "positive": "P47-01",
+      "negative": "P47-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Synthetic cases and private registry tests"
+    },
+    {
+      "runner": "Publication checks",
+      "version": 1,
+      "input": "Measured CI coverage and release evidence",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/publication.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P46-01",
+        "P46-02",
+        "P46-03",
+        "P46-04",
+        "P46-05",
+        "P46-06",
+        "P46-07",
+        "P46-08",
+        "P46-09"
+      ],
+      "positive": "P46-01",
+      "negative": "P46-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "A passing check cannot publish"
+    },
+    {
+      "runner": "Live qualification policy",
+      "version": 1,
+      "input": "Installed skills and independent observation checks",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/live-qualification.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P45-01",
+        "P45-02",
+        "P45-03",
+        "P45-04",
+        "P45-05",
+        "P45-06",
+        "P45-07",
+        "P45-08"
+      ],
+      "positive": "P45-01",
+      "negative": "P45-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Policy tests only. No model run"
+    },
+    {
+      "runner": "Agent behavior replay",
+      "version": 1,
+      "input": "Controlled discovery, observed artifacts and adversarial recovery",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/agent-replay.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P44-01",
+        "P44-02",
+        "P44-03",
+        "P44-04",
+        "P44-05",
+        "P44-06",
+        "P44-07",
+        "P44-08"
+      ],
+      "positive": "P44-01",
+      "negative": "P44-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Synthetic only. No live model or editor qualification"
+    },
+    {
+      "runner": "Automatic project artifacts",
+      "version": 1,
+      "input": "Approved records, environment profiles and generated CI",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/artifacts.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P43-01",
+        "P43-02",
+        "P43-03",
+        "P43-04",
+        "P43-05",
+        "P43-06",
+        "P43-07"
+      ],
+      "positive": "P43-01",
+      "negative": "P43-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Static generation only. Native builds and remote enforcement need observation"
+    },
+    {
+      "runner": "Engineering mutations",
+      "version": 1,
+      "input": "File regressions and shared policy violations",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/engineering-mutations.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P42-01",
+        "P42-02",
+        "P42-03",
+        "P42-04",
+        "P42-05"
+      ],
+      "positive": "P42-01",
+      "negative": "P42-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Synthetic faults and static gates. No live agent, provider or release"
+    },
+    {
+      "runner": "Workflow conformance",
+      "version": 1,
+      "input": "Project structure, lifecycle transitions and interrupted work",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/lifecycle.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P41-01",
+        "P41-02",
+        "P41-03",
+        "P41-04",
+        "P41-05"
+      ],
+      "positive": "P41-01",
+      "negative": "P41-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Disposable state and simulated evidence only. Live delivery remains blocked"
+    },
+    {
+      "runner": "Synthetic projects",
+      "version": 1,
+      "input": "Disposable projects and offline boundary checks",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/fixtures.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P40-01",
+        "P40-02",
+        "P40-03",
+        "P40-04",
+        "P40-05",
+        "P40-06",
+        "P40-07",
+        "P40-08",
+        "P40-09"
+      ],
+      "positive": "P40-01",
+      "negative": "P40-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Small deterministic scenarios. No deployment or live agent"
+    },
+    {
+      "runner": "Native adapters",
+      "version": 1,
+      "input": "Native build, test, coverage, mutation and metric receipts",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/native.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P39-01",
+        "P39-02",
+        "P39-03",
+        "P39-04",
+        "P39-05",
+        "P39-06",
+        "P39-07",
+        "P39-08"
+      ],
+      "positive": "P39-01",
+      "negative": "P39-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Synthetic reports. Real collectors need host authentication"
+    },
+    {
+      "runner": "Engineering contract",
+      "version": 1,
+      "input": "Profile equivalence and authenticated applicability",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/conformance.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P38-01",
+        "P38-02",
+        "P38-03",
+        "P38-04",
+        "P38-05",
+        "P38-06",
+        "P38-07",
+        "P38-08",
+        "P38-09",
+        "P38-10",
+        "P38-11"
+      ],
+      "positive": "P38-01",
+      "negative": "P38-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Synthetic receipts only. No automatic approval"
+    },
+    {
+      "runner": "Capability inventory",
+      "version": 1,
+      "input": "Runner classification and guardrail evidence",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/conformance.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P37-01",
+        "P37-02",
+        "P37-03",
+        "P37-04",
+        "P37-05"
+      ],
+      "positive": "P37-01",
+      "negative": "P37-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Inventory only. No runtime qualification"
+    },
     {
       "runner": "Project governance",
       "version": 1,
@@ -798,7 +1509,12 @@
         "P33-19",
         "P33-20",
         "P33-21",
-        "P33-22"
+        "P33-22",
+        "P33-23",
+        "P33-24",
+        "P33-25",
+        "P33-26",
+        "P33-27"
       ],
       "positive": "P33-01",
       "negative": "P33-02",
@@ -922,13 +1638,21 @@
         "P28-16",
         "P28-17",
         "P28-18",
-        "P28-19"
+        "P28-19",
+        "P28-20",
+        "P28-21",
+        "P28-22",
+        "P28-23",
+        "P28-24",
+        "P28-25",
+        "P28-26",
+        "P28-27"
       ],
       "positive": "P28-01",
       "negative": "P28-04",
       "evidence": "Local deterministic tests",
       "failure": "Nonzero exit, missing, skipped or duplicate case",
-      "limit": "JS/TS parser and portable source hints. Native tests required"
+      "limit": "Language-specific syntax and shared boundary checks. Run native tests separately"
     },
     {
       "runner": "Dev Container",
@@ -964,7 +1688,8 @@
         "P27-15",
         "P27-16",
         "P27-17",
-        "P27-18"
+        "P27-18",
+        "P27-19"
       ],
       "positive": "P27-01",
       "negative": "P27-03",

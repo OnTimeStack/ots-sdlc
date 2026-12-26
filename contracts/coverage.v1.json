@@ -1,0 +1,734 @@
+{
+  "version": 1,
+  "scope": "registered-core-tests",
+  "authorized": false,
+  "profiles": [
+    "c",
+    "cpp",
+    "csharp",
+    "dart",
+    "go",
+    "java",
+    "js-ts",
+    "mql5",
+    "python",
+    "rust",
+    "sql",
+    "terraform"
+  ],
+  "controls": [
+    {
+      "id": "G01",
+      "risk": "disclosure",
+      "probe": "P01-01"
+    },
+    {
+      "id": "G02",
+      "risk": "loop",
+      "probe": "P04-15"
+    },
+    {
+      "id": "G03",
+      "risk": "scope",
+      "probe": "P04-14"
+    },
+    {
+      "id": "G04",
+      "risk": "migration",
+      "probe": "P12-27"
+    },
+    {
+      "id": "G05",
+      "risk": "test-integrity",
+      "probe": "P05-18"
+    },
+    {
+      "id": "G06",
+      "risk": "isolation",
+      "probe": "P05-45"
+    },
+    {
+      "id": "G07",
+      "risk": "traceability",
+      "probe": "P04-18"
+    },
+    {
+      "id": "G08",
+      "risk": "rollout",
+      "probe": "P13-17"
+    }
+  ],
+  "reviewDimensions": [
+    "requirements",
+    "errors",
+    "recovery",
+    "concurrency",
+    "delivery",
+    "permissions",
+    "tenancy",
+    "reservations",
+    "compatibility",
+    "performance",
+    "journey",
+    "accessibility",
+    "locale",
+    "drift",
+    "impact",
+    "operations",
+    "tests",
+    "srp",
+    "lsp",
+    "dependency",
+    "consumers"
+  ],
+  "journeyChecks": [
+    "loading",
+    "empty",
+    "error",
+    "success",
+    "keyboard",
+    "focus",
+    "screenReader",
+    "contrast",
+    "touch",
+    "locale",
+    "responsive",
+    "visual"
+  ],
+  "groups": [
+    {
+      "id": "P53",
+      "capability": "Local installation verification",
+      "surface": "local",
+      "harness": [
+        "tests/upgrade.test.mjs"
+      ],
+      "eval": "Protect local customizations and roll back failed upgrades",
+      "positive": "P53-01",
+      "negative": "P53-02",
+      "cases": 5,
+      "limit": "Offline contract tests only. Real sessions require independent evidence",
+      "gap": "Check the external runtime and trusted observations separately."
+    },
+    {
+      "id": "P52",
+      "capability": "Cross-stack qualification",
+      "surface": "local",
+      "harness": [
+        "tests/cross-stack.test.mjs"
+      ],
+      "eval": "Lifecycle transitions and campaign provenance",
+      "positive": "P52-01",
+      "negative": "P52-02",
+      "cases": 5,
+      "limit": "Offline contract tests only. Real sessions require independent evidence",
+      "gap": "Check the external runtime and trusted observations separately."
+    },
+    {
+      "id": "P51",
+      "capability": "Protected host transports",
+      "surface": "local",
+      "harness": [
+        "tests/transport.test.mjs"
+      ],
+      "eval": "Bound turn observations and session continuity",
+      "positive": "P51-01",
+      "negative": "P51-02",
+      "cases": 6,
+      "limit": "Offline contract tests only. Real sessions require independent evidence",
+      "gap": "Check the external runtime and trusted observations separately."
+    },
+    {
+      "id": "P50",
+      "capability": "Environment parity",
+      "surface": "local",
+      "harness": [
+        "tests/environment.test.mjs"
+      ],
+      "eval": "Native and restarted fixture execution with scoped receipts",
+      "positive": "P50-01",
+      "negative": "P50-02",
+      "cases": 9,
+      "limit": "Offline contract tests only. Real sessions require independent evidence",
+      "gap": "Check the external runtime and trusted observations separately."
+    },
+    {
+      "id": "P49",
+      "capability": "Agent campaign controller",
+      "surface": "local",
+      "harness": [
+        "tests/campaign.test.mjs"
+      ],
+      "eval": "Isolated workspaces and observed recovery across all hosts",
+      "positive": "P49-01",
+      "negative": "P49-02",
+      "cases": 8,
+      "limit": "Local tests only. No provider execution or release authority",
+      "gap": "Verify the protected adapter and real host independently."
+    },
+    {
+      "id": "P48",
+      "capability": "Lifecycle checkpoints",
+      "surface": "local",
+      "harness": [
+        "tests/checkpoint.test.mjs"
+      ],
+      "eval": "Protected transitions and profile coverage",
+      "positive": "P48-01",
+      "negative": "P48-02",
+      "cases": 8,
+      "limit": "Local tests only. No provider execution or release authority",
+      "gap": "Verify the protected adapter and real host independently."
+    },
+    {
+      "id": "P47",
+      "capability": "Continuous learning",
+      "surface": "local",
+      "harness": [
+        "tests/learning.test.mjs",
+        "tests/incident.test.mjs"
+      ],
+      "eval": "Reviewed lessons and permanent regressions across profiles",
+      "positive": "P47-01",
+      "negative": "P47-02",
+      "cases": 11,
+      "limit": "Synthetic cases and private registry tests",
+      "gap": "Review private incident evidence before selecting a lesson."
+    },
+    {
+      "id": "P46",
+      "capability": "Publication checks",
+      "surface": "local",
+      "harness": [
+        "tests/publication.test.mjs"
+      ],
+      "eval": "Measured CI coverage and release evidence",
+      "positive": "P46-01",
+      "negative": "P46-02",
+      "cases": 9,
+      "limit": "A passing check cannot publish",
+      "gap": "Require the protected observer and enforce the gate in the publishing system."
+    },
+    {
+      "id": "P45",
+      "capability": "Live qualification policy",
+      "surface": "local",
+      "harness": [
+        "tests/live-qualification.test.mjs"
+      ],
+      "eval": "Installed skills and independent observation checks",
+      "positive": "P45-01",
+      "negative": "P45-02",
+      "cases": 8,
+      "limit": "Policy tests only. No model run",
+      "gap": "Require independently captured provider runs."
+    },
+    {
+      "id": "P44",
+      "capability": "Agent behavior replay",
+      "surface": "simulation",
+      "harness": [
+        "tests/agent-replay.test.mjs"
+      ],
+      "eval": "Controlled discovery, observed artifacts and adversarial recovery",
+      "positive": "P44-01",
+      "negative": "P44-02",
+      "cases": 8,
+      "limit": "Synthetic only. No live model or editor qualification",
+      "gap": "Observe real host actions independently before qualification."
+    },
+    {
+      "id": "P43",
+      "capability": "Automatic project artifacts",
+      "surface": "project-static",
+      "harness": [
+        "tests/artifacts.test.mjs"
+      ],
+      "eval": "Approved records, environment profiles and generated CI",
+      "positive": "P43-01",
+      "negative": "P43-02",
+      "cases": 7,
+      "limit": "Static generation only. Native builds and remote enforcement need observation",
+      "gap": "Build and restart the container and verify the production policy."
+    },
+    {
+      "id": "P42",
+      "capability": "Engineering mutations",
+      "surface": "local",
+      "harness": [
+        "tests/engineering-mutations.test.mjs"
+      ],
+      "eval": "File regressions and shared policy violations",
+      "positive": "P42-01",
+      "negative": "P42-02",
+      "cases": 5,
+      "limit": "Synthetic faults and static gates. No live agent, provider or release",
+      "gap": "Challenge live host enforcement with independently observed runs."
+    },
+    {
+      "id": "P41",
+      "capability": "Workflow conformance",
+      "surface": "simulation",
+      "harness": [
+        "tests/lifecycle.test.mjs"
+      ],
+      "eval": "Project structure, lifecycle transitions and interrupted work",
+      "positive": "P41-01",
+      "negative": "P41-02",
+      "cases": 5,
+      "limit": "Disposable state and simulated evidence only. Live delivery remains blocked",
+      "gap": "Observe real lifecycle evidence separately from fixture transitions."
+    },
+    {
+      "id": "P40",
+      "capability": "Synthetic projects",
+      "surface": "local",
+      "harness": [
+        "tests/fixtures.test.mjs"
+      ],
+      "eval": "Disposable projects and offline boundary checks",
+      "positive": "P40-01",
+      "negative": "P40-02",
+      "cases": 9,
+      "limit": "Small deterministic scenarios. No deployment or live agent",
+      "gap": "Probe each available toolchain separately from static checks."
+    },
+    {
+      "id": "P39",
+      "capability": "Native adapters",
+      "surface": "core",
+      "harness": [
+        "tests/native.test.mjs"
+      ],
+      "eval": "Native build, test, coverage, mutation and metric receipts",
+      "positive": "P39-01",
+      "negative": "P39-02",
+      "cases": 8,
+      "limit": "Synthetic reports. Real collectors need host authentication",
+      "gap": "Authenticate native reports against the actual toolchain."
+    },
+    {
+      "id": "P38",
+      "capability": "Engineering contract",
+      "surface": "core",
+      "harness": [
+        "tests/conformance.test.mjs"
+      ],
+      "eval": "Profile equivalence and authenticated applicability",
+      "positive": "P38-01",
+      "negative": "P38-02",
+      "cases": 11,
+      "limit": "Synthetic receipts only. No automatic approval",
+      "gap": "A required check needs independent project evidence."
+    },
+    {
+      "id": "P37",
+      "capability": "Capability inventory",
+      "surface": "core",
+      "harness": [
+        "tests/conformance.test.mjs"
+      ],
+      "eval": "Runner classification and guardrail evidence",
+      "positive": "P37-01",
+      "negative": "P37-02",
+      "cases": 5,
+      "limit": "Inventory only. No runtime qualification",
+      "gap": "Inventory validation cannot qualify a project."
+    },
+    {
+      "id": "P33",
+      "capability": "Project governance",
+      "surface": "project-static",
+      "harness": [
+        "tests/governance.test.mjs"
+      ],
+      "eval": "Project registration, script dependencies and delivery evidence",
+      "positive": "P33-01",
+      "negative": "P33-02",
+      "cases": 27,
+      "limit": "Static checks and trusted local records. No release authority",
+      "gap": "Execute native tests and observe provider enforcement."
+    },
+    {
+      "id": "P30",
+      "capability": "Deterministic metrics",
+      "surface": "core",
+      "harness": [
+        "tests/metrics.test.mjs"
+      ],
+      "eval": "Per-case limits and baseline regressions",
+      "positive": "P30-01",
+      "negative": "P30-02",
+      "cases": 16,
+      "limit": "Frozen evidence only. No model or network",
+      "gap": "Collect independent labelled product observations."
+    },
+    {
+      "id": "P29",
+      "capability": "Documentation governance",
+      "surface": "project-static",
+      "harness": [
+        "tests/documentation.test.mjs"
+      ],
+      "eval": "Reader guidance, links and change coverage",
+      "positive": "P29-01",
+      "negative": "P29-02",
+      "cases": 17,
+      "limit": "Local structural checks only. Accuracy needs review",
+      "gap": "Run documented commands and verify semantic accuracy."
+    },
+    {
+      "id": "P28",
+      "capability": "Architecture governance",
+      "surface": "project-static",
+      "harness": [
+        "tests/architecture.test.mjs"
+      ],
+      "eval": "Module evidence and owner decisions",
+      "positive": "P28-01",
+      "negative": "P28-04",
+      "cases": 27,
+      "limit": "Language-specific syntax and shared boundary checks. Run native tests separately",
+      "gap": "Check compiler resolution, runtime wiring and design intent."
+    },
+    {
+      "id": "P27",
+      "capability": "Dev Container",
+      "surface": "project-static",
+      "harness": [
+        "tests/dev-container.test.mjs"
+      ],
+      "eval": "Startup isolation, consumer profiles and write protection",
+      "positive": "P27-01",
+      "negative": "P27-03",
+      "cases": 19,
+      "limit": "Offline configuration checks only. No Docker required",
+      "gap": "Build, start and restart the target container."
+    },
+    {
+      "id": "P26",
+      "capability": "Marketplace packaging",
+      "surface": "local",
+      "harness": [
+        "tests/marketplace.test.mjs"
+      ],
+      "eval": "Desktop MCP, Grok Build and shared roles",
+      "positive": "P26-02",
+      "negative": "P26-05",
+      "cases": 11,
+      "limit": "Local files only. No listing approval",
+      "gap": "Observe marketplace installation and activation."
+    },
+    {
+      "id": "P23",
+      "capability": "Distribution integrity",
+      "surface": "local",
+      "harness": [
+        "tests/package-integrity.test.mjs"
+      ],
+      "eval": "Required skills, rule, license and declared surface",
+      "positive": "P23-01",
+      "negative": "P23-05",
+      "cases": 5,
+      "limit": "Requires a separately trusted inventory",
+      "gap": "Authenticate the distributed artifact."
+    },
+    {
+      "id": "P22",
+      "capability": "First use",
+      "surface": "local",
+      "harness": [
+        "tests/presentation.test.mjs"
+      ],
+      "eval": "CLI tour and local documentation",
+      "positive": "P22-01",
+      "negative": "P22-03",
+      "cases": 9,
+      "limit": "No live provider",
+      "gap": "Validate a clean user journey."
+    },
+    {
+      "id": "P21",
+      "capability": "Host compatibility",
+      "surface": "local",
+      "harness": [
+        "tests/compatibility.test.mjs"
+      ],
+      "eval": "MCP negotiation, routing and frame isolation",
+      "positive": "P21-05",
+      "negative": "P21-07",
+      "cases": 15,
+      "limit": "Local transport only",
+      "gap": "Repeat interaction in actual editors."
+    },
+    {
+      "id": "P20",
+      "capability": "Qualification integrity",
+      "surface": "core",
+      "harness": [
+        "tests/qualification.test.mjs"
+      ],
+      "eval": "Lineage, cancellation and retry isolation",
+      "positive": "P20-02",
+      "negative": "P20-03",
+      "cases": 9,
+      "limit": "Synthetic evidence only",
+      "gap": "Qualify mutation operators per target."
+    },
+    {
+      "id": "P19",
+      "capability": "Local profiles",
+      "surface": "local",
+      "harness": [
+        "tests/local-profiles.test.mjs"
+      ],
+      "eval": "Local profile and MCP probes",
+      "positive": "P19-01",
+      "negative": "P19-06",
+      "cases": 7,
+      "limit": "No editor or model",
+      "gap": "Verify installed profiles and real MCP invocation."
+    },
+    {
+      "id": "P18",
+      "capability": "Signed Git changes",
+      "surface": "local",
+      "harness": [
+        "tests/ci.test.mjs",
+        "tests/local-profiles.test.mjs"
+      ],
+      "eval": "Synthetic signed pairs",
+      "positive": "P18-01",
+      "negative": "P18-04",
+      "cases": 16,
+      "limit": "No hosted enforcement",
+      "gap": "Verify remote policy and signatures against a trusted base."
+    },
+    {
+      "id": "P16",
+      "capability": "Release and migration",
+      "surface": "simulation",
+      "harness": [
+        "tests/cutover.test.mjs"
+      ],
+      "eval": "Bound receipts and cohort rehearsals",
+      "positive": "P16-01",
+      "negative": "P16-04",
+      "cases": 49,
+      "limit": "Local release rehearsals only",
+      "gap": "Observe a real migration and rollback."
+    },
+    {
+      "id": "P15",
+      "capability": "Agent and evaluator comparisons",
+      "surface": "simulation",
+      "harness": [
+        "tests/benchmark.test.mjs"
+      ],
+      "eval": "Matched synthetic family panels",
+      "positive": "P15-06",
+      "negative": "P15-34",
+      "cases": 44,
+      "limit": "No live provider ranking",
+      "gap": "Collect matched real agent sessions."
+    },
+    {
+      "id": "P14",
+      "capability": "Incident learning",
+      "surface": "simulation",
+      "harness": [
+        "tests/incident.test.mjs"
+      ],
+      "eval": "Reviewed regression controls",
+      "positive": "P14-03",
+      "negative": "P14-14",
+      "cases": 33,
+      "limit": "Private local simulations",
+      "gap": "Confirm the incident regression runs in the target."
+    },
+    {
+      "id": "P13",
+      "capability": "Progressive rollout",
+      "surface": "simulation",
+      "harness": [
+        "tests/rollout.test.mjs"
+      ],
+      "eval": "Synthetic aggregate signals",
+      "positive": "P13-06",
+      "negative": "P13-17",
+      "cases": 53,
+      "limit": "Simulation only, no deployment",
+      "gap": "Observe service health and rollback."
+    },
+    {
+      "id": "P12",
+      "capability": "Product and data quality",
+      "surface": "simulation",
+      "harness": [
+        "tests/quality.test.mjs"
+      ],
+      "eval": "Scoped validation cases",
+      "positive": "P12-31",
+      "negative": "P12-35",
+      "cases": 50,
+      "limit": "Local controls and simulated decisions",
+      "gap": "Run product journeys and native data checks."
+    },
+    {
+      "id": "P11",
+      "capability": "Experiments",
+      "surface": "simulation",
+      "harness": [
+        "tests/experiment.test.mjs"
+      ],
+      "eval": "Isolated synthetic comparisons",
+      "positive": "P11-11",
+      "negative": "P11-08",
+      "cases": 45,
+      "limit": "Fresh production evidence required",
+      "gap": "Supply independent experiment and holdout observations."
+    },
+    {
+      "id": "P10",
+      "capability": "Sizing, proposals and budgets",
+      "surface": "simulation",
+      "harness": [
+        "tests/commerce.test.mjs"
+      ],
+      "eval": "Reviewed scope and simulated usage",
+      "positive": "P10-11",
+      "negative": "P10-07",
+      "cases": 54,
+      "limit": "No live spending authority",
+      "gap": "Confirm real ledger reservations and pricing inputs."
+    },
+    {
+      "id": "P09",
+      "capability": "Distribution checks",
+      "surface": "simulation",
+      "harness": [
+        "tests/release.test.mjs"
+      ],
+      "eval": "Scoped receipts",
+      "positive": "P09-03",
+      "negative": "P09-09",
+      "cases": 31,
+      "limit": "Offline rehearsal only",
+      "gap": "Verify the actual distribution and release authority."
+    },
+    {
+      "id": "P08",
+      "capability": "Host adapters",
+      "surface": "simulation",
+      "harness": [
+        "tests/host.test.mjs",
+        "tests/workflow.test.mjs"
+      ],
+      "eval": "Bound events",
+      "positive": "P08-01",
+      "negative": "P08-13",
+      "cases": 35,
+      "limit": "Simulated hosts only",
+      "gap": "Verify the installed host enforces grants."
+    },
+    {
+      "id": "P07",
+      "capability": "Discovery and proposals",
+      "surface": "simulation",
+      "harness": [
+        "tests/discovery.test.mjs"
+      ],
+      "eval": "Approved scope",
+      "positive": "P07-06",
+      "negative": "P07-13",
+      "cases": 39,
+      "limit": "Unpriced local drafts only",
+      "gap": "Observe actual discovery and product decisions."
+    },
+    {
+      "id": "P06",
+      "capability": "Adversarial review",
+      "surface": "simulation",
+      "harness": [
+        "tests/review.test.mjs"
+      ],
+      "eval": "Frozen observations",
+      "positive": "P06-01",
+      "negative": "P06-02",
+      "cases": 28,
+      "limit": "Trusted independent context required",
+      "gap": "Measure defect detection on held-out changes."
+    },
+    {
+      "id": "P01",
+      "capability": "Effects and comparison",
+      "surface": "core",
+      "harness": [
+        "tests/core.test.mjs"
+      ],
+      "eval": "Observed actions",
+      "positive": "P01-06",
+      "negative": "P01-01",
+      "cases": 7,
+      "limit": "Independent observer required",
+      "gap": "Observe real tool effects independently."
+    },
+    {
+      "id": "P02",
+      "capability": "Input and telemetry",
+      "surface": "core",
+      "harness": [
+        "tests/core.test.mjs",
+        "tests/inventory.test.mjs"
+      ],
+      "eval": "Bounded JSON",
+      "positive": "P02-01",
+      "negative": "P02-08",
+      "cases": 10,
+      "limit": "Fixed projection only",
+      "gap": "Check redaction at every host boundary."
+    },
+    {
+      "id": "P03",
+      "capability": "Private memory",
+      "surface": "simulation",
+      "harness": [
+        "tests/context.test.mjs"
+      ],
+      "eval": "Scoped fixtures",
+      "positive": "P03-04",
+      "negative": "P03-07",
+      "cases": 34,
+      "limit": "Simulated authority",
+      "gap": "Verify storage isolation and revocation in the selected host."
+    },
+    {
+      "id": "P04",
+      "capability": "Workflow and Git",
+      "surface": "simulation",
+      "harness": [
+        "tests/workflow.test.mjs"
+      ],
+      "eval": "Versioned plan",
+      "positive": "P04-01",
+      "negative": "P04-08",
+      "cases": 34,
+      "limit": "Two simulated hosts",
+      "gap": "Exercise the real plan, lease and Git lifecycle."
+    },
+    {
+      "id": "P05",
+      "capability": "Harness and evals",
+      "surface": "core",
+      "harness": [
+        "tests/harness.test.mjs"
+      ],
+      "eval": "Bound evidence",
+      "positive": "P05-25",
+      "negative": "P05-21",
+      "cases": 46,
+      "limit": "No production estimate",
+      "gap": "Collect independent observations for every required gate."
+    }
+  ]
+}

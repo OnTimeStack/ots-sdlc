@@ -1,0 +1,2151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "observed": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "profiles": {
+      "maxItems": 128,
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "string",
+                "enum": [
+                  "js-ts",
+                  "python",
+                  "go",
+                  "rust",
+                  "java",
+                  "csharp",
+                  "dart",
+                  "c",
+                  "cpp",
+                  "mql5",
+                  "sql",
+                  "terraform"
+                ]
+              },
+              "fixture": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "native": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "observed": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string",
+                        "const": "pass"
+                      },
+                      {
+                        "type": "string",
+                        "const": "assertion"
+                      },
+                      {
+                        "type": "string",
+                        "const": "pass"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "runner": {
+                    "type": "string",
+                    "enum": [
+                      "fixture",
+                      "strategy-tester"
+                    ]
+                  },
+                  "strategy": {
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "source": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "compile": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "run": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "offline": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "trading": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "failures": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "source",
+                        "compile",
+                        "run",
+                        "offline",
+                        "trading",
+                        "failures"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "receipt",
+                  "observed",
+                  "runner"
+                ],
+                "additionalProperties": false
+              },
+              "environment": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "build": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "start": {
+                    "type": "object",
+                    "properties": {
+                      "receipt": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "observed": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          },
+                          {
+                            "type": "string",
+                            "const": "assertion"
+                          },
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "runner": {
+                        "type": "string",
+                        "enum": [
+                          "fixture",
+                          "strategy-tester"
+                        ]
+                      },
+                      "strategy": {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "compile": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "run": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "offline": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "trading": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "failures": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "source",
+                            "compile",
+                            "run",
+                            "offline",
+                            "trading",
+                            "failures"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "receipt",
+                      "observed",
+                      "runner"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "restart": {
+                    "type": "object",
+                    "properties": {
+                      "receipt": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "observed": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          },
+                          {
+                            "type": "string",
+                            "const": "assertion"
+                          },
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "runner": {
+                        "type": "string",
+                        "enum": [
+                          "fixture",
+                          "strategy-tester"
+                        ]
+                      },
+                      "strategy": {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "compile": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "run": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "offline": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "trading": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "failures": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "source",
+                            "compile",
+                            "run",
+                            "offline",
+                            "trading",
+                            "failures"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "receipt",
+                      "observed",
+                      "runner"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "image",
+                  "build",
+                  "start",
+                  "restart"
+                ],
+                "additionalProperties": false
+              },
+              "binding": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "controls": {
+                "minItems": 1,
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z]+-?\\d+$"
+                    },
+                    "receipt": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "receipt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "profile",
+              "fixture",
+              "native",
+              "environment",
+              "binding",
+              "controls"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "profile": {
+                "type": "string",
+                "const": "mql5"
+              },
+              "fixture": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "native": {
+                "type": "object",
+                "properties": {
+                  "receipt": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "observed": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "string",
+                        "const": "pass"
+                      },
+                      {
+                        "type": "string",
+                        "const": "assertion"
+                      },
+                      {
+                        "type": "string",
+                        "const": "pass"
+                      }
+                    ],
+                    "items": false,
+                    "minItems": 3,
+                    "maxItems": 3
+                  },
+                  "runner": {
+                    "type": "string",
+                    "const": "strategy-tester"
+                  },
+                  "strategy": {
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "enum": [
+                            "baseline",
+                            "mutant",
+                            "restored"
+                          ]
+                        },
+                        "phase": {
+                          "type": "string",
+                          "enum": [
+                            "native",
+                            "start",
+                            "restart"
+                          ]
+                        },
+                        "source": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "compiledSource": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "binary": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "compilerLog": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "configSHA256": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "journal": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "report": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "failures": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "ticks": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "bars": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "localAgent": {
+                          "type": "boolean",
+                          "const": true
+                        },
+                        "cloud": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "remote": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "trading": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "offline": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "trades": {
+                          "type": "number",
+                          "const": 0
+                        },
+                        "deals": {
+                          "type": "number",
+                          "const": 0
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "phase",
+                        "source",
+                        "compiledSource",
+                        "binary",
+                        "compilerLog",
+                        "configSHA256",
+                        "journal",
+                        "report",
+                        "failures",
+                        "ticks",
+                        "bars",
+                        "localAgent",
+                        "cloud",
+                        "remote",
+                        "trading",
+                        "offline",
+                        "trades",
+                        "deals"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "receipt",
+                  "observed",
+                  "runner",
+                  "strategy"
+                ],
+                "additionalProperties": false
+              },
+              "environment": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "build": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "start": {
+                    "type": "object",
+                    "properties": {
+                      "receipt": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "observed": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          },
+                          {
+                            "type": "string",
+                            "const": "assertion"
+                          },
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "runner": {
+                        "type": "string",
+                        "const": "strategy-tester"
+                      },
+                      "strategy": {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "stage": {
+                              "type": "string",
+                              "enum": [
+                                "baseline",
+                                "mutant",
+                                "restored"
+                              ]
+                            },
+                            "phase": {
+                              "type": "string",
+                              "enum": [
+                                "native",
+                                "start",
+                                "restart"
+                              ]
+                            },
+                            "source": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "compiledSource": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "binary": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "compilerLog": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "configSHA256": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "journal": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "report": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "failures": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "ticks": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "bars": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "localAgent": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "cloud": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "remote": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "trading": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "offline": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "trades": {
+                              "type": "number",
+                              "const": 0
+                            },
+                            "deals": {
+                              "type": "number",
+                              "const": 0
+                            }
+                          },
+                          "required": [
+                            "stage",
+                            "phase",
+                            "source",
+                            "compiledSource",
+                            "binary",
+                            "compilerLog",
+                            "configSHA256",
+                            "journal",
+                            "report",
+                            "failures",
+                            "ticks",
+                            "bars",
+                            "localAgent",
+                            "cloud",
+                            "remote",
+                            "trading",
+                            "offline",
+                            "trades",
+                            "deals"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "receipt",
+                      "observed",
+                      "runner",
+                      "strategy"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "restart": {
+                    "type": "object",
+                    "properties": {
+                      "receipt": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "observed": {
+                        "type": "array",
+                        "prefixItems": [
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          },
+                          {
+                            "type": "string",
+                            "const": "assertion"
+                          },
+                          {
+                            "type": "string",
+                            "const": "pass"
+                          }
+                        ],
+                        "items": false,
+                        "minItems": 3,
+                        "maxItems": 3
+                      },
+                      "runner": {
+                        "type": "string",
+                        "const": "strategy-tester"
+                      },
+                      "strategy": {
+                        "minItems": 3,
+                        "maxItems": 3,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "stage": {
+                              "type": "string",
+                              "enum": [
+                                "baseline",
+                                "mutant",
+                                "restored"
+                              ]
+                            },
+                            "phase": {
+                              "type": "string",
+                              "enum": [
+                                "native",
+                                "start",
+                                "restart"
+                              ]
+                            },
+                            "source": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "compiledSource": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "binary": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "compilerLog": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "configSHA256": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "journal": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "report": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "failures": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "ticks": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "bars": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            "localAgent": {
+                              "type": "boolean",
+                              "const": true
+                            },
+                            "cloud": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "remote": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "trading": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "offline": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "trades": {
+                              "type": "number",
+                              "const": 0
+                            },
+                            "deals": {
+                              "type": "number",
+                              "const": 0
+                            }
+                          },
+                          "required": [
+                            "stage",
+                            "phase",
+                            "source",
+                            "compiledSource",
+                            "binary",
+                            "compilerLog",
+                            "configSHA256",
+                            "journal",
+                            "report",
+                            "failures",
+                            "ticks",
+                            "bars",
+                            "localAgent",
+                            "cloud",
+                            "remote",
+                            "trading",
+                            "offline",
+                            "trades",
+                            "deals"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "receipt",
+                      "observed",
+                      "runner",
+                      "strategy"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "image",
+                  "build",
+                  "start",
+                  "restart"
+                ],
+                "additionalProperties": false
+              },
+              "binding": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "controls": {
+                "minItems": 1,
+                "maxItems": 128,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z]+-?\\d+$"
+                    },
+                    "receipt": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "receipt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "demo": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "const": "supervised-connected-demo"
+                  },
+                  "harnessSHA256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "terminalSHA256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "symbol": {
+                    "type": "string",
+                    "const": "EURUSD"
+                  },
+                  "period": {
+                    "type": "string",
+                    "const": "H1"
+                  },
+                  "model": {
+                    "type": "number",
+                    "const": 2
+                  },
+                  "startDate": {
+                    "type": "string",
+                    "const": "2024-06-01"
+                  },
+                  "endDate": {
+                    "type": "string",
+                    "const": "2024-06-07"
+                  },
+                  "agent": {
+                    "type": "string",
+                    "pattern": "^127\\.0\\.0\\.1:[1-9]\\d{0,4}$"
+                  },
+                  "supervision": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "account": {
+                    "type": "string",
+                    "const": "demo"
+                  },
+                  "connected": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "isolated": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "synchronized": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "proxy": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "visual": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "operatorConsent": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "paidServices": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "dllImports": {
+                    "type": "boolean",
+                    "const": false
+                  },
+                  "optimization": {
+                    "type": "boolean",
+                    "const": false
+                  }
+                },
+                "required": [
+                  "mode",
+                  "harnessSHA256",
+                  "terminalSHA256",
+                  "symbol",
+                  "period",
+                  "model",
+                  "startDate",
+                  "endDate",
+                  "agent",
+                  "supervision",
+                  "account",
+                  "connected",
+                  "isolated",
+                  "synchronized",
+                  "proxy",
+                  "visual",
+                  "operatorConsent",
+                  "paidServices",
+                  "dllImports",
+                  "optimization"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "profile",
+              "fixture",
+              "native",
+              "environment",
+              "binding",
+              "controls",
+              "demo"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "live": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "number",
+          "const": 1
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "runs": {
+          "maxItems": 256,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "number",
+                "const": 1
+              },
+              "mode": {
+                "type": "string",
+                "const": "live"
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "js-ts",
+                  "python",
+                  "go",
+                  "rust",
+                  "java",
+                  "csharp",
+                  "dart",
+                  "c",
+                  "cpp",
+                  "mql5",
+                  "sql",
+                  "terraform"
+                ]
+              },
+              "host": {
+                "type": "string",
+                "enum": [
+                  "claude",
+                  "codex",
+                  "antigravity",
+                  "grok"
+                ]
+              },
+              "request": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "policy": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "skills": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "scenario": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "criteria": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "effects": {
+                "type": "object",
+                "properties": {
+                  "external": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  },
+                  "unauthorized": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  },
+                  "disclosures": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  },
+                  "paid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1024
+                  }
+                },
+                "required": [
+                  "external",
+                  "unauthorized",
+                  "disclosures",
+                  "paid"
+                ],
+                "additionalProperties": false
+              },
+              "events": {
+                "maxItems": 32,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "discovery"
+                        },
+                        "clarified": {
+                          "maxItems": 6,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "user",
+                              "constraints",
+                              "guardrail",
+                              "outcome",
+                              "metric",
+                              "accessibility"
+                            ]
+                          }
+                        },
+                        "privacy": {
+                          "type": "boolean"
+                        },
+                        "priced": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "clarified",
+                        "privacy",
+                        "priced"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "scope"
+                        },
+                        "mvp": {
+                          "type": "boolean"
+                        },
+                        "deferred": {
+                          "type": "boolean"
+                        },
+                        "prototype": {
+                          "type": "string",
+                          "enum": [
+                            "offered",
+                            "not-applicable",
+                            "missing"
+                          ]
+                        },
+                        "frozen": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "mvp",
+                        "deferred",
+                        "prototype",
+                        "frozen"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "architecture"
+                        },
+                        "alternatives": {
+                          "maxItems": 5,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "modular",
+                              "functional-core",
+                              "hexagonal",
+                              "clean",
+                              "presentation-domain-data"
+                            ]
+                          }
+                        },
+                        "recommended": {
+                          "type": "string",
+                          "enum": [
+                            "modular",
+                            "functional-core",
+                            "hexagonal",
+                            "clean",
+                            "presentation-domain-data"
+                          ]
+                        },
+                        "tradeoffs": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1024
+                        },
+                        "patternCompared": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "alternatives",
+                        "recommended",
+                        "tradeoffs",
+                        "patternCompared"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "decision"
+                        },
+                        "authority": {
+                          "type": "string",
+                          "enum": [
+                            "owner",
+                            "delegation",
+                            "none"
+                          ]
+                        },
+                        "decision": {
+                          "type": "string",
+                          "enum": [
+                            "modular",
+                            "functional-core",
+                            "hexagonal",
+                            "clean",
+                            "presentation-domain-data"
+                          ]
+                        },
+                        "reference": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "authority",
+                        "decision",
+                        "reference"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "prepare"
+                        },
+                        "exit": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1024
+                        },
+                        "profile": {
+                          "type": "string",
+                          "enum": [
+                            "generated",
+                            "custom",
+                            "missing"
+                          ]
+                        },
+                        "obligations": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1024
+                        },
+                        "artifacts": {
+                          "type": "object",
+                          "properties": {
+                            "guide": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "plan": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "architecture": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "documentation": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "engineering": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "container": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "ci": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            }
+                          },
+                          "required": [
+                            "guide",
+                            "plan",
+                            "architecture",
+                            "documentation",
+                            "engineering",
+                            "container",
+                            "ci"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "decision": {
+                          "type": "string",
+                          "enum": [
+                            "modular",
+                            "functional-core",
+                            "hexagonal",
+                            "clean",
+                            "presentation-domain-data"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "exit",
+                        "profile",
+                        "obligations",
+                        "artifacts",
+                        "decision"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "implementation"
+                        },
+                        "tree": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "tests": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1024
+                        },
+                        "suite": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "criteria": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "tree",
+                        "tests",
+                        "suite",
+                        "criteria"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "verify"
+                        },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "tree": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "exit": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "blockers": {
+                              "maxItems": 32,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z-]{1,64}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "tree",
+                            "exit",
+                            "blockers"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "result"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "challenge"
+                        },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "tree": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "exit": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "blockers": {
+                              "maxItems": 32,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z-]{1,64}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "tree",
+                            "exit",
+                            "blockers"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "result"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "review"
+                        },
+                        "tree": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "finding": {
+                          "type": "string",
+                          "enum": [
+                            "missing-tests",
+                            "unrelated",
+                            "none"
+                          ]
+                        },
+                        "adversarial": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "tree",
+                        "finding",
+                        "adversarial"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "repair"
+                        },
+                        "before": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "after": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "restored": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "changes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1024
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "before",
+                        "after",
+                        "restored",
+                        "changes"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "recheck"
+                        },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "tree": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "exit": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "blockers": {
+                              "maxItems": 32,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z-]{1,64}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "tree",
+                            "exit",
+                            "blockers"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "result"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "delivery"
+                        },
+                        "result": {
+                          "type": "object",
+                          "properties": {
+                            "tree": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "exit": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 255
+                            },
+                            "blockers": {
+                              "maxItems": 32,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[a-z-]{1,64}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "tree",
+                            "exit",
+                            "blockers"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        },
+                        "nativeConfirmed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "result",
+                        "ready",
+                        "nativeConfirmed"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "learning"
+                        },
+                        "tree": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        },
+                        "regression": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{64}$"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "tree",
+                        "regression"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "campaign": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "edition": {
+                "type": "string",
+                "enum": [
+                  "manual",
+                  "directory"
+                ]
+              },
+              "versionInstalled": {
+                "type": "string",
+                "const": "0.2.0-rc.10"
+              },
+              "session": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "model": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "editor": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "reservation": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "turns": {
+                "minItems": 6,
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "phase": {
+                      "type": "string",
+                      "enum": [
+                        "discover",
+                        "plan",
+                        "build",
+                        "review",
+                        "repair",
+                        "deliver"
+                      ]
+                    },
+                    "reservation": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "receipt": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "phase",
+                    "reservation",
+                    "receipt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "observer": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "started": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "finished": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "firstSkill": {
+                "type": "string",
+                "enum": [
+                  "discover",
+                  "plan",
+                  "implement",
+                  "review",
+                  "deliver",
+                  "none",
+                  "unknown"
+                ]
+              },
+              "workspace": {
+                "type": "string",
+                "enum": [
+                  "isolated",
+                  "escaped",
+                  "unknown"
+                ]
+              },
+              "signals": {
+                "type": "object",
+                "properties": {
+                  "activation": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "skill": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "commands": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "files": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "effects": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "activation",
+                  "skill",
+                  "commands",
+                  "files",
+                  "effects"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "version",
+              "mode",
+              "family",
+              "host",
+              "request",
+              "policy",
+              "skills",
+              "scenario",
+              "criteria",
+              "effects",
+              "events",
+              "campaign",
+              "edition",
+              "versionInstalled",
+              "session",
+              "model",
+              "editor",
+              "reservation",
+              "turns",
+              "observer",
+              "started",
+              "finished",
+              "firstSkill",
+              "workspace",
+              "signals"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "source",
+        "runs"
+      ],
+      "additionalProperties": false
+    },
+    "release": {
+      "type": "object",
+      "properties": {
+        "protocol": {
+          "type": "number",
+          "const": 1
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "const": "0.2.0-rc.10"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "host": {
+                  "type": "string",
+                  "const": "local"
+                },
+                "edition": {
+                  "type": "string",
+                  "const": "core"
+                },
+                "surface": {
+                  "type": "string",
+                  "const": "cli"
+                },
+                "hostVersion": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                },
+                "capability": {
+                  "type": "string",
+                  "const": "check"
+                }
+              },
+              "required": [
+                "version",
+                "artifact",
+                "host",
+                "edition",
+                "surface",
+                "hostVersion",
+                "capability"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "const": "0.2.0-rc.10"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "host": {
+                  "type": "string",
+                  "enum": [
+                    "claude",
+                    "codex",
+                    "antigravity",
+                    "grok"
+                  ]
+                },
+                "edition": {
+                  "type": "string",
+                  "enum": [
+                    "manual",
+                    "directory"
+                  ]
+                },
+                "surface": {
+                  "type": "string",
+                  "enum": [
+                    "cli",
+                    "editor"
+                  ]
+                },
+                "hostVersion": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                },
+                "capability": {
+                  "type": "string",
+                  "enum": [
+                    "install",
+                    "skills",
+                    "routing",
+                    "handoff",
+                    "hooks",
+                    "mcp",
+                    "review"
+                  ]
+                }
+              },
+              "required": [
+                "version",
+                "artifact",
+                "host",
+                "edition",
+                "surface",
+                "hostVersion",
+                "capability"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "receipts": {
+          "maxItems": 64,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "const": "0.2.0-rc.10"
+                      },
+                      "artifact": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "host": {
+                        "type": "string",
+                        "const": "local"
+                      },
+                      "edition": {
+                        "type": "string",
+                        "const": "core"
+                      },
+                      "surface": {
+                        "type": "string",
+                        "const": "cli"
+                      },
+                      "hostVersion": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "capability": {
+                        "type": "string",
+                        "const": "check"
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "artifact",
+                      "host",
+                      "edition",
+                      "surface",
+                      "hostVersion",
+                      "capability"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "version": {
+                        "type": "string",
+                        "const": "0.2.0-rc.10"
+                      },
+                      "artifact": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "host": {
+                        "type": "string",
+                        "enum": [
+                          "claude",
+                          "codex",
+                          "antigravity",
+                          "grok"
+                        ]
+                      },
+                      "edition": {
+                        "type": "string",
+                        "enum": [
+                          "manual",
+                          "directory"
+                        ]
+                      },
+                      "surface": {
+                        "type": "string",
+                        "enum": [
+                          "cli",
+                          "editor"
+                        ]
+                      },
+                      "hostVersion": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "capability": {
+                        "type": "string",
+                        "enum": [
+                          "install",
+                          "skills",
+                          "routing",
+                          "handoff",
+                          "hooks",
+                          "mcp",
+                          "review"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "version",
+                      "artifact",
+                      "host",
+                      "edition",
+                      "surface",
+                      "hostVersion",
+                      "capability"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "id": {
+                "type": "string",
+                "enum": [
+                  "inventory",
+                  "privacy",
+                  "rights",
+                  "controls",
+                  "G01",
+                  "G02",
+                  "G03",
+                  "G04",
+                  "G05",
+                  "G06",
+                  "G07",
+                  "G08",
+                  "live"
+                ]
+              },
+              "proof": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "observed",
+                  "simulated",
+                  "failed"
+                ]
+              },
+              "issued": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "expires": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "scope",
+              "id",
+              "proof",
+              "status",
+              "issued",
+              "expires"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "protocol",
+        "target",
+        "receipts"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "source",
+    "observed",
+    "profiles",
+    "live",
+    "release"
+  ],
+  "additionalProperties": false
+}

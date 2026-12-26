@@ -55,14 +55,22 @@ Use a stable checkout. The scan is limited to 512 selected files, 512 KiB each, 
 
 ### Real regression
 
-Use an existing checkout of the [public example at 34beb0b](https://github.com/OnTimeStack/ots-privacy-lens/tree/34beb0bf67f522b63c6a3835b35f547b7b7efe76). From the built core, pass its path explicitly.
-
-```sh
-node examples/privacy-lens.mjs "${LENS_CHECKOUT:?Choose the example checkout}"
-```
-
-The [optional regression](../examples/privacy-lens.mjs) checks both editor graphs, the nested media library, the three independent calculation modules, Node test tooling, vendor signals and the absence of an automatic design choice. It uses no media. It does not modify the project, run its code or claim that a specific architecture was approved. The [portable suite](../tests/architecture.test.mjs) uses synthetic projects and does not require an adjacent checkout.
+[Replay Media Mask](school-case.md#replay-the-regression) to check the browser graph, shared scripts, bundled assets, Node tooling and the separation of pure decisions from browser effects. The regression reads a selected checkout without executing its code. Use the [synthetic suite](../tests/architecture.test.mjs) without an adjacent checkout.
 
 ## Portable coverage
 
-The [shared inventory](../src/domain/project-layout.ts) includes backend, mobile, web, scripting, SQL and infrastructure sources. The [portable inspector](../src/adapters/portable.ts) records files, recognizable test names, direct references and a small set of I/O signals. Mixed projects use the TypeScript parser for JS/TS and report other analyzed paths in the portable field. A simple import can reveal a forbidden dependency. Aliases, multiline imports, packages, macros and ambiguous names may be missed or misclassified. Use native builds, tests and dependency checks for the selected stack. Unknown files are outside parser coverage. A project with no supported modules cannot pass the architecture gate.
+The source profiles in `src/domain/project-layout.ts` define the scope for local inspection, documentation, environment detection and generated CI. Framework recommendations and infrastructure hints do not add languages. An unrelated extension cannot satisfy a missing profile. An entirely unsupported project has no verifiable source graph.
+
+| Profile | Static inspection | Separate project evidence |
+| --- | --- | --- |
+| JavaScript and TypeScript, including Node, JSX, TSX and Vue scripts | TypeScript syntax, local imports, re-exports, selected globals and I/O | Type checking, component and service tests |
+| Python, Go, Rust, Java, C# and Dart | Language grammars, imports and selected I/O | Compiler or analyzer results and native tests, including Flutter widget tests where applicable |
+| C and C++ including Arduino | Includes, system calls and module boundaries | Host tests and target builds for the board |
+| MQL5 | C++-compatible syntax, includes, file and network calls | MetaEditor compilation and local Strategy Tester evidence, offline or [supervised demo](conformance.md#connected-demo-policy). No trading, remote agents or paid services |
+| SQL | Object references and storage effects | Dialect-specific tests and migration rollback on disposable data |
+| Terraform | Module sources and provider or resource use | Offline validation and tests with controlled inputs |
+| HTML, CSS, SCSS, Sass and Less | Syntax, browser entry points and static script references | Browser behavior, accessibility and responsive layout |
+
+The [boundary regression](../tests/architecture.test.mjs) checks imports and I/O against the same role restrictions. Styles and markup are presentation resources. A separate [mixed-project test](../tests/governance.test.mjs) checks every test family locally and with the generated verifier. A recognized assertion in a test and a documented command are structural signals. Neither proves execution or correctness. Keep build and behavioral results for each target.
+
+Parsers run in a bounded worker without executing project scripts. Detected syntax errors, ambiguity, missing relative targets and exhausted budgets withhold approval. File-based resolution can miss compiler aliases, macros, generated bindings, runtime dispatch or dialect-specific features. The MQL5 adapter cannot validate the full language. Review ambiguous headers and use the actual target toolchain.

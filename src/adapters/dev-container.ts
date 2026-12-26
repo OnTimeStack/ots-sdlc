@@ -1,5 +1,7 @@
 import {
   closeSync,
+  mkdirSync,
+  readdirSync,
   constants,
   fstatSync,
   lstatSync,
@@ -11,9 +13,11 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import {
+  baseImage,
   planContainer,
   ProfileIssue,
   type ModuleHints,
+  type ExtraTool,
 } from "../domain/dev-container.js";
 
 const output = ".devcontainer.json";
@@ -107,19 +111,15 @@ function moduleAt(dir: string): ModuleHints {
       "docker-compose.yaml",
     ),
   };
-  if (
-    has(
-      "pubspec.yaml",
-      "bun.lock",
-      "bun.lockb",
-      "deno.json",
-      "deno.jsonc",
-      "composer.json",
-      "Gemfile",
-      "mix.exs",
-      "Package.swift",
+  if (has("pubspec.yaml")) {
+    const pubspec = read("pubspec.yaml");
+    result.extra = /^\s*["']?flutter["']?\s*:|\bsdk\s*:\s*["']?flutter\b/m.test(
+      pubspec,
     )
-  )
+      ? ["dart", "flutter"]
+      : ["dart"];
+  }
+  if (has("bun.lock", "bun.lockb", "deno.json", "deno.jsonc"))
     reject("unsupported-toolchain");
   if (
     has(
@@ -212,20 +212,47 @@ function moduleAt(dir: string): ModuleHints {
     result.java = { version: read(".java-version"), maven, gradle };
   if (
     has("global.json") ||
-    names.some((n) => /\.(?:csproj|fsproj|vbproj|sln|slnx)$/.test(n))
+    names.some((n) => /\.(?:csproj|sln|slnx)$/.test(n))
   ) {
     const version = has("global.json")
       ? JSON.parse(read("global.json")).sdk?.version
       : "";
     if (typeof version !== "string" || (has("global.json") && !version))
       reject();
-    result.dotnet = version;
+    const frameworks = new Set<string>();
+    if (!version)
+      for (const name of names.filter((n) => n.endsWith(".csproj"))) {
+        const xml = read(name).replace(/<!--[\s\S]*?-->/g, "");
+        for (const tag of xml.matchAll(
+          /<TargetFrameworks?\b[^>]*>([^<]*)<\/TargetFrameworks?>/g,
+        )) {
+          for (const item of tag[1]!.split(";")) {
+            const target = /^net([5-9]|[1-9]\d)\.(\d+)(?:-[\w.]+)?$/.exec(
+              item.trim(),
+            );
+            if (target) frameworks.add(target[1] + "." + target[2]);
+          }
+        }
+      }
+    if (frameworks.size > 1) reject("conflicting-or-unsupported-version");
+    result.dotnet = version || [...frameworks][0] || "";
   }
   return result;
 }
 
-export function generateContainer(write: boolean) {
-  available();
+import { createHash } from "node:crypto";
+import { projectFiles, readProjectFile } from "./project-files.js";
+import {
+  appPage,
+  familyOf,
+  presentation,
+  buildFile,
+  staticAsset,
+} from "../domain/project-layout.js";
+import { parseIntegerMessage } from "./strict-json.js";
+import { isDeepStrictEqual } from "node:util";
+
+function detect() {
   const dirs = ["."];
   for (const dir of [
     "frontend",
@@ -255,13 +282,134 @@ export function generateContainer(write: boolean) {
     }
   }
   if (dirs.length > 32) reject("scan-limit");
-  const plan = planContainer(dirs.map(moduleAt));
+  const modules = dirs.map(moduleAt);
+  const sources = projectFiles(
+    (p) =>
+      !staticAsset.test(p) &&
+      !buildFile.test(p) &&
+      (presentation.test(p) || !!familyOf(p)),
+  );
+  const families = new Set(sources.map(familyOf));
+  const fallback: ModuleHints = { compose: false };
+  if (
+    (families.has("js-ts") || sources.some((p) => presentation.test(p))) &&
+    !modules.some((m) => m.node)
+  )
+    fallback.node = { pins: [], locks: [] };
+  if (
+    (families.has("python") || sources.some((p) => appPage.test(p))) &&
+    !modules.some((m) => m.python)
+  )
+    fallback.python = { pins: [], locks: [] };
+  if (families.has("go") && !modules.some((m) => m.go !== undefined))
+    fallback.go = "";
+  if (families.has("rust") && !modules.some((m) => m.rust !== undefined))
+    fallback.rust = "";
+  if (families.has("java") && !modules.some((m) => m.java))
+    fallback.java = { version: "", gradle: false, maven: false };
+  if (families.has("csharp") && !modules.some((m) => m.dotnet !== undefined))
+    fallback.dotnet = "";
+  const extras: ExtraTool[] = [];
+  for (const family of families) {
+    if (
+      family === "dart" ||
+      family === "cpp" ||
+      family === "c" ||
+      family === "sql" ||
+      family === "mql5" ||
+      family === "terraform"
+    )
+      extras.push(family);
+  }
+  if (sources.some((p) => /\.ino$/i.test(p))) extras.push("arduino");
+  fallback.extra = extras;
+  return planContainer([...modules, fallback]);
+}
+
+export function generateContainer(write: boolean) {
+  available();
+  const plan = detect();
+  if (plan.dockerfile && stat(".sdlc-container"))
+    reject("existing-configuration");
   if (write) {
     available();
+    if (plan.dockerfile) {
+      mkdirSync(".sdlc-container");
+      if (realpathSync(".sdlc-container") !== resolve(".sdlc-container"))
+        reject("linked-metadata");
+      writeFileSync(".sdlc-container/Dockerfile", plan.dockerfile, {
+        flag: "wx",
+      });
+    }
     writeFileSync(output, JSON.stringify(plan.config, null, 2) + "\n", {
       flag: "wx",
       mode: 0o644,
     });
   }
   return { status: write ? "created" : "preview", file: output, ...plan };
+}
+
+// Never run container lifecycle commands. Custom profiles must be independently pinned.
+export function environment(write = false) {
+  try {
+    const dir = stat(".devcontainer");
+    if (dir && (!dir.isDirectory() || stat(output)))
+      reject("conflicting-configuration");
+    const path = dir ? ".devcontainer/devcontainer.json" : output;
+    if (!stat(path)) {
+      if (dir) reject("review-named-profiles");
+      if (!write)
+        return { pass: false, status: "missing", runtimes: detect().runtimes };
+      generateContainer(true);
+    }
+    const text = readProjectFile(path);
+    const config = parseIntegerMessage(text);
+    if (!config || typeof config !== "object" || Array.isArray(config))
+      reject();
+    const image = "image" in config ? config.image : null;
+    const digest = createHash("sha256").update(path).update(text).digest("hex");
+    if (
+      image === baseImage ||
+      "build" in config ||
+      String("name" in config ? config.name : "").startsWith("Development - ")
+    ) {
+      const expected = detect();
+      if (!isDeepStrictEqual(config, expected.config)) reject("profile-drift");
+      if (expected.dockerfile) {
+        if (
+          dir ||
+          !stat(".sdlc-container")?.isDirectory() ||
+          readdirSync(".sdlc-container").join() !== "Dockerfile" ||
+          readProjectFile(".sdlc-container/Dockerfile") !== expected.dockerfile
+        )
+          reject("profile-drift");
+      }
+      return {
+        pass: true,
+        status: "generated",
+        path,
+        digest: expected.dockerfile
+          ? createHash("sha256")
+              .update(digest)
+              .update(expected.dockerfile)
+              .digest("hex")
+          : digest,
+        runtimes: expected.runtimes,
+        warnings: expected.warnings,
+      };
+    }
+    if (
+      typeof image !== "string" ||
+      !/^[a-z0-9][a-z0-9.:_-]*(?:\/[a-z0-9][a-z0-9._-]*)*(?::[\w.-]+)?(?:@sha256:[a-f0-9]{64})?$/.test(
+        image,
+      )
+    )
+      reject("invalid-custom-image");
+    return { pass: true, status: "custom", path, digest };
+  } catch (e) {
+    return {
+      pass: false,
+      status: e instanceof ProfileIssue ? e.message : "invalid-configuration",
+    };
+  }
 }

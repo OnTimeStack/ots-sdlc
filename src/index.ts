@@ -156,3 +156,16 @@ export {
 } from "./domain/documentation.js";
 
 export { languageAssets } from "./adapters/language-assets.js";
+export { engineeringContract, engineeringScope } from "./domain/conformance.js";
+export type { EngineeringScope } from "./domain/conformance.js";
+export {
+  planConformance,
+  evaluateConformance,
+} from "./adapters/conformance.js";
+export { replaySchema } from "./domain/agent-replay.js";
+export type { Replay, ReplayReference } from "./domain/agent-replay.js";
+export { replayPin, scoreReplay } from "./adapters/agent-replay.js";
+export { liveBatchSchema } from "./domain/live.js";
+export { publicationSchema } from "./domain/publication.js";
+export { regressionTarget, regressionBatch } from "./domain/regression.js";
+export { checkpoint, connectLifecycle } from "./adapters/checkpoint.js";

@@ -10,7 +10,7 @@ Whether you’re launching a product, extending an existing system or fixing a b
 
 ## Workflow
 
-Describe the outcome you need in your own words. Your editor can select a skill when it supports automatic routing. Five skills guide the first five stages. In Learn, the team brings findings back to discovery or planning.
+Describe the outcome you need in your own words. Your editor can select a skill when it supports automatic routing. Five skills guide the first five stages. In Learn, the team turns confirmed defects into regression tests for future changes.
 
 ![Discover → Plan → Implement → Review → Deliver → Learn. Feed new findings back into discovery.](docs/workflow.svg)
 
@@ -18,9 +18,9 @@ Describe the outcome you need in your own words. Your editor can select a skill 
 
 ### A face-blurring app for schools
 
-A school wants to explain an incident to a parent without exposing other children. The same idea led to two browser apps. Follow **Media Mask** from a question about portraits to a working editor. Then [compare it with Privacy Lens](docs/school-case.md) to see which safeguards survived the build.
+A school wants to explain an incident to a parent without exposing other children. Follow **Media Mask** from a question about portraits to a working editor. Then [check the engineering evidence](docs/school-case.md) behind the editor.
 
-[Try Media Mask](https://ontimestack.github.io/media-mask/) · [Explore the code](https://github.com/OnTimeStack/media-mask/tree/4639852c02c1e3f68b130042bca0157d1a3783ae) · [Try Privacy Lens](https://ontimestack.github.io/ots-privacy-lens/)
+[Try Media Mask](https://ontimestack.github.io/media-mask/) · [Explore the code](https://github.com/OnTimeStack/media-mask/tree/4639852c02c1e3f68b130042bca0157d1a3783ae)
 
 Use synthetic media. A missed face can remain visible. Keep student records out of chats and test fixtures.
 
@@ -183,11 +183,13 @@ still download it without checking again?
 **AI, suggested response**
 
 ```text
-Yes. Media Mask gives a reminder. Privacy Lens requires confirmation
-again after an edit. Should we add that safeguard for masks and audio?
+The first version only gave a reminder. Should we require a fresh
+confirmation whenever a mask or the audio setting changes?
 ```
 
 **Next regression test** · Confirm review, change a mask or enable audio, then try exporting. The proposed rule would block export until the reviewer checks again. School staff still need to inspect the final file before sharing.
+
+**What runs today** · The core replays four engineering failures from this project across every supported profile. It checks for a dependency cycle, an unlinked plan, missing stack-specific test instructions and a missing Dev Container. Each case must detect the defect, accept the repair and leave a valid variation alone. [Private lessons](docs/incident.md#replaying-reviewed-regressions) stay in the organization’s own store.
 
 For a pilot, [monitor](docs/rollout.md) missed faces, extra masks and preview delays using aggregate counts. Pause sharing on any unauthorized reveal. Keep images and identities out of telemetry.
 
@@ -202,13 +204,38 @@ Ask the school's privacy lead to assess the purpose, authority to disclose, chil
 
 ## Stack and engineering coverage
 
-| Your stack | What you can use today |
+OTS SDLC recognizes **12 engineering profiles**. Each uses the same [governance checks](docs/architecture.md#portable-coverage) for architecture, documentation, tests and environment setup. A project can use several profiles together. For example, a TypeScript app with a Python API and SQL migrations needs evidence for all three.
+
+| Language or platform | Profile | What to verify in your project |
+| --- | --- | --- |
+| JavaScript and TypeScript, including Node.js, JSX, TSX and Vue scripts | `js-ts` | Check types and run unit, component or browser tests with Node.js, Jest, Vitest or Playwright. |
+| Python | `python` | Run pytest or unittest in the project's Python environment. |
+| Go | `go` | Run package tests with `go test`. |
+| Rust | `rust` | Run Cargo tests or cargo-nextest. |
+| Java | `java` | Compile and test with Maven or Gradle. |
+| C# and .NET | `csharp` | Build and run tests with the target .NET SDK or VSTest. |
+| Dart and Flutter | `dart` | Run Dart tests and, for Flutter apps, widget tests on the target SDK. |
+| C | `c` | Compile for the target platform and run CTest. |
+| C++ and Arduino | `cpp` | Run CTest or PlatformIO tests. Verify Arduino sketches on the target board. |
+| MQL5 | `mql5` | [Python and C++](docs/conformance.md#hybrid-mql5-probe) check the shared fixture. [MetaEditor and MT5 on Wine](docs/conformance.md#native-mql5-checks-on-macos) run native scripts. Release requires [local Strategy Tester evidence](docs/conformance.md#connected-demo-policy), either offline or with a supervised demo account. Trading, paid services and remote agents must stay disabled. |
+| SQL, including DDL and DML | `sql` | Test the database dialect and migration rollback on disposable data. The container includes SQLite and PostgreSQL clients. |
+| Terraform | `terraform` | Validate modules and run Terraform or OpenTofu tests with controlled inputs. |
+
+OTS SDLC can [generate a Dev Container](docs/dev-container.md#consumer-projects) and [prepare project records](docs/governance.md#trusted-host-integration) for these profiles. It recognizes test files and commands. Run the actual build and tests separately. The MQL5 container runs portable checks. The native Strategy Tester runs separately.
+
+### Web and mobile UI
+
+**Markup and styles.** OTS SDLC checks syntax in HTML, XHTML, CSS, SCSS, Sass and Less. Verify accessibility, layout and interactions in a browser.
+
+**Design systems.** Reuse a compatible catalog when available. For a new one, [discovery suggests](docs/discovery.md) a tool based on the UI stack. These recommendations do not add engineering profiles.
+
+| UI stack | Suggested tool |
 | --- | --- |
-| Node.js and TypeScript | The core is written in TypeScript and tested on Node.js. Its tests cover the core itself. Run your project's own build and tests separately. |
-| Web and mobile | [Design system guidance](docs/discovery.md) favors an existing compatible catalog. For a new one, consider Storybook for supported web frameworks, on-device stories for React Native, Widgetbook for Flutter or native previews for Compose and SwiftUI. Skip this for backend-only work. |
-| Python and Flutter | Small local pilots tested a sample failure and a successful rerun. Full application builds remain project-specific. |
-| Node.js, Python, Go, Rust, Java and .NET | [Generate a Dev Container](docs/dev-container.md#consumer-projects) for one or more detected stacks. Privacy Lens ran from a static server without a container. |
-| Other languages, databases and infrastructure | Use the planning and review skills. Supply native test, migration and performance results for claims about your system. |
+| React with Vite or Webpack, Vue with Vite, Angular, Next.js, Svelte with Vite, Web Components with Vite | Storybook |
+| React Native | Storybook on device |
+| Flutter | Widgetbook |
+| Android with Jetpack Compose | Compose Preview |
+| SwiftUI | Xcode previews |
 
 ### Documentation as the product changes
 
@@ -228,15 +255,17 @@ Use the assistant to [compare designs](docs/discovery.md) for a new product or [
 | Security and privacy | Where does data travel, who can see it and when is it removed? Compare browser, server and hybrid options against those constraints. |
 | Compatibility and deployment | Can old and new clients coexist during a migration? Test contracts, staged rollout and rollback before replacing the current version. |
 
-**Check the design against the code.** The [architecture CLI](docs/architecture.md) parses JavaScript and TypeScript imports and looks for direct dependency and I/O signals in other languages. It proposes a decision record and checks changes against the owner's reviewed boundaries. In [Privacy Lens](docs/architecture.md#real-regression), it distinguishes browser modules from Node tests and bundled libraries. The dependency graph alone cannot establish Clean Architecture or compliance with SOLID.
+**Check the design against the code.** The [architecture CLI](docs/architecture.md) uses language-specific parsers to identify dependencies and I/O signals. It proposes a decision record and checks changes against the owner's reviewed boundaries. In [Media Mask](docs/architecture.md#real-regression), it distinguishes browser modules from Node tests and bundled libraries. The dependency graph alone cannot establish Clean Architecture or compliance with SOLID.
 
 Each skill brings up architecture, design patterns and documentation within the requested work. [Compare the options](docs/governance.md) and choose one or explicitly delegate that decision. The assistant should explain its recommendation and what it costs. For every stack, require [versioned governance and branch protection](docs/governance.md#versioned-github-checks). The GitHub workflow compares changes with the base revision. A trusted host can block delivery on missing evidence. Validate these answers with project tests and [experiments](docs/experiment.md). A design review alone cannot establish production capacity or reliability.
 
 ## Harnesses and evals
 
+[Engineering conformance](docs/conformance.md) maps each test group to the controls it exercises and the evidence still required for a real project.
+
 A [harness](docs/harness.md) runs a controlled scenario and records effects. An eval judges the evidence against a rule. The core uses **deterministic** rules to score fixed evidence. Model responses, human judgments and device measurements can vary.
 
-**Two levels of evidence.** Media Mask checks whether the preview and export agree. Both could still miss the same face. [Privacy Lens evaluations](https://github.com/OnTimeStack/ots-privacy-lens/blob/511279ea272bc33c209ae996ba311f51af2068b9/docs/evaluations.md) also compare results with expected regions defined before detection in nine synthetic scenes. Neither test establishes accuracy on school footage.
+**Two levels of evidence.** Media Mask checks whether the preview and export agree. Both could still miss the same face. For a stronger [evaluation](docs/school-case.md), define expected regions on synthetic frames before detection and measure missed faces and unnecessary masks. Neither test establishes accuracy on school footage.
 
 **A separate OTS SDLC example.** Imagine testing a rule that blocks a photo upload. A browser test independently counts calls, writes, reservations and disclosures. The denial reason matches in all three cases below. The CLI or optional [`ots_check` tool](docs/install.md#optional-mcp-tools) scores that evidence. Neither monitors the browser.
 
@@ -270,7 +299,9 @@ The [deterministic metric gate](docs/metric-gate.md) compares every scenario wit
 ## Test inventory
 
 <!-- capability results -->
-**28 test groups · 756 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 48 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
+
+**45 test groups · 897 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -279,11 +310,28 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
-| [Project governance](tests/governance.test.mjs) | Project registration, script dependencies and delivery evidence | 22 | Static checks and trusted local records. No release authority |
+| [Local installation verification](tests/upgrade.test.mjs) | Protect local customizations and roll back failed upgrades | 5 | Offline contract tests only. Real sessions require independent evidence |
+| [Cross-stack qualification](tests/cross-stack.test.mjs) | Lifecycle transitions and campaign provenance | 5 | Offline contract tests only. Real sessions require independent evidence |
+| [Protected host transports](tests/transport.test.mjs) | Bound turn observations and session continuity | 6 | Offline contract tests only. Real sessions require independent evidence |
+| [Environment parity](tests/environment.test.mjs) | Native and restarted fixture execution with scoped receipts | 9 | Offline contract tests only. Real sessions require independent evidence |
+| [Agent campaign controller](tests/campaign.test.mjs) | Isolated workspaces and observed recovery across all hosts | 8 | Local tests only. No provider execution or release authority |
+| [Lifecycle checkpoints](tests/checkpoint.test.mjs) | Protected transitions and profile coverage | 8 | Local tests only. No provider execution or release authority |
+| [Continuous learning](tests/learning.test.mjs) · [incident.test.mjs](tests/incident.test.mjs) | Reviewed lessons and permanent regressions across profiles | 11 | Synthetic cases and private registry tests |
+| [Publication checks](tests/publication.test.mjs) | Measured CI coverage and release evidence | 9 | A passing check cannot publish |
+| [Live qualification policy](tests/live-qualification.test.mjs) | Installed skills and independent observation checks | 8 | Policy tests only. No model run |
+| [Agent behavior replay](tests/agent-replay.test.mjs) | Controlled discovery, observed artifacts and adversarial recovery | 8 | Synthetic only. No live model or editor qualification |
+| [Automatic project artifacts](tests/artifacts.test.mjs) | Approved records, environment profiles and generated CI | 7 | Static generation only. Native builds and remote enforcement need observation |
+| [Engineering mutations](tests/engineering-mutations.test.mjs) | File regressions and shared policy violations | 5 | Synthetic faults and static gates. No live agent, provider or release |
+| [Workflow conformance](tests/lifecycle.test.mjs) | Project structure, lifecycle transitions and interrupted work | 5 | Disposable state and simulated evidence only. Live delivery remains blocked |
+| [Synthetic projects](tests/fixtures.test.mjs) | Disposable projects and offline boundary checks | 9 | Small deterministic scenarios. No deployment or live agent |
+| [Native adapters](tests/native.test.mjs) | Native build, test, coverage, mutation and metric receipts | 8 | Synthetic reports. Real collectors need host authentication |
+| [Engineering contract](tests/conformance.test.mjs) | Profile equivalence and authenticated applicability | 11 | Synthetic receipts only. No automatic approval |
+| [Capability inventory](tests/conformance.test.mjs) | Runner classification and guardrail evidence | 5 | Inventory only. No runtime qualification |
+| [Project governance](tests/governance.test.mjs) | Project registration, script dependencies and delivery evidence | 27 | Static checks and trusted local records. No release authority |
 | [Deterministic metrics](tests/metrics.test.mjs) | Per-case limits and baseline regressions | 16 | Frozen evidence only. No model or network |
 | [Documentation governance](tests/documentation.test.mjs) | Reader guidance, links and change coverage | 17 | Local structural checks only. Accuracy needs review |
-| [Architecture governance](tests/architecture.test.mjs) | Module evidence and owner decisions | 19 | JS/TS parser and portable source hints. Native tests required |
-| [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 18 | Offline configuration checks only. No Docker required |
+| [Architecture governance](tests/architecture.test.mjs) | Module evidence and owner decisions | 27 | Language-specific syntax and shared boundary checks. Run native tests separately |
+| [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 19 | Offline configuration checks only. No Docker required |
 | [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 11 | Local files only. No listing approval |
 | [Distribution integrity](tests/package-integrity.test.mjs) | Required skills, rule, license and declared surface | 5 | Requires a separately trusted inventory |
 | [First use](tests/presentation.test.mjs) | CLI tour and local documentation | 9 | No live provider |

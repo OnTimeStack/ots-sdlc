@@ -7,21 +7,24 @@ The public beta is distributed through GitHub. The [Claude Code plugin](install.
 | Archive | Contents | How to use |
 | --- | --- | --- |
 | Source | Clean inputs without Git history or compiled files | Follow the [source setup](start.md#run-locally) with the pinned cache. |
-| Core | npm tarball with compiled library, CLI, schemas, synthetic cases and guides | Install in a disposable empty project with verified local Zod 4.6.7, Marked 17.0.6 and TypeScript 5.9.3 tarballs. |
+| Core | npm tarball with compiled library, CLI, schemas, synthetic cases and guides | Install in a disposable empty project with the complete locked runtime dependency set, including parser modules. |
 | Manual | Source plus prebuilt core and generator | Use the pinned offline install, then [generate locally](host.md). Do not publish resolved machine paths. |
 | Directory | Separate host ZIPs with skills and descriptors | Inspect only. No hooks, runtime, automatic enforcement or local server. Use the generator for the self-hosted catalog. |
 
-With the core and dependency tarballs in the current disposable directory, run the following from that directory.
+In a disposable directory, place the verified core tarball beside the matching source package.json and package-lock.json. Use a prefilled npm cache. Install dependencies first, then unpack the verified core into a separate subdirectory.
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./zod-4.6.7.tgz ./typescript-5.9.3.tgz ./marked-17.0.6.tgz ./ots-sdlc-0.2.0-rc.10.tgz
-node node_modules/ots-sdlc/dist/cli.js check < node_modules/ots-sdlc/examples/refusal.json
-npm uninstall --offline --ignore-scripts --no-audit --no-fund ots-sdlc zod typescript marked
+npm ci --offline --omit=dev --ignore-scripts --no-audit --no-fund
+mkdir core
+tar -xzf ots-sdlc-0.2.0-rc.10.tgz -C core --strip-components=1
+node core/dist/cli.js check < core/examples/refusal.json
 ```
 
 Use a clean directory with no prior dependencies. Remove only packages introduced by this rehearsal. For source or manual copies retire generated profiles first, then discard the isolated tree. Private evidence has a separate retention policy.
 
 ## Release decision
+
+Require the [conformance gate](conformance.md#mandatory-ci-and-publication) for every candidate before distribution. Only after independent verification of all intended artifacts may the release operator bind the GitHub repository variables `OTS_QUALIFIED_TAG` and `OTS_QUALIFIED_COMMIT` to the exact tag name and full commit. Set `OTS_QUALIFICATION_EXPIRES` to the earliest evidence expiry in epoch seconds, at most 30 days ahead. Clear stale approvals. The governance workflow rejects unconfirmed tags. Protect tags, review workflow changes and require this check in the publishing system. This read-only workflow cannot prevent an administrator from uploading a release outside the process.
 
 Use [candidate qualification and migration](cutover.md) for the final evidence after the beta assessment.
 

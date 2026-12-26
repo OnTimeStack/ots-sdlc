@@ -1,4 +1,10 @@
-import { portableSource, nativeTest, buildFile } from "./project-layout.js";
+import {
+  stacks,
+  familyOf,
+  presentation,
+  nativeTest,
+  buildFile,
+} from "./project-layout.js";
 import {
   staticAsset,
   appPage,
@@ -41,16 +47,8 @@ export function kind(
   if (/^(assets|vendor)\//.test(path)) return;
   if (appPage.test(path)) return "page";
   if (buildFile.test(path)) return "manifest";
-  if (portableSource.test(path))
-    return nativeTest.test(path) || testPath.test(path) ? "test" : "source";
-  if (
-    /\.(?:[cm]?[jt]sx?|css|py|java|go|rs|dart|rb|swift|cs|php|kt|vue|svelte)$/i.test(
-      path,
-    )
-  )
-    return testPath.test(path) ||
-      directTest.test(path) ||
-      /(^|\/)test_[^/]+\.py$/i.test(path)
+  if (familyOf(path) || presentation.test(path))
+    return nativeTest.test(path) || testPath.test(path) || directTest.test(path)
       ? "test"
       : "source";
 }
@@ -73,9 +71,11 @@ export type DocumentationEvidence = {
   findings: DocFinding[];
 };
 const root = "README.md";
-const testCommand =
-  /^(?:(?:npm|pnpm|yarn|bun)(?: run)? (?:test|verify|check)|node (?:.* )?--test|node (?:\.\/)?(?:[\w.-]+[-.])?(?:test|spec)\.[cm]?[jt]sx?|python3? -m (?:pytest|unittest)|pytest|go test|cargo test|dotnet test|flutter test|dart test|swift test|xcodebuild test|mix test|bundle exec rspec|deno test|ctest|zig build test|cargo nextest run|(?:\.\/)?mvnw? (?:test|verify)|gradle test|(?:vendor\/bin\/)?phpunit|(?:npx )?(?:vitest|jest)|rspec|phpunit|make (?:test|check)|(?:\.\/)?gradlew test)\b/;
-const spec = /(?:^|\/)(?:[A-Z][A-Z0-9_-]*-\d+|PLAN|SPEC)\.md$/;
+const aggregate = /^make (?:test|check)\b/;
+const commandMatches = (c: string) =>
+  aggregate.test(c) ||
+  Object.values(stacks).some(({ command }) => command.test(c));
+export const spec = /(?:^|\/)(?:[A-Z][A-Z0-9_-]*-\d+|PLAN|SPEC)\.md$/;
 export function auditDocumentation(
   evidence: DocumentationEvidence,
   previous?: unknown,
@@ -115,17 +115,27 @@ export function auditDocumentation(
       )
     )
       add("setup");
-    if (
-      software &&
-      !guides.some((g) => g.code.some((s) => !testCommand.test(s)))
-    )
+    if (software && !guides.some((g) => g.code.some((s) => !commandMatches(s))))
       add("runnable-example");
     if (
       tests &&
       (!has(/\b(tests?|testing|verify|verification|checks)\b/i) ||
-        !guides.some((g) => g.code.some((c) => testCommand.test(c))))
+        !guides.some((g) => g.code.some((c) => commandMatches(c))))
     )
       add("verification-command");
+    if (
+      tests ||
+      files.some((f) => f.kind === "source" && familyOf(f.path) === "rust")
+    ) {
+      const samples = guides.flatMap((g) => g.code).filter(commandMatches);
+      for (const [family, { command: check }] of Object.entries(stacks)) {
+        const source = files.find(
+          (f) => f.kind === "source" && familyOf(f.path) === family,
+        );
+        if (source && !samples.some((c) => check.test(c)))
+          add("missing-stack-test-command", source.path);
+      }
+    }
     for (const file of files.filter(
       (f) => f.kind === "test" && directTest.test(f.path),
     )) {

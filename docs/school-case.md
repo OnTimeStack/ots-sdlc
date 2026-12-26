@@ -1,17 +1,15 @@
-# What changed between the two school editors?
+# Media Mask engineering evidence
 
 [Back to the walkthrough](../README.md#a-face-blurring-app-for-schools)
 
-Both apps let someone edit masks in a browser. **Media Mask applied part of the workflow.** Its plan and browser tests capture user feedback. The evidence stops short of an approved architecture, a complete documentation check or a release gate. A later commit date alone cannot tell us which plugin ran.
+The [first publication](https://github.com/OnTimeStack/media-mask/tree/4639852c02c1e3f68b130042bca0157d1a3783ae) is a negative regression case. Its browser tests and plan captured user feedback. The checkout lacked a recorded architecture decision, a complete test guide and an environment profile. A functioning app alone cannot establish that the engineering workflow ran.
 
-## Compare the same milestones
+## What to verify after remediation
 
-| Evidence | [Privacy Lens at first publication](https://github.com/OnTimeStack/ots-privacy-lens/tree/3649877bd382cf8365043affd166233636a7c0de) | [Privacy Lens after follow-up work](https://github.com/OnTimeStack/ots-privacy-lens/tree/511279ea272bc33c209ae996ba311f51af2068b9) | [Media Mask at first publication](https://github.com/OnTimeStack/media-mask/tree/4639852c02c1e3f68b130042bca0157d1a3783ae) |
-| --- | --- | --- | --- |
-| Design | Separate browser modules and calculation functions. No recorded owner choice in the tree. | Functional Core, Imperative Shell. The decision lists dependencies and allowed effects. | One page with shared scripts, a geometry tracker and a separate video detector. No recorded choice or boundary rules. |
-| Guidance | Short README and separate photo and video specifications. RC9 reported 12 documentation findings. | Linked guides, diagram, tests and decision record. The registered workspace passed both checks. | README, plan and acceptance examples. The plan still describes reusing photo detection for video. A later section proposes YuNet and the shipped code uses it. |
-| Verification | 12 Node tests passed. | 56 Node tests and nine synthetic scenes passed. The Pages workflow requires successful checks. | Photo and video browser scripts passed locally. The published tree matches the public directory. No test workflow is checked in on main. |
-| Video release | Export checked a confirmation box. | Export also checks readiness and unfinished edits. Editing invalidates confirmation. | Review is advisory. Audio is optional and may identify people. |
+- Check the approved Functional Core, Imperative Shell decision against the module graph. Mask geometry, tracking and review rules must remain independent of browser effects.
+- Verify a linked plan, privacy limits, architecture diagram, reproducible synthetic fixtures and separate photo and video commands.
+- Verify a Dev Container for Node tests and Python serving. Test removal and unexpected lifecycle commands in a disposable checkout. A static profile check cannot establish that Docker starts.
+- Compare masks against independently labeled synthetic frames. Track missed faces, extra masks, timing and exports separately. Keep the human review of each final file. This is a proposed evaluation, not a measured accuracy claim.
 
 ## What the RC9 checks missed
 
@@ -23,7 +21,7 @@ The local RC9 workspace identified Media Mask as unregistered. No OTS pre-commit
 
 ## Replay the regression
 
-From the built core, point the [read-only replay](../examples/media-mask.mjs) at the pinned Media Mask checkout.
+From the built core, point the [read-only replay](../examples/media-mask.mjs) at a checkout of the initial revision to reproduce the gaps. Use the same command on the corrected checkout to verify the structural evidence. Neither mode runs the application or grants release approval.
 
 ```sh
 node examples/media-mask.mjs ../media-mask

@@ -52,7 +52,7 @@ export const architectureSchema = z.strictObject({
     .min(1)
     .max(512),
 });
-type Architecture = z.infer<typeof architectureSchema>;
+export type Architecture = z.infer<typeof architectureSchema>;
 export function proposeArchitecture(modules: ModuleEvidence[]): Architecture {
   return architectureSchema.parse({
     version: 1,

@@ -26,6 +26,142 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Local installation verification",
+    "P53",
+    "Protect local customizations and roll back failed upgrades",
+    "P53-01",
+    "P53-02",
+    "Offline contract tests only. Real sessions require independent evidence",
+  ],
+  [
+    "Cross-stack qualification",
+    "P52",
+    "Lifecycle transitions and campaign provenance",
+    "P52-01",
+    "P52-02",
+    "Offline contract tests only. Real sessions require independent evidence",
+  ],
+  [
+    "Protected host transports",
+    "P51",
+    "Bound turn observations and session continuity",
+    "P51-01",
+    "P51-02",
+    "Offline contract tests only. Real sessions require independent evidence",
+  ],
+  [
+    "Environment parity",
+    "P50",
+    "Native and restarted fixture execution with scoped receipts",
+    "P50-01",
+    "P50-02",
+    "Offline contract tests only. Real sessions require independent evidence",
+  ],
+  [
+    "Agent campaign controller",
+    "P49",
+    "Isolated workspaces and observed recovery across all hosts",
+    "P49-01",
+    "P49-02",
+    "Local tests only. No provider execution or release authority",
+  ],
+  [
+    "Lifecycle checkpoints",
+    "P48",
+    "Protected transitions and profile coverage",
+    "P48-01",
+    "P48-02",
+    "Local tests only. No provider execution or release authority",
+  ],
+  [
+    "Continuous learning",
+    "P47",
+    "Reviewed lessons and permanent regressions across profiles",
+    "P47-01",
+    "P47-02",
+    "Synthetic cases and private registry tests",
+  ],
+  [
+    "Publication checks",
+    "P46",
+    "Measured CI coverage and release evidence",
+    "P46-01",
+    "P46-02",
+    "A passing check cannot publish",
+  ],
+  [
+    "Live qualification policy",
+    "P45",
+    "Installed skills and independent observation checks",
+    "P45-01",
+    "P45-02",
+    "Policy tests only. No model run",
+  ],
+  [
+    "Agent behavior replay",
+    "P44",
+    "Controlled discovery, observed artifacts and adversarial recovery",
+    "P44-01",
+    "P44-02",
+    "Synthetic only. No live model or editor qualification",
+  ],
+  [
+    "Automatic project artifacts",
+    "P43",
+    "Approved records, environment profiles and generated CI",
+    "P43-01",
+    "P43-02",
+    "Static generation only. Native builds and remote enforcement need observation",
+  ],
+  [
+    "Engineering mutations",
+    "P42",
+    "File regressions and shared policy violations",
+    "P42-01",
+    "P42-02",
+    "Synthetic faults and static gates. No live agent, provider or release",
+  ],
+  [
+    "Workflow conformance",
+    "P41",
+    "Project structure, lifecycle transitions and interrupted work",
+    "P41-01",
+    "P41-02",
+    "Disposable state and simulated evidence only. Live delivery remains blocked",
+  ],
+  [
+    "Synthetic projects",
+    "P40",
+    "Disposable projects and offline boundary checks",
+    "P40-01",
+    "P40-02",
+    "Small deterministic scenarios. No deployment or live agent",
+  ],
+  [
+    "Native adapters",
+    "P39",
+    "Native build, test, coverage, mutation and metric receipts",
+    "P39-01",
+    "P39-02",
+    "Synthetic reports. Real collectors need host authentication",
+  ],
+  [
+    "Engineering contract",
+    "P38",
+    "Profile equivalence and authenticated applicability",
+    "P38-01",
+    "P38-02",
+    "Synthetic receipts only. No automatic approval",
+  ],
+  [
+    "Capability inventory",
+    "P37",
+    "Runner classification and guardrail evidence",
+    "P37-01",
+    "P37-02",
+    "Inventory only. No runtime qualification",
+  ],
+  [
     "Project governance",
     "P33",
     "Project registration, script dependencies and delivery evidence",
@@ -55,7 +191,7 @@ const groups = [
     "Module evidence and owner decisions",
     "P28-01",
     "P28-04",
-    "JS/TS parser and portable source hints. Native tests required",
+    "Language-specific syntax and shared boundary checks. Run native tests separately",
   ],
   [
     "Dev Container",
@@ -282,6 +418,7 @@ export function fingerprint() {
       "CONTRIBUTING.md",
       "src/**/*.ts",
       "scripts/*.mjs",
+      "scripts/*.py",
       "tests/*",
       "examples/*",
       "contracts/*.json",
@@ -291,7 +428,11 @@ export function fingerprint() {
     ],
     { cwd: root },
   )
-    .filter((x) => x !== "contracts/capabilities.v1.json")
+    .filter(
+      (x) =>
+        x !== "contracts/capabilities.v1.json" &&
+        !/^tests[\\/](?:__pycache__|\.pytest_cache)$/.test(x),
+    )
     .sort();
   return createHash("sha256")
     .update(
@@ -347,16 +488,35 @@ export function catalog(ids) {
           P29: "documentation",
           P30: "metrics",
           P33: "governance",
+          P48: "checkpoint",
+          P50: "environment",
+          P51: "transport",
+          P52: "cross-stack",
+          P53: "upgrade",
+          P49: "campaign",
+          P47: "learning",
+          P46: "publication",
+          P45: "live-qualification",
+          P44: "agent-replay",
+          P43: "artifacts",
+          P42: "engineering-mutations",
+          P41: "lifecycle",
+          P40: "fixtures",
+          P39: "native",
+          P38: "conformance",
+          P37: "conformance",
           P13: "rollout",
         }[prefix] +
         ".test.mjs",
-      ...(prefix === "P18"
-        ? ["tests/local-profiles.test.mjs"]
-        : prefix === "P02"
-          ? ["tests/inventory.test.mjs"]
-          : prefix === "P08"
-            ? ["tests/workflow.test.mjs"]
-            : []),
+      ...(prefix === "P47"
+        ? ["tests/incident.test.mjs"]
+        : prefix === "P18"
+          ? ["tests/local-profiles.test.mjs"]
+          : prefix === "P02"
+            ? ["tests/inventory.test.mjs"]
+            : prefix === "P08"
+              ? ["tests/workflow.test.mjs"]
+              : []),
     ],
     tools: [
       "Node 24.21.0",
@@ -432,8 +592,24 @@ export function render(report, source) {
     )
   )
     throw Error("Missing case");
+  const counts = report.measured;
+  for (const [id, total] of Object.entries({
+    structure: 12,
+    journey: 120,
+    mutation: 192,
+    simulation: 48,
+    control: 384,
+    transition: 84,
+    challenge: 768,
+    regression: 48,
+  })) {
+    if (counts?.[id]?.total !== total || counts[id].passed !== total)
+      throw Error("Incomplete capability measurements");
+  }
   const lines = [
     start,
+    `Offline checks covered ${counts.structure.passed} profiles, ${counts.transition.passed} lifecycle transitions, ${counts.challenge.passed} failed or absent checkpoint observations, ${counts.control.passed} missing or failed control scenarios, ${counts.journey.passed} workflow journeys, ${counts.mutation.passed} injected faults, ${counts.regression.passed} regression cases and ${counts.simulation.passed} simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.`,
+    "",
     `**${report.runners.length} test groups · ${report.passed.length} registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)`,
     "",
     "<details>",
@@ -521,6 +697,7 @@ export function publishLocal(pilots) {
     version: 1,
     source,
     passed: result.passed,
+    measured: result.conformance.totals,
     runners: catalog(result.passed),
     pilots,
     matrix: matrix(pilots),

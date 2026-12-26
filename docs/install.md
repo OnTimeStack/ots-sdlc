@@ -18,6 +18,10 @@ Start a new session. This command describes the five skills. It does not verify 
 /ots-sdlc:status
 ```
 
+### Claude plugin support and privacy
+
+See the [plugin guide](../plugins/claude/README.md) for examples and permissions. Contact OnTimeStack through [GitHub Issues](https://github.com/OnTimeStack/ots-sdlc/issues) for public support. Report vulnerabilities through [private reporting](https://github.com/OnTimeStack/ots-sdlc/security/advisories/new). Read the [privacy policy](https://github.com/OnTimeStack/ots-sdlc/blob/main/PRIVACY.md) before sharing project data.
+
 ## Try your first request
 
 Try this planning prompt based on the Media Mask case. The reply will vary.

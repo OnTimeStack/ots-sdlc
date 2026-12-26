@@ -1,6 +1,12 @@
 import { checkDirectory } from "./plugins.mjs";
 import { generate, listing } from "./marketplace.mjs";
-import { mkdtempSync, realpathSync, rmSync, appendFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  appendFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
@@ -18,8 +24,24 @@ try {
   ]) {
     const prefix = folder + "/";
     if (folder.startsWith("plugins/")) {
+      const support =
+        folder === "plugins/claude"
+          ? readFileSync("docs/install.md", "utf8")
+          : reference[prefix + "README.md"];
+      if (folder === "plugins/claude") {
+        assert.ok(
+          support.includes(
+            "https://github.com/OnTimeStack/ots-sdlc/security/advisories/new",
+          ),
+        );
+        assert.ok(
+          support.includes(
+            "https://github.com/OnTimeStack/ots-sdlc/blob/main/PRIVACY.md",
+          ),
+        );
+      }
       assert.match(
-        reference[prefix + "README.md"],
+        support,
         /https:\/\/github.com\/OnTimeStack\/ots-sdlc\/issues/,
       );
       const path = Object.keys(reference).find(

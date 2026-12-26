@@ -4,6 +4,8 @@ Use the [worked panels](../tests/benchmark.test.mjs) to compare assistance with 
 
 ## Practice before qualification
 
+Use the [stack-wide replay](conformance.md#p44-agent-behavior) to check project preparation, review, repair and delivery decisions across the supported plugin configurations. These public exercises use controlled responses and require no provider account.
+
 The [local rehearsal](../scripts/rehearse.mjs) creates disposable fictional projects for capacity limits and interrupted reservation retries. Each contains an ambiguous requirement, an untrusted ticket, legacy code, and one version of a service. A fixed worker runs separately as planner, implementer, test author, reviewer and full workflow. The parent checks the answers, equivalent repairs, healthy neighbors and contract drift. Only a repair matching a known generated implementation is executed. The child receives one tree with file reads restricted to that directory. Never substitute arbitrary source into this exercise.
 
 The retry family is a practice holdout. Both families and answers ship publicly. Never count them as sealed qualification data. Changing a seed does not create independent families.

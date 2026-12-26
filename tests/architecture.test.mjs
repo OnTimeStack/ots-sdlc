@@ -315,3 +315,199 @@ describe("Architecture evidence", () => {
     assert.equal(result.formalArchitecture, "unverified");
   });
 });
+
+it("P28-20 Given native modules in official stack profiles, when domain code imports an adapter and performs IO, then reject both violations", (t) => {
+  // Given
+  const samples = {
+    py: "from .storage import (read,\n write)\n# fetch()\ntext='open()'\nopen('x')",
+    go: 'package demo\nimport (\n "demo/storage"\n "net/http"\n)\nfunc f(){ http.Get("x") }',
+    rs: 'use crate::storage::{read,write}; fn load_data(){std::fs::read("p");}',
+    java: "import demo.Storage; class X {void run(){Files.readString(null);}}",
+    ts: 'import "./storage.ts"; fetch("x")',
+    js: 'import "./storage.js"; fetch("x")',
+    vue: '<script>import "./storage.vue"; fetch("x")</script>',
+    cs: 'using Demo.Storage; class X {void Run(){File.ReadAllText("p");}}',
+    dart: "import 'storage.dart'; void f(){File('p');}",
+    mq5: '#include "storage.mqh"\nvoid OnTick(){FileOpen("x",0);}',
+    ino: '#include "storage.h"\nvoid setup(){fopen("x","r");}',
+    sql: "SELECT * FROM storage;",
+    tf: 'module "storage" { source = "./storage" }\nresource "thing" "demo" {}',
+    cpp: '#include "storage.hpp"\nvoid f(){fopen("f","r");}',
+    c: '#include "storage.h"\nvoid f(){fopen("f","r");}',
+  };
+  // When
+  for (const [ext, src] of Object.entries(samples)) {
+    const target =
+      {
+        tf: "storage/main.tf",
+        mq5: "storage.mqh",
+        ino: "storage.h",
+        cpp: "storage.hpp",
+        c: "storage.h",
+        go: "storage/store.go",
+        java: "Storage.java",
+        cs: "Storage.cs",
+      }[ext] ?? "storage." + ext;
+    const file = "main." + ext;
+    const graph = run(
+      project(t, {
+        [file]: src,
+        [target]:
+          { go: "package storage\n", sql: "SELECT 1;", vue: "<p>demo</p>" }[
+            ext
+          ] ?? "\n",
+      }),
+    );
+    assert.equal(graph.exit, 0, ext + " " + graph.gaps);
+    const adr = {
+      ...fixture(),
+      modules: graph.modules.map((m) => ({
+        ...m,
+        role: m.path === file ? "domain" : "adapter",
+      })),
+    };
+    const result = evaluateArchitecture(graph.modules, adr);
+    // Then
+    assert(
+      result.findings.some(
+        (f) => f.rule === "domain-dependency" && f.target === target,
+      ),
+      ext,
+    );
+    assert(
+      result.findings.some((f) => f.rule === "io-in-core"),
+      ext,
+    );
+  }
+});
+it("P28-21 Given comments and quoted effects, when parsing Python and Rust, then ignore non executable text", (t) => {
+  // Given
+  const root = project(t, {
+    "src/demo.py": "# from .absent import f\ns='open()'",
+    "main.rs": 'fn main(){let a="std::fs::read()";} // use crate::absent;',
+  });
+  // When
+  const graph = run(root);
+  // Then
+  assert.equal(graph.exit, 0);
+  for (const m of graph.modules)
+    assert.deepEqual([...m.effects, ...m.imports], []);
+});
+it("P28-22 Given ambiguous dependencies or incomplete syntax, when inspecting a native module, then keep analysis incomplete", (t) => {
+  // Given
+  const variants = [
+    ["import storage", "ambiguous-import"],
+    ["from .absent import f", "unresolved-import"],
+    ["__import__(name)", "computed-import"],
+    ["def f(:", "invalid-syntax"],
+  ];
+  // When
+  for (const [source, gap] of variants) {
+    const graph = run(
+      project(t, {
+        "main.py": source,
+        "a/storage.py": "x=1",
+        "b/storage.py": "x=2",
+      }),
+    );
+    // Then
+    assert.equal(graph.exit, 2);
+    assert(graph.gaps.includes(gap), JSON.stringify(graph.gaps));
+  }
+});
+it("P28-23 Given unrelated files alongside an official project, when inspecting dependencies, then ignore unrelated extensions in every inventory", (t) => {
+  // Given
+  const root = project(t, {
+    "a.ts": "export default 1",
+    "main.vue": '<script setup lang="ts">import x from "./a"</script>',
+    "unused.rb": "???",
+    "unused.kt": "???",
+    "unused.cr": "???",
+    "unused.cob": "???",
+  });
+  // When
+  const graph = run(root);
+  // Then
+  assert.equal(graph.exit, 0);
+  assert.deepEqual(
+    graph.modules.map((m) => m.path),
+    ["a.ts", "main.vue"],
+  );
+  assert.deepEqual(graph.modules[1].imports, ["a.ts"]);
+  assert.deepEqual(graph.families, ["js-ts"]);
+});
+it("P28-24 Given duplicate Rust module names, when using a crate import, then resolve it from the source root", (t) => {
+  // Given
+  const root = project(t, {
+    "src/folder/main.rs": "use crate::storage::read;",
+    "src/folder/storage.rs": "fn read(){}",
+    "src/storage.rs": "pub fn read(){}",
+  });
+  // When
+  const graph = run(root);
+  // Then
+  assert.equal(graph.exit, 0);
+  assert.deepEqual(
+    graph.modules.find((m) => m.path === "src/folder/main.rs").imports,
+    ["src/storage.rs"],
+  );
+});
+
+it("P28-25 Given official web resources, when a stylesheet breaks, then mark the analysis incomplete", (t) => {
+  // Given
+  const root = project(t, {
+    "main.js": "export const model=1",
+    "index.html": "<main>Demo</main>",
+    "app.css": "body {color:red;}",
+    "app.scss": "$color:red;.demo{color:$color;}",
+    "app.less": "@color:red;.demo{color:@color;}",
+    "app.sass": ".demo\n  color: red\n",
+  });
+  // When
+  const before = run(root);
+  writeFileSync(join(root, "app.css"), ".demo{color: ");
+  const after = run(root);
+  // Then
+  assert.equal(before.exit, 0);
+  assert.equal(after.exit, 2);
+  assert(after.gaps.includes("invalid-syntax"));
+});
+
+it("P28-26 Given a missing relative import, when unrelated directories contain the same file name, then withhold approval for native paths", (t) => {
+  // Given
+  const cases = [
+    ["main.dart", "import 'storage.dart';", "other/storage.dart"],
+    ["main.cpp", '#include "storage.h"\n', "other/storage.h"],
+    ["main.mq5", '#include "storage.mqh"\n', "other/storage.mqh"],
+  ];
+  // When
+  for (const [path, source, other] of cases) {
+    const result = run(project(t, { [path]: source, [other]: "\n" }));
+    // Then
+    assert.equal(result.exit, 2, path);
+    assert(result.gaps.includes("unresolved-import"));
+  }
+});
+it("P28-27 Given SQL reads and writes, when mapping table dependencies, then detect storage access for every operation", (t) => {
+  // Given
+  const root = project(t, {
+    "storage.ddl": "CREATE TABLE storage (id int);",
+    "add.dml": "INSERT INTO storage (id) VALUES (1);",
+    "remove.sql": "DELETE FROM storage;",
+    "read.sql": "SELECT s.id FROM storage s;",
+    "modify.sql": "UPDATE storage SET id = 1;",
+  });
+  // When
+  const result = run(root);
+  // Then
+  assert.equal(result.exit, 0, String(result.gaps));
+  assert.equal(result.modules.length, 5);
+  for (const m of result.modules) {
+    assert.deepEqual(m.effects, ["storage"], m.path);
+    assert.deepEqual(
+      m.imports,
+      m.path === "storage.ddl" ? [] : ["storage.ddl"],
+      m.path,
+    );
+  }
+});

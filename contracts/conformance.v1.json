@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "tree": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "toolchain": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "environment": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "cases": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evaluator": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "actor": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "purpose": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "expires": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "tenant": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "work": {
+      "type": "string",
+      "enum": [
+        "new",
+        "existing",
+        "feature",
+        "fix",
+        "refactor",
+        "dependency",
+        "incident",
+        "migration",
+        "pull-request",
+        "resume"
+      ]
+    },
+    "through": {
+      "type": "string",
+      "enum": [
+        "discovery",
+        "specification",
+        "baseline",
+        "preparation",
+        "implementation",
+        "verification",
+        "review",
+        "delivery",
+        "observation",
+        "learning",
+        "complete"
+      ]
+    },
+    "profiles": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "c",
+          "cpp",
+          "csharp",
+          "dart",
+          "go",
+          "java",
+          "js-ts",
+          "mql5",
+          "python",
+          "rust",
+          "sql",
+          "terraform"
+        ]
+      }
+    },
+    "features": {
+      "type": "object",
+      "properties": {
+        "ui": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "schemaChange": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ai": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "personalData": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "deployment": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ui",
+        "schemaChange",
+        "ai",
+        "personalData",
+        "deployment"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "tree",
+    "policy",
+    "toolchain",
+    "environment",
+    "cases",
+    "evaluator",
+    "actor",
+    "purpose",
+    "expires",
+    "tenant",
+    "task",
+    "work",
+    "through",
+    "profiles",
+    "features"
+  ],
+  "additionalProperties": false
+}

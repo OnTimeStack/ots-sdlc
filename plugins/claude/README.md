@@ -24,6 +24,6 @@ This directory edition contains instructions only. It has no server, hooks, tele
 
 Use `/ots-sdlc:status` to see the workflows. If a command is missing, check that OTS SDLC is enabled in the current Claude Code profile. If project access is unavailable, request a plan or review using a synthetic example in chat.
 
-Contact OnTimeStack via [GitHub Issues](https://github.com/OnTimeStack/ots-sdlc/issues). Use [private reporting](https://github.com/OnTimeStack/ots-sdlc/security/advisories/new) for vulnerabilities. See the [privacy policy](https://github.com/OnTimeStack/ots-sdlc/blob/main/PRIVACY.md).
+For support, open GitHub Issues in the OnTimeStack repository named ots-sdlc. Report vulnerabilities privately through the repository’s Security tab. The repository includes the privacy policy and installation guide.
 
 MIT licensed. Host usage charges may apply.

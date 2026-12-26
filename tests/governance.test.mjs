@@ -23,7 +23,7 @@ const fixture = {
     "const canvas=document.createElement('canvas');function draw(){track()}",
   "public/b.js":
     "function track(){draw()} const encoder={process(sample){return sample}};",
-  "test.cjs": "throw Error('never execute')",
+  "test.cjs": "assert.equal(1,1); throw Error('never execute')",
   "video-test.cjs": "require('node:fs')",
   "PLAN.md":
     "# Project\n\n## Automated tests\n- Given a mask, when toggled, then hide the region.\n## Browser checks\nTry the fixture.",
@@ -40,6 +40,10 @@ function project(t) {
   };
   const file = (p, text) => write(join(root, p), text);
   for (const [p, text] of Object.entries(fixture)) file(p, text);
+  file(
+    ".devcontainer.json",
+    JSON.stringify({ image: "example.org/fixture:1" }),
+  );
   function run(...args) {
     const r = spawnSync(process.execPath, [cli, ...args], {
       cwd: root,
@@ -125,7 +129,7 @@ describe("Project governance", () => {
     r.selection = { by: "delegation", reference: "a".repeat(64) };
     f.pin(r);
     // When
-    const before = f.run("auto", "prepare");
+    const before = f.run("auto", "prepare", "--write");
     if (process.platform === "win32") {
       assert.equal(before.exit, 2);
       return;
@@ -341,6 +345,18 @@ it("P33-17 Given independent checkouts, when a change replaces policy or breaks 
     );
   // When
   const initial = check();
+  const profile = join(candidate, ".devcontainer.json");
+  rmSync(profile);
+  const absent = check();
+  writeFileSync(
+    profile,
+    JSON.stringify({
+      image: "example.org/fixture:1",
+      postCreateCommand: "exit 0",
+    }),
+  );
+  const changed = check();
+  writeFileSync(profile, JSON.stringify({ image: "example.org/fixture:1" }));
   writeFileSync(
     join(candidate, "public/a.js"),
     fixture["public/a.js"] + "fetch('unused')",
@@ -350,6 +366,8 @@ it("P33-17 Given independent checkouts, when a change replaces policy or breaks 
   const tamper = check();
   // Then
   assert.equal(initial.status, 0, initial.stdout + initial.stderr);
+  for (const bad of [absent, changed])
+    assert(JSON.parse(bad.stdout).blockers.includes("devcontainer"));
   assert.equal(drift.status, 1);
   assert(JSON.parse(drift.stdout).blockers.includes("architecture"));
   assert.equal(tamper.status, 2);
@@ -386,23 +404,27 @@ describe("Cross-stack governance", () => {
       "go",
       "rs",
       "java",
-      "kt",
       "cs",
-      "swift",
       "dart",
-      "rb",
-      "php",
       "c",
       "cpp",
-      "ex",
-      "sh",
       "sql",
       "vue",
-      "svelte",
-      "scala",
       "tf",
+      "mq5",
+      "ino",
     ];
-    for (const ext of languages) f.file("src/main." + ext, "// module");
+    for (const ext of languages)
+      f.file(
+        "src/main." + ext,
+        ext === "go"
+          ? "package demo\n"
+          : ext === "sql"
+            ? "SELECT 1;"
+            : ext === "vue"
+              ? "<p>Demo</p>"
+              : "\n",
+      );
     for (const file of [
       "test_api.py",
       "main_test.go",
@@ -410,9 +432,9 @@ describe("Cross-stack governance", () => {
       "main_test.dart",
       "src/lib_test.rs",
       "ModuleTests.cs",
-      "service_spec.rb",
+      "tests/firmware.cpp",
     ])
-      f.file(file, "// example");
+      f.file(file, file.endsWith(".go") ? "package demo\n" : "\n");
     // When
     const graph = f.run("architecture");
     const result = f.run("auto", "finish");
@@ -500,4 +522,213 @@ it("P33-22 Given GitHub delivery, when proof belongs to a different project, the
   assert(!bound.blockers.includes("required-check-unverified"));
   assert(bound.blockers.includes("registration-required"));
   assert.equal(bound.pass, false);
+});
+
+it("P33-23 Given a static editor without a manifest, when preparing a registered change, then create its test and serving environment only within scope", (t) => {
+  // Given
+  const f = project(t);
+  const path = join(f.root, ".devcontainer.json");
+  rmSync(path);
+  assert(f.run("auto", "finish").blockers.includes("devcontainer-required"));
+  f.run("auto", "prepare", "--write");
+  assert(!existsSync(path));
+  f.pin(decision(f));
+  f.run("auto", "prepare");
+  assert(!existsSync(path));
+  // When
+  const result = f.run("auto", "prepare", "--write");
+  const next = f.run("auto", "prepare", "--write");
+  // Then
+  assert.deepEqual(result.devcontainer.runtimes, ["node", "python"]);
+  assert.equal(result.devcontainer.digest, next.devcontainer.digest);
+  assert(result.devcontainer.pass);
+  f.file(".node-version", "22");
+  assert(f.run("auto", "finish").blockers.includes("devcontainer-required"));
+  f.file(".devcontainer.json", "{}");
+  assert.equal(f.run("auto", "prepare", "--write").devcontainer.pass, false);
+});
+it("P33-24 Given multiple languages, when one test suite is missing or empty, then require evidence and instructions for each stack", (t) => {
+  // Given
+  const f = project(t);
+  f.file("model.py", "x=1");
+  f.file("tests/test_model.py", "def test_model(): pass # assert True");
+  // When
+  const report = f.run("auto", "finish");
+  // Then
+  assert.deepEqual(report.missingTests, ["python"]);
+  assert(report.blockers.includes("test-evidence-required"));
+  assert(
+    report.documentation.findings.some(
+      (f) => f.rule === "missing-stack-test-command",
+    ),
+  );
+  f.file("tests/test_model.py", "def test_value(): assert 1");
+  f.file("README.md", fixture["README.md"] + "    pytest\n");
+  const next = f.run("auto", "finish");
+  assert.deepEqual(next.missingTests, []);
+  assert(
+    !next.documentation.findings.some(
+      (f) => f.rule === "missing-stack-test-command",
+    ),
+  );
+});
+
+it("P33-25 Given ambiguous environment keys, when checking a custom profile, then refuse an ambiguous configuration without overwriting it", (t) => {
+  // Given
+  const f = project(t);
+  f.file(".devcontainer.json", '{ "image":"first", "image":"second" }');
+  f.pin(decision(f));
+  // When
+  const result = f.run("auto", "prepare", "--write");
+  // Then
+  assert.equal(result.pass, false);
+  assert(result.blockers.includes("devcontainer-required"));
+  assert.equal(result.devcontainer.status, "invalid-configuration");
+});
+
+import { stacks } from "../dist/domain/project-layout.js";
+const samples = {
+  "js-ts": [
+    "ts",
+    "export const model = 1",
+    "assert.equal(model,1)",
+    "node --test",
+  ],
+  python: ["py", "model=1", "def test_model(): assert model==1", "pytest"],
+  go: [
+    "go",
+    "package demo\nconst Model=1",
+    "package demo\nfunc TestModel(t *testing.T){if Model!=1{t.Fatal(1)}}",
+    "go test ./...",
+  ],
+  rust: [
+    "rs",
+    "pub const MODEL:i32=1;",
+    "#[test] fn test_model(){assert_eq!(MODEL,1);}",
+    "cargo test",
+  ],
+  java: [
+    "java",
+    "class Model {}",
+    "class ModelTest { void testModel(){assertEquals(1,model());} }",
+    "mvn test",
+  ],
+  csharp: [
+    "cs",
+    "class Model {}",
+    "class ModelTest { void TestModel(){Assert.Equal(1,Model());} }",
+    "dotnet test",
+  ],
+  dart: [
+    "dart",
+    "const model=1;",
+    "void main(){expect(model,1);}",
+    "flutter test",
+  ],
+  c: [
+    "c",
+    "int model(){return 1;}",
+    "void test_model(){assert(model()==1);}",
+    "ctest",
+  ],
+  cpp: [
+    "cpp",
+    "int model(){return 1;}",
+    "void test_model(){EXPECT_EQ(1,model());}",
+    "ctest",
+  ],
+  mql5: [
+    "mq5",
+    "void OnTick(){}",
+    "void OnStart(){Assert(Model()==1);}",
+    "terminal64.exe /config:tester.ini",
+  ],
+  sql: ["sql", "SELECT 1;", "SELECT ok(1=1);", "pg_prove tests"],
+  terraform: [
+    "tf",
+    'variable "value" { default = 1 }',
+    'run "model" {\n command = plan\n assert {\n condition = var.value == 1\n error_message = "fixture"\n }\n}',
+    "terraform test",
+  ],
+};
+it("P33-26 Given every official family, when assertions disappear, then local delivery and the generated verifier require the same evidence", (t) => {
+  // Given
+  const f = project(t);
+  rmSync(join(f.root, "public"), { recursive: true });
+  for (const p of ["test.cjs", "video-test.cjs"]) rmSync(join(f.root, p));
+  assert.deepEqual(Object.keys(samples).sort(), Object.keys(stacks).sort());
+  const paths = [];
+  for (const [ext, model, test] of Object.values(samples)) {
+    f.file("src/model." + ext, model);
+    const path = "tests/model." + (ext === "tf" ? "tftest.hcl" : ext);
+    f.file(path, test);
+    paths.push(path);
+  }
+  const guide =
+    "# Demo\n\nRun the synthetic examples in a local environment. See [Plan](PLAN.md).\n\n## Local use\n    make start\n## Architecture\nFunctional core.\n## Layout\nSource lives in src.\n## Tests\n";
+  f.file(
+    "README.md",
+    guide +
+      Object.values(samples)
+        .map((row) => "    " + row[3] + "\n")
+        .join(""),
+  );
+  const r = decision(f);
+  f.file("docs/architecture.json", JSON.stringify(r.architecture));
+  f.file("docs/documentation.json", JSON.stringify(r.documentation));
+  assert.equal(f.run("ci", "--write").exit, 0);
+  const candidate = join(dirname(f.root), "candidate");
+  cpSync(f.root, candidate, { recursive: true });
+  symlinkSync(
+    resolve("node_modules"),
+    join(f.root, ".github/ots-sdlc/node_modules"),
+    "junction",
+  );
+  function check() {
+    const p = spawnSync(
+      process.execPath,
+      [join(f.root, ".github/ots-sdlc/adapters/ci-runner.js")],
+      { cwd: candidate, encoding: "utf8", timeout: 20000 },
+    );
+    return JSON.parse(p.stdout);
+  }
+  // When
+  const initial = check();
+  for (const file of paths) {
+    const source = file.endsWith(".go")
+      ? "package demo\n"
+      : file.endsWith(".sql")
+        ? "SELECT 1;"
+        : "\n";
+    writeFileSync(join(candidate, file), source);
+    f.file(file, source);
+  }
+  const ci = check(),
+    local = f.run("auto", "finish");
+  // Then
+  assert(initial.pass, JSON.stringify(initial));
+  assert.deepEqual(ci.missingTests, Object.keys(stacks).sort());
+  assert.deepEqual(ci.missingTests, local.missingTests);
+  assert(ci.blockers.includes("missing-tests"));
+  assert(local.blockers.includes("test-evidence-required"));
+  f.file("README.md", guide + "    make test\n");
+  const errors = f
+    .run("documentation")
+    .findings.filter((x) => x.rule === "missing-stack-test-command");
+  assert.equal(errors.length, Object.keys(stacks).length);
+});
+it("P33-27 Given unrelated extensions, when inspecting an official project, then keep its documentation and environment unchanged", (t) => {
+  // Given
+  const f = project(t);
+  rmSync(join(f.root, ".devcontainer.json"));
+  const before = f.run("auto", "draft");
+  // When
+  f.file("other/source.rb", "unknown");
+  f.file("other/source.kt", "unknown");
+  f.file("other/source.cr", "unknown");
+  f.file("other/source.cob", "unknown");
+  const after = f.run("auto", "draft");
+  // Then
+  assert.deepEqual(before, after);
+  assert.deepEqual(f.run("devcontainer").runtimes, ["node", "python"]);
 });

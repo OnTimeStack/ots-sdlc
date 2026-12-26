@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { mkdtempSync, realpathSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { openIncidents, grade } from "../dist/index.js";
+import { fingerprint } from "../dist/adapters/store.js";
+import { engineeringContract, openIncidents, grade } from "../dist/index.js";
 const d = (n) => String(n).repeat(64),
   proof = d(1);
 const refusal = JSON.parse(
@@ -456,4 +457,175 @@ describe("incident cases from 33", () => {
     // Then
     assert.deepEqual(result, [true, false]);
   });
+});
+
+const target = {
+  version: 1,
+  scope: "budget",
+  task: "TEST-47",
+  attempt: d(1),
+  tree: d(4),
+  evaluator: d(5),
+  profiles: engineeringContract().matrix.map((m) => m.profile),
+  expires: 39,
+};
+function observation(api, subject = target) {
+  const plan = api.regressionPlan(subject);
+  return {
+    version: 1,
+    plan: plan.pin,
+    rows: plan.checks.map(({ id }) => ({
+      check: id,
+      receipt: fingerprint(["fixture", id]),
+      reproduced: true,
+      corrected: true,
+      neighbor: true,
+    })),
+  };
+}
+it("P47-04 Given one reviewed regression, when replaying the same trusted batch after restart, then count each profile once", () => {
+  // Given
+  const f = setup();
+  f.approve();
+  const batch = observation(f.api);
+  // When
+  const first = f.api.verifyRegressions(target, batch, proof);
+  const next = f
+    .open()
+    .verifyRegressions(
+      { ...target, profiles: target.profiles.toReversed() },
+      batch,
+      proof,
+    );
+  // Then
+  assert.deepEqual(first, { status: "PASS", failures: [], authorized: false });
+  assert.deepEqual(next, first);
+  assert.equal(f.api.inspect(f.id).monitor.exposure, 12);
+});
+it("P47-05 Given a mixed plan, when an observation is omitted or reused, then reject the entire batch before updating metrics", () => {
+  // Given
+  const f = setup();
+  f.approve();
+  const batch = observation(f.api);
+  // When
+  for (const patch of [
+    (rows) => rows.pop(),
+    (rows) => rows.push(rows[0]),
+    (rows) => (rows[0].receipt = rows[1].receipt),
+    (rows) => (rows[0].text = "untrusted"),
+    (rows) => (rows[0].check = d(9)),
+  ]) {
+    const copy = structuredClone(batch);
+    patch(copy.rows);
+    // Then
+    assert.throws(() => f.api.verifyRegressions(target, copy, proof));
+  }
+  assert.throws(() => f.api.verifyRegressions(target, batch, d(9)));
+  assert.equal(f.api.inspect(f.id).monitor.exposure, 0);
+});
+it("P47-06 Given valid evidence, when the task or reviewed lesson changes, then invalidate the old plan", () => {
+  // Given
+  const f = setup();
+  f.approve();
+  const batch = observation(f.api);
+  // When
+  for (const patch of [
+    { task: "OTHER" },
+    { attempt: d(2) },
+    { tree: d(9) },
+    { evaluator: d(8) },
+    { scope: "storage" },
+    { profiles: ["c", "c"] },
+    { profiles: ["unknown"] },
+    { expires: 10 },
+  ]) {
+    // Then
+    assert.throws(() =>
+      f.api.verifyRegressions({ ...target, ...patch }, batch, proof),
+    );
+  }
+  const before = f.api.select("discovery", "budget").pin;
+  f.approve({ definition: d(9) });
+  assert.notEqual(f.api.select("prepare", "budget").pin, before);
+  assert.throws(() => f.api.verifyRegressions(target, batch, proof));
+});
+it("P47-07 Given a confirmed recurrence or false block, when recording results, then suspend the lesson and reopen the incident", () => {
+  // Given
+  for (const key of ["reproduced", "corrected", "neighbor"]) {
+    const f = setup();
+    f.approve({ maxFalseRate: 1 });
+    const batch = observation(f.api);
+    batch.rows[0][key] = false;
+    // When
+    const result = f.api.verifyRegressions(target, batch, proof);
+    // Then
+    assert.equal(result.status, "FAIL");
+    assert.deepEqual(result.failures, [batch.rows[0].check]);
+    const api = f.open();
+    assert.equal(api.inspect(f.id).closed, false);
+    assert.equal(api.regressionPlan(target).pending, 1);
+    assert.deepEqual(f.read(), []);
+    assert.throws(() => api.verifyRegressions(target, batch, proof));
+  }
+});
+it("P47-08 Given a sanitized derivative, when selecting independent data after withdrawal, then exclude the shared family", () => {
+  // Given
+  const f = setup();
+  f.approve();
+  f.api.share(
+    f.id,
+    { recipient: "blue", sanitized: d(9), privacy: d(4), expires: 30 },
+    proof,
+  );
+  // When
+  f.api.retire(f.id, proof);
+  const data = f.open().dataset([d(9), d(8)]);
+  // Then
+  assert.deepEqual(data.independent, [d(8)]);
+});
+it("P47-09 Given a receipt from another task, when the last row conflicts, then roll back earlier rows and keep the original counts", () => {
+  // Given
+  const f = setup();
+  f.approve();
+  const first = observation(f.api);
+  f.api.verifyRegressions(target, first, proof);
+  const second = { ...target, task: "OTHER", attempt: d(2) },
+    batch = observation(f.api, second);
+  batch.rows.at(-1).receipt = first.rows[0].receipt;
+  // When
+  const save = () => f.api.verifyRegressions(second, batch, proof);
+  // Then
+  assert.throws(save, /Conflicting/);
+  assert.equal(f.open().inspect(f.id).monitor.exposure, 12);
+});
+
+it("P47-10 Given a previous passing run, when a separate attempt on the same tree fails, then the failure reopens the lesson", () => {
+  // Given
+  const f = setup();
+  f.approve();
+  f.api.verifyRegressions(target, observation(f.api), proof);
+  const retry = { ...target, attempt: d(2) };
+  const batch = observation(f.api, retry);
+  batch.rows[0].corrected = false;
+  // When
+  const result = f.api.verifyRegressions(retry, batch, proof);
+  // Then
+  assert.equal(result.status, "FAIL");
+  assert.equal(f.api.inspect(f.id).monitor.exposure, 24);
+  assert.equal(f.api.regressionPlan(target).pending, 1);
+});
+
+it("P47-11 Given a verified attempt, when rebinding it to another plan, then reject even fresh receipts", async (t) => {
+  // Given
+  const f = setup();
+  f.approve();
+  f.api.verifyRegressions(target, observation(f.api), proof);
+  // When
+  const changed = { ...target, expires: 38 };
+  const batch = observation(f.api, changed);
+  // Then
+  assert.throws(
+    () => f.api.verifyRegressions(changed, batch, proof),
+    /Conflicting/,
+  );
 });

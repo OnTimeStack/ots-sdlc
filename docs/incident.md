@@ -18,3 +18,15 @@ The host verifies receipts over the store fingerprint of `[tenant, operation, da
 Sharing requires a distinct reviewed sanitized artifact, recipient, privacy reference, expiry and grant. Only an opaque reference is returned. The host must inspect the referenced bytes independently before any transfer. No automatic cross-tenant access is available.
 
 Expired rows are removed on successful access. Derived records cannot outlive their sources. Keep opaque family and example exclusions for the lifetime of the private corpus to prevent reuse. Set a separate destruction schedule for that corpus, SQLite journals and backups. Logical expiration alone cannot guarantee physical erasure.
+
+## Replaying reviewed regressions
+
+Use the private registry from a trusted host. A project cannot supply its own approval, decide which profiles apply or run arbitrary commands from an incident.
+
+1. Compare the discovery and preparation selections. A new review invalidates the selection even when its rule text is unchanged. Build the [target](../contracts/regression-target.v1.json) from the current scope, task, tree, evaluator, all affected profiles, a fresh attempt digest and an expiration time.
+2. Call `regressionPlan(target)`. Resolve each active regression privately. Verify the exact reviewed example and rule before execution. A pending review blocks reuse. An empty selection is not a passing run. Keep all other engineering obligations in force.
+3. Reproduce the intended defect, verify the repair and exercise a distinct healthy case. Use approved deterministic runners. If a runner is unavailable or a result is unknown, withhold the batch. Never turn an infrastructure failure into an observed product defect.
+4. Supply one independently observed receipt per check in the [batch](../contracts/regression-batch.v1.json). The authority verifies the target, current plan and observations before signing the store fingerprint of `[tenant, "regressions", batch]` in parsed schema order. Call `verifyRegressions(target, batch, proof)`. Exceptions leave the check unverified. Require a current result before crediting this part of LEARN-01.
+5. Replaying the identical accepted batch is idempotent. Use a fresh attempt for a new run even on unchanged code. Each check counts one regression exposure and one safe neighbor. A missed defect, broken repair or false block suspends the lesson for review. The private store updates the batch atomically. Do not submit the same exposures again through `monitor`.
+
+Keep the original incident, derived data and receipts private. Approved sanitized derivatives are excluded from independent evaluation in this registry. For a public regression, write a new synthetic reproduction, review it separately and add it to the [permanent suite](conformance.md#p47-continuous-learning). No incident payload is copied automatically.

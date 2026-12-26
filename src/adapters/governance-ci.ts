@@ -1,3 +1,4 @@
+import { engineeringRecord } from "../domain/conformance.js";
 import { readProjectFile } from "./project-files.js";
 import { architectureSchema } from "../domain/architecture.js";
 import { documentationSchema } from "../domain/documentation.js";
@@ -25,12 +26,22 @@ function template() {
   const dist = resolve(import.meta.dirname, "..");
   for (const name of [
     "adapters/ci-runner",
+    "adapters/strict-json",
+    "adapters/dev-container",
+    "domain/dev-container",
     "adapters/portable",
+    "adapters/native-parser",
+    "adapters/native-worker",
+    "adapters/native-resolution",
     "adapters/architecture",
     "adapters/browser-scripts",
     "adapters/documentation",
     "adapters/project-files",
     "domain/project-layout",
+    "domain/conformance",
+    "domain/harness",
+    "domain/workflow",
+    "domain/native-tools",
     "domain/architecture",
     "domain/documentation",
   ]) {
@@ -42,7 +53,10 @@ function template() {
   files.set(policy + "LICENSE", readFileSync(join(dist, "../LICENSE"), "utf8"));
   return files;
 }
-export function governanceCI(write = false): {
+export function governanceCI(
+  profiles: string[],
+  write = false,
+): {
   pass: boolean;
   workflow: string;
   missing: string[];
@@ -51,6 +65,7 @@ export function governanceCI(write = false): {
   authorized: false;
 } {
   const files = template();
+  files.set("docs/engineering.json", json(engineeringRecord(profiles)));
   const missing: string[] = [],
     conflicts: string[] = [];
   for (const [path, data] of files) {
@@ -97,7 +112,8 @@ export function governanceCI(write = false): {
     write &&
     !conflicts.length &&
     missing.length &&
-    !missing.some((p) => p.startsWith("docs/"))
+    profiles.length > 0 &&
+    !missing.some((p) => !files.has(p))
   ) {
     for (const path of missing.sort(
       (a, b) => Number(a === workflowPath) - Number(b === workflowPath),
@@ -106,7 +122,7 @@ export function governanceCI(write = false): {
       if (realpathSync(dirname(path)) !== resolve(dirname(path))) throw Error();
       writeFileSync(path, files.get(path)!, { flag: "wx" });
     }
-    return { ...governanceCI(false), written: missing.length };
+    return { ...governanceCI(profiles), written: missing.length };
   }
   const pass = !missing.length && !conflicts.length;
   return {

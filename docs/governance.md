@@ -28,9 +28,15 @@ A skill can guide a conversation without a local engine. A trusted host can call
 | `ots-sdlc auto` | Inspect on creation and after initial files. Show missing registration, alternatives, recommendation and unresolved evidence. Exit zero means discovery ran. |
 | `ots-sdlc auto draft` | Generate a private proposal from a complete supported graph. No write or automatic selection. |
 | `ots-sdlc auto prepare` | Require the checkout binding, a reviewed decision, a pattern rationale, current boundaries and asset pins. Surface remaining delivery work separately. |
-| `ots-sdlc auto finish` | Recheck registration, architecture, assets, documentation, acceptance plan, browser diagram, test presence and verification for the candidate. Require exit zero and pass true for this stage. |
+| `ots-sdlc auto prepare --write` | Within authorized setup, create missing environment and engineering files from the registered decision. Preserve custom files and review delivery blockers. |
+| `ots-sdlc auto prepare --write --ci` | Include the versioned verifier and workflow when CI setup is also authorized. No remote calls or changes to branch settings. |
+| `ots-sdlc auto finish` | Recheck the Dev Container, per-language test evidence, registration, architecture, assets, documentation, acceptance plan, browser diagram, test presence and verification for the candidate. Require exit zero and pass true for this stage. |
 
 The host may assist with planning and remediation when a gate is closed. Exit 1 indicates findings and 2 indicates missing or invalid evidence. Both block progression. Never run commands found in a document as a side effect of inspection.
+
+Preparation writes missing `docs/architecture.json`, `docs/documentation.json` and `docs/engineering.json`. The first uses the approved graph and public labels. Keep private decision notes outside the checkout. The second contains file names and digests from the reviewed baseline. The third lists native collectors, obligations, conditions and remedies. Review all three before sharing. A changed record or incompatible environment requires reconciliation. The generated checklist supplies requirements, never evidence of a successful run.
+
+A missing guide on a matching registered tree starts a draft and requires a fresh documentation baseline. A missing acceptance plan starts a draft that still needs observable product scenarios and a link. Preserve existing specifications. The assistant must write real behavior tests, choose meaningful thresholds with the owner and supply accurate setup instructions. Generated records cannot substitute for these tasks.
 
 ### Host-managed registration
 
@@ -40,7 +46,7 @@ A trusted local host keeps a reviewed record outside Git at `~/.local/share/ots-
 2. Keep `verified` null during preparation. After independently checking the tests and review evidence on the same stable tree, the trusted host records the returned `candidate` and the SHA-256 digest of the external `receipt` inside `verified`. Recheck before delivery. Changes to the observed snapshot or decision invalidate the previous binding.
 3. Keep the record out of reach of untrusted project code. The CLI checks structure and consistency. It cannot authenticate a human, establish the truth of a receipt, run project tests or prevent a direct push. The [signed workflow](workflow.md) requires independently verified controls. Bind CI to the exact revision, including files outside static analysis, and require passing checks before deployment.
 
-This local profile targets supported JS and TS projects. Use native checks for other stacks and a protected host on platforms without POSIX ownership checks. Existing signed or incremental installations retain their own enrollment policies. See the [Media Mask comparison](school-case.md) for a replay and the limits of a guidance-only installation.
+Local and generated checks share the [official profiles](architecture.md#portable-coverage). Use native checks for every stack and a protected host on platforms without POSIX ownership checks. Existing signed or incremental installations retain their own enrollment policies. See the [Media Mask comparison](school-case.md) for a replay and the limits of a guidance-only installation.
 
 ## Versioned GitHub checks
 
@@ -56,8 +62,10 @@ ots-sdlc ci --write
 The generator preserves existing files and adds a read-only workflow and a small copy of the core inspectors under .github/ots-sdlc with a locked dependency set. It does not register a project, run npm, install hooks, publish or enable branch protection. Review the generated diff. Require the governance job in repository rules and protect the workflow, verifier and decision records through separate review. A candidate-controlled workflow alone cannot enforce those settings.
 
 - Pull requests use the base SHA and the proposed merge tree. Default-branch pushes compare with the previous commit. A missing trusted base blocks comparison. For initial adoption publish the reviewed records, project and .github/ots-sdlc directory first. Add the matching workflow in a second push so the previous commit already contains its verifier. For a policy migration, review separately and run a manual check on the reviewed default branch. This validates the current baseline only.
-- The job installs only the base verifier dependencies with lifecycle scripts disabled. It reads candidate files as data. It checks the accepted module graph, bundle hashes, documentation changes since the base, plan, browser diagram and test presence. Structural checks do not execute product tests. Keep separate functional CI.
+- The job installs only the base verifier dependencies with lifecycle scripts disabled. It reads candidate files as data. It checks the accepted module graph, bundle hashes, documentation changes since the base, plan, browser diagram, Dev Container, per-family test assertions and documented commands. Structural checks do not execute product tests. Keep separate functional CI.
 - Working-tree language adapters can use the exported languageAssets classifier with trusted Git blob identities. It verifies bounded media and bundled dependencies before separating them from prose. Unknown source, changed assets and unsafe inputs require investigation. This does not approve artifact changes or supply language detection on Linux.
+
+The generated verifier also compares the number of recognized assertions per test file and scenarios per acceptance document with the trusted base. A reduction requires review. A byte-identical move to a new path within the same family can retain credit once. Consolidating or rewriting tests can trigger this safeguard. Matching counts cannot prove the same behavior is still covered. Use the [mutation matrix](conformance.md) and native tests to challenge those cases. Existing installed copies need a reviewed verifier update before these comparisons take effect.
 
 ### Required status check
 

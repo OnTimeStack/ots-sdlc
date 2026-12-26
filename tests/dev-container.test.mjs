@@ -153,6 +153,8 @@ describe("Consumer Dev Containers", () => {
     const data = JSON.parse(run().stdout);
     // Then
     assert.deepEqual(data.runtimes, ["go", "rust", "java", "dotnet"]);
+    assert.match(data.dockerfile, /gopls@v0\.25\.0/);
+    assert.doesNotMatch(data.dockerfile, /go_legacy/);
     assert.deepEqual(
       Object.values(data.config.features).map((f) => f.version),
       ["1.24.1", "1.84.1", "21", "8.0.404"],
@@ -162,6 +164,29 @@ describe("Consumer Dev Containers", () => {
         .installMaven,
       true,
     );
+  });
+  it("P27-19 Given a legacy Go project, when generating its environment, then isolate pinned tools and preserve its compiler", (t) => {
+    // Given
+    const { cwd, run, output } = project(t, {
+      "go.mod": "module example\ngo 1.20\n",
+    });
+    // When
+    const result = run("--write");
+    // Then
+    assert.equal(result.status, 0);
+    const config = JSON.parse(read(output));
+    assert.deepEqual(config.features["ghcr.io/devcontainers/features/go:1.4.1"], {
+      version: "1.20",
+      installGoTools: false,
+    });
+    const recipe = read(join(cwd, config.build.dockerfile));
+    assert.match(recipe, /^FROM golang:[0-9.]+-bookworm@sha256:[a-f0-9]{64} AS go_tools/m);
+    assert.match(recipe, /COPY --from=go_tools \/opt\/go-tools\/ \/usr\/local\/bin\//);
+    assert.doesNotMatch(recipe, /@latest|\|\| true/);
+    assert.match(recipe, /GOTOOLCHAIN=local/);
+    assert.deepEqual(recipe.match(/gopls@v[0-9.]+/g), ["gopls@v0.15.3"]);
+    assert.deepEqual(recipe.match(/dlv@v[0-9.]+/g), ["dlv@v1.22.1"]);
+    assert(!read(join(cwd, "go.mod")).includes("toolchain"));
   });
   it("P27-07 Given an existing root configuration, when writing, then preserve its exact bytes", (t) => {
     // Given
@@ -267,18 +292,23 @@ describe("Consumer Dev Containers", () => {
       "22.14.0",
     );
   });
-  it("P27-15 Given a Flutter client alongside Node, when generating, then block an incomplete runtime set", (t) => {
+  it("P27-15 Given a Flutter client alongside Node, when generating, then include both runtimes", (t) => {
     // Given
     const { run, output } = project(t, {
       "package.json": "{}",
-      "mobile/pubspec.yaml": "name: sample",
+      "mobile/pubspec.yaml":
+        "name: sample\ndependencies:\n  flutter:\n    sdk: flutter",
     });
     // When
     const result = run("--write");
     // Then
-    assert.equal(result.status, 2);
-    assert.match(result.stderr, /unsupported-toolchain/);
-    assert(!existsSync(output));
+    assert.equal(result.status, 0);
+    assert.deepEqual(JSON.parse(result.stdout).runtimes, [
+      "node",
+      "dart",
+      "flutter",
+    ]);
+    assert(existsSync(output));
   });
   it("P27-16 Given a large manifest, when scanning, then enforce the read limit", (t) => {
     // Given

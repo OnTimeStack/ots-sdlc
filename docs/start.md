@@ -34,7 +34,13 @@ node dist/cli.js check < examples/refusal.json
 
 ## Verify the source checkout
 
-With development dependencies installed, run the full suite.
+With development dependencies installed, use Python 3.9+ and Clang or GCC with C++17 headers. To check the [hybrid MQL5 fixture](conformance.md#hybrid-mql5-probe) separately, run the standard library tests from the built checkout.
+
+```sh
+python3 -m unittest discover -s tests -p test_mql5.py
+```
+
+Run the full suite, including the Python tests, before delivery.
 
 ```sh
 npm run verify
