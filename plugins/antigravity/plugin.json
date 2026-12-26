@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "ots-sdlc",
-  "version": "0.2.0-rc.8",
+  "version": "0.2.0-rc.9",
   "description": "Scope product work, plan tests, implement approved changes, challenge defects and review delivery evidence.",
   "displayName": "OTS SDLC",
   "author": {

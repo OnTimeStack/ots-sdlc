@@ -16,7 +16,7 @@
               "properties": {
                 "version": {
                   "type": "string",
-                  "const": "0.2.0-rc.8"
+                  "const": "0.2.0-rc.9"
                 },
                 "artifact": {
                   "type": "string",
@@ -59,7 +59,7 @@
               "properties": {
                 "version": {
                   "type": "string",
-                  "const": "0.2.0-rc.8"
+                  "const": "0.2.0-rc.9"
                 },
                 "artifact": {
                   "type": "string",

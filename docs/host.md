@@ -58,7 +58,7 @@ codex plugin remove ots-sdlc@ots-local --json
 List again to verify removal. Discard the temporary profile and its marketplace. For [Antigravity CLI](https://antigravity.google/docs/plugins/) use a clean disposable profile and a freshly generated directory edition. Validate the ZIP in the directory containing the archive, then install its extracted contents from the matching local generator.
 
 ```sh
-agy plugin validate ./ots-sdlc-0.2.0-rc.8-antigravity-directory.zip --strict --json
+agy plugin validate ./ots-sdlc-0.2.0-rc.9-antigravity-directory.zip --strict --json
 agy plugin install "$market/plugins/antigravity"
 agy plugin list --json
 agy plugin uninstall ots-sdlc
@@ -86,7 +86,7 @@ Use a fresh private parent outside version control. From a directory containing 
 ```sh
 root="$(mktemp -d)"
 root="$(cd "$root" && pwd -P)"
-npm install --prefix "$root/runtime" --offline --ignore-scripts --no-audit --no-fund ./ots-sdlc-0.2.0-rc.8.tgz
+npm install --prefix "$root/runtime" --offline --ignore-scripts --no-audit --no-fund ./ots-sdlc-0.2.0-rc.9.tgz
 plugins="$root/runtime/node_modules/.bin/ots-sdlc-plugins"
 "$plugins" manual "$root/market"
 "$plugins" check manual "$root/market"

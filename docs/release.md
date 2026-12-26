@@ -14,7 +14,7 @@ The public beta is distributed through GitHub. The [Claude Code plugin](install.
 With the core and dependency tarballs in the current disposable directory, run the following from that directory.
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./zod-4.6.7.tgz ./typescript-5.9.3.tgz ./marked-17.0.6.tgz ./ots-sdlc-0.2.0-rc.8.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund ./zod-4.6.7.tgz ./typescript-5.9.3.tgz ./marked-17.0.6.tgz ./ots-sdlc-0.2.0-rc.9.tgz
 node node_modules/ots-sdlc/dist/cli.js check < node_modules/ots-sdlc/examples/refusal.json
 npm uninstall --offline --ignore-scripts --no-audit --no-fund ots-sdlc zod typescript marked
 ```

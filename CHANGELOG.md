@@ -1,5 +1,11 @@
 # Changes and roadmap
 
+## 0.2.0-rc.9
+
+Update the five skills across all four editors to guide architecture decisions, check module boundaries and catch outdated documentation. Review AI evaluations against frozen per-case baselines and absolute limits.
+
+The core adds architecture and documentation audits and a deterministic metric comparator. The Claude Directory bundle provides guidance only and requires no new permissions.
+
 ## 0.2.0-rc.8
 
 Add an optional contributor Dev Container and a local CLI to preview and create runtime profiles for consumer projects.
