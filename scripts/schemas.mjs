@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import {
+  documentationSchema,
+  architectureSchema,
   harnessSchema,
   reviewSchema,
   hostEvent,
@@ -25,6 +27,8 @@ import {
   contextSchema,
 } from "../dist/index.js";
 const contracts = {
+  "documentation.v1": documentationSchema,
+  "architecture.v1": architectureSchema,
   "cutover.v1": cutoverSchema,
   "cohort.v1": cohortSchema,
   "benchmark.v1": benchmarkSchema,

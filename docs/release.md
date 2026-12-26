@@ -7,16 +7,16 @@ The public beta is distributed through GitHub. The [Claude Code plugin](install.
 | Archive | Contents | How to use |
 | --- | --- | --- |
 | Source | Clean inputs without Git history or compiled files | Follow the [source setup](start.md#run-locally) with the pinned cache. |
-| Core | npm tarball with compiled library, CLI, schemas, synthetic cases and guides | Install in a disposable empty project with a verified local Zod 4.6.7 tarball. |
+| Core | npm tarball with compiled library, CLI, schemas, synthetic cases and guides | Install in a disposable empty project with verified local Zod 4.6.7, Marked 17.0.6 and TypeScript 5.9.3 tarballs. |
 | Manual | Source plus prebuilt core and generator | Use the pinned offline install, then [generate locally](host.md). Do not publish resolved machine paths. |
 | Directory | Separate host ZIPs with skills and descriptors | Inspect only. No hooks, runtime, automatic enforcement or local server. Use the generator for the self-hosted catalog. |
 
 With the core and dependency tarballs in the current disposable directory, run the following from that directory.
 
 ```sh
-npm install --offline --ignore-scripts --no-audit --no-fund ./zod.tgz ./ots-sdlc-0.2.0-rc.8.tgz
+npm install --offline --ignore-scripts --no-audit --no-fund ./zod-4.6.7.tgz ./typescript-5.9.3.tgz ./marked-17.0.6.tgz ./ots-sdlc-0.2.0-rc.8.tgz
 node node_modules/ots-sdlc/dist/cli.js check < node_modules/ots-sdlc/examples/refusal.json
-npm uninstall --offline --ignore-scripts --no-audit --no-fund ots-sdlc zod
+npm uninstall --offline --ignore-scripts --no-audit --no-fund ots-sdlc zod typescript marked
 ```
 
 Use a clean directory with no prior dependencies. Remove only packages introduced by this rehearsal. For source or manual copies retire generated profiles first, then discard the isolated tree. Private evidence has a separate retention policy.

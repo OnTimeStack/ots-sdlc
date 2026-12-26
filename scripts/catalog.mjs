@@ -26,6 +26,22 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Documentation governance",
+    "P29",
+    "Reader guidance, links and change coverage",
+    "P29-01",
+    "P29-02",
+    "Local structural checks only. Accuracy needs review",
+  ],
+  [
+    "Architecture governance",
+    "P28",
+    "Module evidence and owner decisions",
+    "P28-01",
+    "P28-04",
+    "Static JavaScript and TypeScript checks only",
+  ],
+  [
     "Dev Container",
     "P27",
     "Startup isolation, consumer profiles and write protection",
@@ -311,6 +327,8 @@ export function catalog(ids) {
           P23: "package-integrity",
           P26: "marketplace",
           P27: "dev-container",
+          P28: "architecture",
+          P29: "documentation",
           P13: "rollout",
         }[prefix] +
         ".test.mjs",

@@ -143,3 +143,14 @@ export {
   openCohort,
 } from "./adapters/migration.js";
 export type { CutoverAuthority } from "./application/cutover.js";
+export {
+  architectureSchema,
+  evaluateArchitecture,
+  proposeArchitecture,
+  reviewSignals,
+  alternatives,
+} from "./domain/architecture.js";
+export {
+  documentationSchema,
+  auditDocumentation,
+} from "./domain/documentation.js";

@@ -11,7 +11,108 @@ import { measure, laborEstimate } from "./domain/sizing.js";
 import { generateContainer } from "./adapters/dev-container.js";
 import { ProfileIssue } from "./domain/dev-container.js";
 
+async function readReference() {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of process.stdin) {
+    if ((size += chunk.length) > 1048576) throw Error();
+    chunks.push(chunk);
+  }
+  const data = new TextDecoder("utf8", { fatal: true }).decode(
+    Buffer.concat(chunks),
+  );
+  return parseIntegerMessage(data);
+}
+
 async function main() {
+  if (process.argv[2] === "documentation") {
+    const mode = process.argv[3];
+    if (
+      process.argv.length > 4 ||
+      (mode !== undefined && mode !== "--snapshot" && mode !== "--check")
+    )
+      return false;
+    try {
+      const { inspectDocumentation } =
+        await import("./adapters/documentation.js");
+      const { auditDocumentation } = await import("./domain/documentation.js");
+      const evidence = inspectDocumentation();
+      const result = auditDocumentation(
+        evidence,
+        mode === "--check" ? await readReference() : undefined,
+      );
+      process.exitCode =
+        result.verdict === "pass" ? 0 : result.verdict === "fail" ? 1 : 2;
+      console.log(
+        JSON.stringify(
+          mode === "--snapshot" && result.verdict === "pass"
+            ? evidence.snapshot
+            : result,
+          null,
+          2,
+        ),
+      );
+    } catch {
+      console.log(
+        JSON.stringify({
+          verdict: "unknown",
+          reason: "invalid-reference-or-incomplete-scan",
+          authorized: false,
+        }),
+      );
+      process.exitCode = 2;
+    }
+    return true;
+  }
+  if (process.argv[2] === "architecture") {
+    const mode = process.argv[3];
+    if (
+      process.argv.length > 4 ||
+      (mode !== undefined && mode !== "--propose" && mode !== "--check")
+    )
+      return false;
+    try {
+      const { inspectArchitecture } =
+        await import("./adapters/architecture.js");
+      const { evaluateArchitecture, proposeArchitecture } =
+        await import("./domain/architecture.js");
+      const report = inspectArchitecture();
+
+      let result: unknown = report;
+      if (report.gaps.length) {
+        process.exitCode = 2;
+        if (mode)
+          result = { verdict: "unknown", authorized: false, gaps: report.gaps };
+      } else if (mode === "--propose") {
+        result = proposeArchitecture(report.modules);
+        if (Buffer.byteLength(JSON.stringify(result, null, 2)) > 1000000)
+          throw Error();
+      } else if (mode === "--check") {
+        const assessment = evaluateArchitecture(
+          report.modules,
+          await readReference(),
+        );
+        process.exitCode =
+          assessment.verdict === "pass"
+            ? 0
+            : assessment.verdict === "fail"
+              ? 1
+              : 2;
+        result = assessment;
+      }
+      console.log(JSON.stringify(result, null, 2));
+    } catch {
+      console.log(
+        JSON.stringify({
+          verdict: "unknown",
+          reason: "invalid-record-or-incomplete-scan",
+          authorized: false,
+        }),
+      );
+      process.exitCode = 2;
+    }
+    return true;
+  }
   if (process.argv[2] === "devcontainer") {
     const write = process.argv.length === 4 && process.argv[3] === "--write";
     if (!write && process.argv.length !== 3) return false;

@@ -11,6 +11,17 @@ npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 ```
 
+## Project layout
+
+| Location | Responsibility |
+| --- | --- |
+| `src/domain/` | Decision rules, evidence and schemas |
+| `src/application/` | Workflows and use cases |
+| `src/adapters/` | Local storage, project inspection and host integrations |
+| `src/cli.ts` and `src/index.ts` | Command line and public library entry points |
+| `scripts/` and `plugins/` | Build checks, packaging and generated editor guidance |
+| `contracts/`, `examples/` and `tests/` | Versioned interfaces, synthetic inputs and executable checks |
+
 ## Try the core
 
 From the built source or the installed package directory, run the tour and individual examples.
@@ -21,7 +32,13 @@ node dist/cli.js measure < examples/sizing.json
 node dist/cli.js check < examples/refusal.json
 ```
 
-From a source checkout with development dependencies, run `npm run verify` for the full suite.
+## Verify the source checkout
+
+With development dependencies installed, run the full suite.
+
+```sh
+npm run verify
+```
 
 The tour calls the actual CLI in child processes. It changes synthetic inputs in memory. A successful tour exits zero after verifying all expected outcomes, including the negative cases.
 

@@ -141,7 +141,7 @@ describe("Claude directory policy", () => {
     // Then
     assert.doesNotMatch(
       text,
-      /ots_(?:status|review|check|route)|ots-sdlc devcontainer|\/plugin install|@ots-local|--write|allowed-tools:|!\x60/,
+      /ots_(?:status|review|check|route)|ots-sdlc (?:devcontainer|architecture|documentation)|\/plugin install|@ots-local|--write|allowed-tools:|!\x60/,
     );
     assert.match(
       all["plugins/claude/commands/status.md"],
@@ -187,6 +187,8 @@ describe("Claude directory policy", () => {
       manual["plugins/claude/skills/ots-" + id + "/SKILL.md"];
     // Then
     assert.match(skill("discover"), /ots-sdlc devcontainer --write/);
+    assert.match(skill("discover"), /ots-sdlc architecture/);
+    assert.match(skill("review"), /architecture --check.*trusted ADR/);
     assert.match(skill("implement"), /proactively suggest a Dev Container/);
     assert.match(
       skill("implement"),

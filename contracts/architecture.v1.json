@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "proposed",
+        "accepted"
+      ]
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "undecided",
+        "modular",
+        "functional-core",
+        "hexagonal",
+        "clean",
+        "presentation-domain-data"
+      ]
+    },
+    "owner": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "rationale": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "consequences": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "modules": {
+      "minItems": 1,
+      "maxItems": 512,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240,
+            "allOf": [
+              {
+                "pattern": "^[a-zA-Z0-9_@][a-zA-Z0-9_@./:+-]*$"
+              },
+              {
+                "pattern": "^[\\w@][\\w@.+-]*(?:\\/[\\w@][\\w@.+-]*)*$"
+              }
+            ]
+          },
+          "imports": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^[a-zA-Z0-9_@][a-zA-Z0-9_@./:+-]*$"
+            }
+          },
+          "effects": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "dom",
+                "canvas",
+                "storage",
+                "network",
+                "node",
+                "media"
+              ]
+            }
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "module",
+              "domain",
+              "application",
+              "adapter",
+              "presentation"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "imports",
+          "effects",
+          "role"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "status",
+    "decision",
+    "owner",
+    "rationale",
+    "consequences",
+    "modules"
+  ],
+  "additionalProperties": false
+}

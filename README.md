@@ -18,276 +18,150 @@ Describe the outcome you need in your own words. Your editor can select a skill 
 
 ### A face-blurring app for schools
 
-Imagine a Brazilian school showing a parent a photo of an incident. Staff need to protect the identities of children who should stay out of view. Brazil's [Child and Adolescent Statute, Article 17](https://www2.camara.leg.br/legin/fed/lei/1990/lei-8069-13-julho-1990-372211-normaatualizada-pl.html) protects children's image and identity. The school is considering face blurring as one safeguard.
+A question from this README became **Privacy Lens**, a working browser editor for photos and short videos. The builder tried the first version, reported what went wrong and chose the next feature in plain language.
 
-This fictional conversation illustrates the skills in this source tree. Installed versions and editor behavior may differ. No school app was built or tested here. Use only fictional data in chat because your editor may send context to its provider.
+[Try a photo](https://ontimestack.github.io/ots-privacy-lens/) · [Try a video](https://ontimestack.github.io/ots-privacy-lens/video.html) · [Explore the source](https://github.com/OnTimeStack/ots-privacy-lens)
+
+Use synthetic media. A missed face can remain visible. Never put student records in a chat or test fixture.
+
+**How to read this case.** The exchanges below are anonymized paraphrases of a real Codex session, grouped by workflow stage. The builder set priorities and tried the app. Codex reported using all five OTS SDLC skills as it wrote code and ran tests. The notes below map those skills to decisions and project files. The session showed no MCP calls and reported project registration and independent review as pending.
 
 #### 1 Discover
 
 **You**
 
 ```text
-A parent wants to see what happened at school. Could we make a web app
-that blurs faces in photos or videos? Maybe we could upload pictures
-of the people who should stay visible. Where do we start?
+A parent wants to see what happened at school. Could we blur faces
+in photos and videos? Should we supply portraits of the people
+who can stay visible?
 ```
 
 **AI**
 
 ```text
-Does the parent need a copy, or could the school show it to them in
-person?
+Let the editor find faces, then let a person choose which to reveal.
+That avoids having to identify children from reference photos.
+Start with one photo and check the result before sharing.
 ```
 
-**You**
-
-```text
-We can show it at school. Sometimes one photo is enough.
-```
-
-**AI**
-
-```text
-Who decides which children the parent may see?
-```
-
-**You**
-
-```text
-School staff check who can view the image and which children can appear.
-It could be more than one.
-```
-
-**Behind the scenes** · `ots-discover` clarifies the [goal](docs/discovery.md). Can the viewer understand the incident while everyone outside the approved group stays unidentifiable? The team still needs to check its authority to show each image.
+**Behind the scenes** · `ots-discover` helps separate the need from the proposed solution. The key decision was to **detect faces without identifying people**. The school still decides who may see the result. In Brazil, [Article 17 of the Child and Adolescent Statute](https://www2.camara.leg.br/legin/fed/lei/1990/lei-8069-13-julho-1990-372211-normaatualizada-pl.html) protects children's image and identity.
 
 #### 2 Plan
 
 **You**
 
 ```text
-We have a small budget. What's the simplest version we could try?
-Photos must stay on the school's computer.
+Build the photo version first. Keep it in the browser. Let me click
+to reveal a face or draw a blur over one the app missed. Run it
+locally so I can try it.
 ```
 
 **AI**
 
 ```text
-For a first version, try one photo with no downloads. We could process
-it in the browser to avoid a processing server. We need to test that on
-the school's computers. For the screen, which option feels easier?
-
-A. Staff open extra reference photos on the device. The app suggests
-   matches for staff to verify.
-B. The app finds faces in the incident photo. Staff select one or more
-   directly, without extra photos.
+The editor is running locally. You can change a mask, undo an edit
+and download a PNG. I tested it with a synthetic face. We still
+need to check small faces in group photos.
 ```
 
-**You**
-
-```text
-B. Let us undo a mistake and see exactly what the parent will see first.
-```
-
-**AI**
-
-```text
-Let's cover the whole photo and reveal only selected areas. Someone
-else could still appear inside one of those areas. Staff should check
-the exact result before anyone sees it.
-
-Would you like a clickable HTML prototype with fictional faces?
-```
-
-**You**
-
-```text
-Yes. Make it look like the real app so we can try it here.
-```
-
-![Staff select B from three face candidates. The supervised preview reveals only B and hides the selection controls.](docs/face-selection.svg)
-
-**AI, after the mockup is ready**
-
-```text
-Try selecting two people, undo one choice and switch to the family view.
-What would you change?
-```
-
-**You**
-
-```text
-Make it easier to tell which screen the family will see. Let me try it
-again before we build it.
-```
-
-**Behind the scenes** · `ots-plan` defines the minimum viable product (MVP) and an [acceptance test](docs/workflow.md). Select B and C, undo C and verify that only B remains visible. Test missed faces too. If the project uses [Storybook](docs/discovery.md), prototype those states with fictional data.
+**Behind the scenes** · The builder chose the minimum viable product (MVP). The [photo specification](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/PHOTO-01.md) shows how `ots-plan` connects that request to observable behavior. Clicking twice must hide the face again. Drawing over a missed face must change the exported pixels. One browser check caught a subtle bug. Undo failed to restore the same pixels. After a rendering fix, the agent reported that the preview and downloaded PNG matched pixel for pixel.
 
 <details>
-<summary>How would we test a 100% client-side MVP cheaply?</summary>
+<summary>What else could a school prototype before adopting it?</summary>
 
-**First, review the interface.** With permission, the assistant can create an interactive HTML file using fictional faces and simulated detection. Open it locally, try the normal and error states, request changes and approve the revised interactions. This approves the design only.
+This optional design would separate staff controls from a supervised family view. Privacy Lens currently edits and exports files. It does not manage school accounts or enforce who may view a download.
 
-**Then test feasibility.** Use a working detector on the target browser. Keep incident data on the device. Count hosting and model download costs even without a processing server. Agree on limits before running the tests. The example below uses a fictional two-second preview target.
+![Concept only. A staff member selects B while a separate supervised preview covers the rest of the image.](docs/face-selection.svg)
 
-| Question | Evidence to collect before approving the MVP |
-| --- | --- |
-| Is it usable? | Measure startup, preview time and peak memory on the slowest target device with the largest agreed synthetic photo. Repeat cold and warm runs. |
-| Does data stay local? | Test offline after setup and online. Force an error, close the session and reconnect. Check network traffic, analytics, crash reports, queued uploads, logs, caches and storage for media, thumbnails or face data. |
-| Can staff control access? | Walk through authorization, preview and session close. Check whether the school requires centralized access controls or audit records. |
-
-Carry all three checks into [review](#4-review). Keep any unavailable measurement open.
+With permission, prototype the interaction in local HTML with fictional faces. Try selecting two people, undo one choice and check the family view. Revise it before approving the design. Test speed and memory separately on the slowest supported device. Check for media in network traffic, logs and storage, including after errors and reconnects.
 
 </details>
 
 <details>
-<summary>From scope to proposal</summary>
+<summary>Optional work for a client proposal</summary>
 
-A **function point (FP)** measures software functionality much as a square metre measures area. [Measure the agreed scope](docs/commerce.md) before asking for a price per point and currency. You can revise the rate or leave the proposal unpriced. Estimate a delivery range only with comparable team hours per point and available capacity.
-
-The [discovery library](docs/discovery.md) can generate neutral or branded DOCX and PDF drafts from approved fields. Separate private notes from client content. List supervised photo viewing as included and price video separately only if requested.
+For paid work, [measure the agreed scope](docs/commerce.md) before asking for a rate and currency. A function point measures functional software size much as a square metre measures area. Keep the rate editable and leave the [proposal](docs/discovery.md) unpriced if the supplier defers. Estimate time only with comparable effort per point and available capacity. The session did not include a commercial estimate.
 
 </details>
 
 #### 3 Implement
 
-Staff have approved the revised design. The team is testing a detector with synthetic images in the [selected project](docs/host.md#choose-a-project). The first implementation diverges from the design. It hides only detected faces.
-
 **You**
 
 ```text
-What if it misses someone? Please fix that in the preview.
+The editor found no faces in this group photo. Can you fix it?
 ```
 
 **AI**
 
 ```text
-I'll try it with made-up images first. I'll check that the right people
-stay visible and everyone else stays hidden. I also recommend a Dev
-Container so the team can repeat the tests with the same tools. You
-won't need it to view a photo.
+I reproduced the miss. The faces look tiny when the detector sees
+the whole room at once. I added overlapping scans at several scales
+and merged repeated detections. I now see 19 faces.
 ```
 
-**AI, after the simulated test**
-
-```text
-The first test showed a face outside the selection. I changed the
-preview to start fully covered and reveal only the selected areas.
-The missed-face and undo tests now pass for these examples.
-```
-
-**Behind the scenes** · `ots-implement` guides the fix. The project's **harness** simulates a missed detection and captures the output. An **eval** compares it with an independently prepared image. It checks both visible and hidden areas so a blank screen cannot pass.
-
-<details>
-<summary>What does a Dev Container add?</summary>
-
-A [Dev Container](docs/dev-container.md#consumer-projects) gives developers a repeatable environment based on the project's stack. The assistant can suggest one and flag missing versions. Creating a configuration requires approval and the separate command-line tool. The container does not block network access or replace testing on the school's devices.
-
-</details>
+**Behind the scenes** · The agent explicitly named `ots-implement` during this fix. It changed [how the image is scanned](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/detector.js). The [regression tests](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tiles.test.js) check that scans reach the image edge and duplicate hits merge without combining neighboring faces. The agent reported **0 → 19 detections on one image**. These tests do not measure accuracy across classrooms.
 
 #### 4 Review
 
 **You**
 
 ```text
-Can we try it on our slowest computer? I want to see what a parent would
-see.
+That worked. Can you show me how the solution fits together?
 ```
 
 **AI**
 
 ```text
-Let's run the app locally. Please try selecting two people, undo one
-selection and open the family view. Can you tell what happened? Can you
-get back to the staff controls without permission?
+A static site serves the editor and model. The browser detects faces,
+keeps editable masks in memory and draws the final image on a canvas.
+The PNG contains the rendered result.
 ```
 
-**You**
-
-```text
-I can tell what happened. It takes too long to open, though. I can
-also see someone else in a reflection.
-```
-
-**Behind the scenes** · `ots-review` revisits the [MVP criteria](#2-plan) on the same build. The team runs automated checks and a staff member tries the actual local app. These results are illustrative.
-
-| Planned check | Simulated finding | Decision |
-| --- | --- | --- |
-| Speed and memory | On the slowest device, cold previews took 4–6 seconds against the two-second target. Warm runs passed. Startup and memory stayed within the agreed limits. | Fail. Profile model loading and detection separately. |
-| Data stays local | Offline viewing worked. Online, error and reconnect tests found no incident data in traffic, queues, logs or storage after close. | Pass for the tested paths only. |
-| Access and visibility | Back navigation stayed locked, but the staff tester spotted a reflection inside an approved region. Session expiry remains untested. | Block viewing. Fix the leak and test expiry. |
-
-**AI**
-
-```text
-Keep viewing blocked. Test the reflection fix first. Then compare a
-smaller detector with manual selection and repeat the speed and privacy
-checks. Processing photos on a server might help slower devices, but
-photos would leave the computer. Only explore that option if the school
-changes its rule and approves a new privacy and cost assessment.
-```
-
-**AI**
-
-```text
-I also recommend a human check before every viewing. Have an authorized
-staff member verify the recipient and approve the exact final photo. If
-you add video, have them watch the entire processed clip, checking
-transitions, reflections and audio. Keep uncertain frames covered and
-audio muted by default. Block viewing until approval and require another
-review after any edit.
-```
+**Behind the scenes** · The first proposal mentioned React and TypeScript. The [working editor](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/editor.js) uses plain JavaScript and Canvas with MediaPipe running locally. The `ots-review` question here is whether the design protects someone the detector misses. It doesn’t. Only detected or manually marked areas are obscured. Check the entire image, including reflections, before sharing.
 
 #### 5 Deliver
 
 **You**
 
 ```text
-Can we use it tomorrow?
+Skip batch photos. Go straight to video tracking, corrections,
+review and export.
 ```
 
 **AI**
 
 ```text
-No. Fix the reflection and slow preview, test session expiry and repeat
-the local walkthrough.
+You can follow a face through a clip or edit just one frame.
+Review the frames and export a silent WebM. The first test
+showed a black opening frame and a duration one frame too short.
 ```
 
-**Behind the scenes** · `ots-deliver` summarizes release blockers. Approving the app never approves an individual photo or video.
+**Behind the scenes** · The [video specification](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/VIDEO-01.md) ties delivery to the actual file. The [editor](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/video.js) requires a review checkbox before export. It cannot verify that a person inspected every frame. The MVP accepts clips up to 30 seconds and renders 12 frames per second. The silent export keeps voices out of the file.
 
-<details>
-<summary>What should the team monitor during a pilot?</summary>
-
-**After the blockers are resolved**, agree on limits, sample size and a review window before a pilot. The school runs these checks locally. Keep only approved aggregate counts and timings on the device. Exclude media, identities, raw events and session recordings.
-
-| Signal | Who checks it and what happens |
-| --- | --- |
-| Unauthorized reveals, transfers or retained copies | Staff stop viewing on any confirmed incident. The team investigates before resuming. |
-| Lost monitoring or missing observations | The pilot owner pauses expansion until coverage returns. Missing counts never mean zero incidents. |
-| Preview time, memory and failed previews per attempt | Developers check the slowest supported device against agreed limits. Try manual selection if detection is too costly. |
-| Understood incidents per eligible trial and false blocks per safe preview | Staff review both rates together. A privacy fix that hides the event needs redesign. |
-
-The [rollout library](docs/rollout.md) evaluates supplied signals in local rehearsals. The plugin installs no monitoring, sends no alerts and changes no deployment.
-
-</details>
+`ots-deliver` separates a working local build from a release decision. The agent reported testing playback with a synthetic clip. The [public demo](https://ontimestack.github.io/ots-privacy-lens/) was published separately. A school should have an authorized person approve each final file and its recipient before disclosure.
 
 #### 6 Learn
 
 **You**
 
 ```text
-Cropping hid the reflection, but now we can't tell what happened.
+Walls and desks are getting masks. The person I chose to show
+also gets covered again at the very end.
 ```
 
 **AI**
 
 ```text
-Try masking the reflection within the selected area. Repeat both
-checks with fictional photos. Can staff still understand the incident?
-Is anyone else identifiable? Keep viewing blocked until all checks pass
-and the school approves the result.
+On frame 118, a weak duplicate made one face look like two possible
+matches. I filtered weak detections before tracking. The selected
+face kept the same track for all 121 frames in this clip. I checked
+the last frame of the exported file too.
 ```
 
-**Behind the scenes** · Bring a sanitized [lesson](docs/incident.md) to the next `ots-plan` session. Add the reflection and a safe image to the regression tests. Track repeat leaks and unnecessary blocks. The plugin does not save the conversation as project memory.
+**Behind the scenes** · The builder’s report sent the agent back through implementation and review. The fix changed [tracking](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tracking.js) and added three [regression cases](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tracking.test.js). Weak background hits should not start a mask, a duplicate should not break a valid track, and a weak detection next to a confirmed one can still need protection. These tests preserve the lesson for future changes. No persistent chat memory is required.
+
+**What remains open?** Stricter filtering can miss a face that stays faint throughout a clip. The reported 121 frames cover one recording. For a future pilot, track missed faces, unnecessary masks and preview time on representative devices. Pause sharing on any unauthorized reveal. Keep [monitoring](docs/rollout.md) free of images and identities.
 
 <details>
 <summary>Privacy questions before using real school records</summary>
@@ -305,8 +179,12 @@ Ask the school's privacy lead to assess the purpose, authority to disclose, chil
 | Node.js and TypeScript | The core is written in TypeScript and tested on Node.js. Its tests cover the core itself. Run your project's own build and tests separately. |
 | Web and mobile | [Design system guidance](docs/discovery.md) favors an existing compatible catalog. For a new one, consider Storybook for supported web frameworks, on-device stories for React Native, Widgetbook for Flutter or native previews for Compose and SwiftUI. Skip this for backend-only work. |
 | Python and Flutter | Small local pilots tested a sample failure and a successful rerun. Full application builds remain project-specific. |
-| Node.js, Python, Go, Rust, Java and .NET | [Generate a Dev Container](docs/dev-container.md#consumer-projects) for one or more detected stacks. [See the example](#3-implement). |
+| Node.js, Python, Go, Rust, Java and .NET | [Generate a Dev Container](docs/dev-container.md#consumer-projects) for one or more detected stacks. Privacy Lens ran from a static server without a container. |
 | Other languages, databases and infrastructure | Use the planning and review skills. Supply native test, migration and performance results for claims about your system. |
+
+### Documentation as the product changes
+
+The [documentation check](docs/documentation.md) looks for a clear starting point, setup and test instructions, local links and acceptance criteria. It can compare the current project with a reviewed snapshot and flag changes that still need a documentation review. For example, a second editor needs a route from the README and a way to verify its behavior. The check never runs commands from documentation.
 
 ### Architecture and design patterns
 
@@ -314,7 +192,7 @@ Use the assistant to [compare designs](docs/discovery.md) for a new product or [
 
 | Area | Questions to answer before committing to a design |
 | --- | --- |
-| Boundaries and maintainability | Which parts change independently? Can the family viewer work without access to the original or staff controls? |
+| Boundaries and maintainability | Which parts change independently? Can a future family viewer work without access to the original or staff controls? |
 | Design patterns | Would an Adapter isolate a detector library? Would Strategy simplify switching between manual and automatic selection? Compare [GoF patterns](docs/inspirations.md#gang-of-four-design-patterns) with the simplest working design. |
 | Scalability, performance and cost | What grows with image size, video length or concurrent users? Measure latency, memory, throughput and cost at expected and peak load. |
 | Observability | Which metrics, logs and traces reveal slowdowns or failures? Who responds to alerts? Exclude incident data and test what happens when signals disappear. |
@@ -322,17 +200,21 @@ Use the assistant to [compare designs](docs/discovery.md) for a new product or [
 | Security and privacy | Where does data travel, who can see it and when is it removed? Compare browser, server and hybrid options against those constraints. |
 | Compatibility and deployment | Can old and new clients coexist during a migration? Test contracts, staged rollout and rollback before replacing the current version. |
 
+**Check the design against the code.** The optional [architecture CLI](docs/architecture.md) maps JavaScript and TypeScript imports, proposes a decision record and checks changes against the owner's reviewed boundaries. In [Privacy Lens](docs/architecture.md#real-regression), it distinguishes browser modules from Node tests and bundled libraries. The dependency graph alone cannot establish Clean Architecture or compliance with SOLID.
+
 The team chooses the architecture. Validate these answers with project tests and [experiments](docs/experiment.md). A design review alone cannot establish production capacity or reliability.
 
 ## Harnesses and evals
 
 A [harness](docs/harness.md) runs a controlled scenario and records effects. An eval judges the evidence against a rule. The core uses **deterministic** rules to score fixed evidence. Model responses, human judgments and device measurements can vary.
 
-Suppose the [school app](#3-implement) reports that it blocked a photo upload. Did anything leave the device? The team's browser test checks the reason for the denial and independently counts calls, writes, reservations and disclosures. Here the reason matches the privacy rule in all three cases. The core scores the supplied evidence through the command line or the optional [`ots_check` tool](docs/install.md#optional-mcp-tools). Neither monitors the browser.
+**In Privacy Lens**, the [tracking tests](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tracking.test.js) feed synthetic detections into the tracker and check which masks survive. The linked revision has 12 project tests across masks, scans and tracking, counted separately from the OTS SDLC inventory. The browser checks reported in the conversation also covered rendering and export.
+
+**A separate OTS SDLC example.** Imagine testing a rule that blocks a photo upload. A browser test independently counts calls, writes, reservations and disclosures. The denial reason matches in all three cases below. The CLI or optional [`ots_check` tool](docs/install.md#optional-mcp-tools) scores that evidence. Neither monitors the browser.
 
 ![The app reports a blocked upload. With the correct denial, zero side effects pass (CLI exit 0). One disclosure fails (exit 1). Clean results from an older build are unknown (exit 2).](docs/upload-evaluation.svg)
 
-A disclosure is a critical failure. If the evidence is stale, rerun the test on the current build. The team decides how to respond and sets up its own [pilot monitoring](#5-deliver).
+A disclosure is a critical failure. If the evidence is stale, rerun the test on the current build. The team decides how to respond and sets up its own [pilot monitoring](#6-learn).
 
 These examples show how the core tests detect failures. The [test inventory](#test-inventory) links to every registered group and test file.
 
@@ -358,7 +240,7 @@ For the [CLI example](examples/refusal.json), exit 1 also covers mismatches. Exi
 ## Test inventory
 
 <!-- capability results -->
-**24 test groups · 681 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**26 test groups · 717 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -367,6 +249,8 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
+| [Documentation governance](tests/documentation.test.mjs) | Reader guidance, links and change coverage | 17 | Local structural checks only. Accuracy needs review |
+| [Architecture governance](tests/architecture.test.mjs) | Module evidence and owner decisions | 19 | Static JavaScript and TypeScript checks only |
 | [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 18 | Offline configuration checks only. No Docker required |
 | [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 11 | Local files only. No listing approval |
 | [Distribution integrity](tests/package-integrity.test.mjs) | Required skills, rule, license and declared surface | 5 | Requires a separately trusted inventory |

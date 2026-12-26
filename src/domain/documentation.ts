@@ -1,0 +1,237 @@
+import { z } from "zod";
+
+const file = z
+  .string()
+  .max(200)
+  .regex(/^[\w@][\w@.+-]*(?:\/[\w@][\w@.+-]*)*$/);
+const digest = z.string().regex(/^[a-f0-9]{64}$/);
+export const documentationSchema = z.strictObject({
+  version: z.literal(1),
+  files: z
+    .array(
+      z.strictObject({
+        path: file,
+        digest,
+        kind: z.enum(["document", "source", "test", "page", "manifest"]),
+      }),
+    )
+    .min(1)
+    .max(512),
+});
+export type DocSnapshot = z.infer<typeof documentationSchema>;
+const appPage = /^[^/]+\.html?$/i;
+const testPath =
+  /\.(test|spec)\.[^.]+$|(^|\/)(__tests__|tests?)\/|(^|\/)test_[^/]+\.py$/i;
+export function kind(
+  path: string,
+): DocSnapshot["files"][number]["kind"] | undefined {
+  if (/\.md$/i.test(path)) return "document";
+  if (/^(assets|vendor)\//.test(path)) return;
+  if (appPage.test(path)) return "page";
+  if (
+    /^(package\.json|pyproject\.toml|go\.mod|Cargo\.toml|pom\.xml|Dockerfile|pubspec\.yaml|Makefile)$/.test(
+      path,
+    )
+  )
+    return "manifest";
+  if (
+    /\.(?:[cm]?[jt]sx?|css|py|java|go|rs|dart|rb|swift|cs|php|kt|vue|svelte)$/i.test(
+      path,
+    )
+  )
+    return testPath.test(path) ? "test" : "source";
+}
+export type Page = {
+  title: boolean;
+  intro: boolean;
+  headings: string[];
+  prose: string;
+  code: string[];
+  targets: string[];
+  routes: string[];
+  scenarios: number;
+  diagram: boolean;
+};
+export type DocFinding = { rule: string; path: string };
+export type DocumentationEvidence = {
+  snapshot: DocSnapshot;
+  pages: Map<string, Page>;
+  mediaInput: boolean;
+  findings: DocFinding[];
+};
+const root = "README.md";
+const testCommand =
+  /^(?:(?:npm|pnpm|yarn|bun)(?: run)? (?:test|verify|check)|node .*--test|node --test|python3? -m (?:pytest|unittest)|pytest|go test|cargo test|dotnet test|flutter test|mvn test|(?:npx )?(?:vitest|jest)|rspec|phpunit|make (?:test|check)|(?:\.\/)?gradlew test)\b/;
+const spec = /(?:^|\/)[A-Z][A-Z0-9_-]*-\d+\.md$/;
+export function auditDocumentation(
+  evidence: DocumentationEvidence,
+  previous?: unknown,
+) {
+  const { snapshot, pages, mediaInput } = evidence;
+  const findings = [...evidence.findings];
+  const add = (rule: string, path = root) => findings.push({ rule, path });
+  const readme = pages.get(root);
+  const files = snapshot.files;
+  const apps = files.filter((f) => f.kind === "page");
+  const tests = files.some((f) => f.kind === "test");
+  const software = files.some((f) => f.kind !== "document");
+  const reachable = new Set<string>([root]);
+  for (const path of reachable) {
+    for (const link of pages.get(path)?.targets ?? [])
+      if (pages.has(link)) reachable.add(link);
+  }
+  const guides = [...reachable].flatMap((p) => pages.get(p) ?? []);
+  if (!readme) add("missing-readme");
+  else {
+    if (!readme.title) add("project-title");
+    if (!readme.intro) add("purpose-before-setup");
+    const has = (pattern: RegExp) =>
+      guides.some((g) => g.headings.some((h) => pattern.test(h)));
+    const usage =
+      /\b(usage|using|quick ?start|get(?:ting)? started|examples?|workflow|try|how to use|choose|edit)\b/i;
+    if (software && !readme.headings.some((h) => usage.test(h)))
+      add("first-use");
+    if (
+      software &&
+      !has(
+        /\b(install\w*|setup|run|start|getting started|quick ?start|build)\b/i,
+      )
+    )
+      add("setup");
+    if (
+      software &&
+      !guides.some((g) => g.code.some((s) => !testCommand.test(s)))
+    )
+      add("runnable-example");
+    if (
+      tests &&
+      (!has(/\b(tests?|testing|verify|verification|checks)\b/i) ||
+        !guides.some((g) => g.code.some((c) => testCommand.test(c))))
+    )
+      add("verification-command");
+    if (files.filter((f) => f.kind === "source").length >= 2) {
+      if (!has(/\b(architecture|how it works|system boundary|design)\b/i))
+        add("architecture");
+      if (
+        !has(
+          /\b(source map|layout|modules|structure|components|project map)\b/i,
+        )
+      )
+        add("project-layout");
+    }
+    if (
+      apps.length &&
+      !/\b(limit\w*|support\w*|require\w*|maximum|up to)\b/i.test(readme.prose)
+    )
+      add("browser-limits");
+    if (
+      mediaInput &&
+      !readme.headings.some((h) =>
+        /\b(privacy|data handling|data flow)\b/i.test(h),
+      )
+    )
+      add("file-privacy");
+    for (const { path } of apps) {
+      if (
+        !readme.routes.some(
+          (route) => route === path || route.endsWith("/" + path),
+        )
+      )
+        add("entry-point", path);
+    }
+    for (const [path, page] of pages) {
+      if (!spec.test(path)) continue;
+      if (!reachable.has(path)) add("unlinked-spec", path);
+      if (!page.scenarios) add("acceptance-scenarios", path);
+      if (
+        tests &&
+        apps.length &&
+        (!page.headings.some((h) =>
+          /\b(automated|unit|integration)\b/i.test(h),
+        ) ||
+          !page.headings.some((h) => /\b(browser|manual|human)\b/i.test(h)))
+      )
+        add("separate-browser-checks", path);
+      if (
+        !page.headings.some((h) =>
+          /\b(tests?|checks|verification|validation)\b/i.test(h),
+        )
+      )
+        add("verification-method", path);
+    }
+  }
+  const changed: string[] = [],
+    pending: string[] = [];
+  let unknown = false;
+  if (previous !== undefined) {
+    const parsed = documentationSchema.safeParse(previous);
+    if (
+      !parsed.success ||
+      parsed.data.files.some((f) => kind(f.path) !== f.kind) ||
+      new Set(parsed.data.files.map((f) => f.path)).size !==
+        parsed.data.files.length ||
+      !parsed.data.files.some((f) => f.path === root && f.kind === "document")
+    ) {
+      return {
+        verdict: "unknown",
+        reason: "invalid-reference",
+        authorized: false,
+      };
+    }
+    const before = new Map(parsed.data.files.map((f) => [f.path, f]));
+    const after = new Map(files.map((f) => [f.path, f]));
+    const edited = new Set(
+      files
+        .filter(
+          (f) =>
+            f.kind === "document" &&
+            reachable.has(f.path) &&
+            f.digest !== before.get(f.path)?.digest,
+        )
+        .map((f) => f.path),
+    );
+    for (const path of new Set([...before.keys(), ...after.keys()])) {
+      const old = before.get(path),
+        current = after.get(path);
+      if (old?.kind === current?.kind && old?.digest === current?.digest)
+        continue;
+      const kind = (current ?? old)!.kind;
+      if (kind === "document") continue;
+      changed.push(path);
+      const mapped = guides.some((g) => g.targets.includes(path));
+      const related = [...edited].some((p) => {
+        const page = pages.get(p)!;
+        if (kind === "page") return p === root;
+        if (mapped) return page.targets.includes(path);
+        if (kind === "test")
+          return (
+            page.targets.includes(path) ||
+            page.headings.some((h) =>
+              /\b(tests?|testing|verify|checks)\b/i.test(h),
+            )
+          );
+        return page.targets.includes(path) || p === root;
+      });
+      if (!related) pending.push(path);
+    }
+    unknown = pending.length > 0;
+  }
+  return {
+    verdict: findings.length ? "fail" : unknown ? "unknown" : "pass",
+    authorized: false,
+    scope: "documentation-structure",
+    findings,
+    changed,
+    pending,
+    coverage: {
+      documents: pages.size,
+      diagrams: guides.filter((p) => p.diagram).length,
+      entryPoints: apps.length,
+      specifications: [...pages.keys()].filter((p) => spec.test(p)).length,
+    },
+    review: [
+      "Check task accuracy, audience and release claims.",
+      "Verify commands and diagrams separately. A document edit alone cannot prove accuracy.",
+    ],
+  };
+}

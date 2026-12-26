@@ -1,6 +1,6 @@
 # Install and try OTS SDLC
 
-The Claude Directory plugin provides five skills for guided work in your editor. It includes no MCP server or automatic checks. You can try the [school example](../README.md#1-discover) without opening a project, building the core or starting a server.
+The Claude Directory plugin provides five skills for guided work in your editor. It includes no MCP server or automatic checks. You can try the [discovery step](../README.md#1-discover) without opening a project, building the core or starting a server. To use the finished example directly, open [Privacy Lens](https://ontimestack.github.io/ots-privacy-lens/) with synthetic media.
 
 ## Install in Claude Code
 
@@ -20,7 +20,7 @@ Start a new session. This command describes the five skills. It does not verify 
 
 ## Try your first request
 
-Paste this fictional request in chat.
+Try this planning prompt based on the Privacy Lens case. The reply will vary.
 
 ```text
 We need to show a parent a photo of a school incident. Only children

@@ -37,16 +37,17 @@
     "build": "tsc -p tsconfig.json",
     "schemas": "node scripts/schemas.mjs",
     "test": "node scripts/check.mjs",
-    "verify": "npm run build && node scripts/schemas.mjs --check && node scripts/check-marketplace.mjs && npm test"
+    "verify": "npm run build && node dist/cli.js documentation && node scripts/schemas.mjs --check && node scripts/check-marketplace.mjs && npm test"
   },
   "dependencies": {
+    "marked": "17.0.6",
+    "typescript": "5.9.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.13.3",
     "esbuild": "0.28.2",
-    "prettier": "3.8.3",
-    "typescript": "5.9.3"
+    "prettier": "3.8.3"
   },
   "license": "MIT"
 }
