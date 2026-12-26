@@ -25,7 +25,9 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .nvmrc
-      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Populate the locked package cache
+        shell: bash
+        run: npm ci --cache "$RUNNER_TEMP/ots-npm-cache" --ignore-scripts --no-audit --no-fund
       - run: npm run build
       - name: Install and probe the exact local package
         id: inventory
@@ -36,9 +38,13 @@ jobs:
           [[ "$archive" =~ ^ots-sdlc-[0-9a-z.-]+\.tgz$ ]]
           node -e "const fs=require('node:fs'); console.log(require('node:crypto').createHash('sha256').update(fs.readFileSync(process.argv[1])).digest('hex'))" "$archive"
           # Reuse the integrity-checked tarballs from npm ci without registry lookups.
-          target="$(mktemp -d)"
+          target="$(mktemp -d)/ots-sdlc"
+          mkdir "$target"
           cp package.json package-lock.json "$target/"
-          npm ci --prefix "$target" --offline --omit=dev --ignore-scripts --no-audit --no-fund
+          (
+            cd "$target"
+            npm ci --cache "$RUNNER_TEMP/ots-npm-cache" --offline --omit=dev --ignore-scripts --no-audit --no-fund
+          )
           mkdir "$target/node_modules/ots-sdlc"
           tar -xzf "$archive" -C "$target/node_modules/ots-sdlc" --strip-components=1
           cd "$target/node_modules/ots-sdlc"

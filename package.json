@@ -25,6 +25,8 @@
     "examples",
     "NOTICE.md",
     "docs",
+    "src/domain/publication.ts",
+    "plugins/claude/README.md",
     "tests/*.mjs",
     "tests/*.py",
     "tests/*.json",
