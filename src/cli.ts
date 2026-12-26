@@ -33,6 +33,18 @@ async function readReference(expected?: string) {
 }
 
 async function main() {
+  if (process.argv[2] === "operations" && process.argv.length === 3) {
+    const { operations } = await import("./domain/operations.js");
+    const report = operations(await readReference());
+    console.log(JSON.stringify(report));
+    if (
+      ("hold" in report && report.hold) ||
+      ("pass" in report && !report.pass) ||
+      ("suggestion" in report && !report.suggestion)
+    )
+      process.exitCode = 2;
+    return true;
+  }
   if (process.argv[2] === "checkpoint" && process.argv.length === 4) {
     const { checkpoint, operationSchema } =
       await import("./adapters/checkpoint.js");

@@ -16,7 +16,7 @@ In a disposable directory, place the verified core tarball beside the matching s
 ```sh
 npm ci --offline --omit=dev --ignore-scripts --no-audit --no-fund
 mkdir core
-tar -xzf ots-sdlc-0.2.0-rc.10.tgz -C core --strip-components=1
+tar -xzf ots-sdlc-0.2.0-rc.11.tgz -C core --strip-components=1
 node core/dist/cli.js check < core/examples/refusal.json
 ```
 

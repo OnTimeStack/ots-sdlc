@@ -1,0 +1,38 @@
+{
+  "policy": {
+    "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "now": 200000,
+    "maxErrorBps": 100,
+    "p95": 200,
+    "minRequests": 1
+  },
+  "families": [
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "signals": [
+    {
+      "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "family": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "at": 199999,
+      "event": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "kind": "trace",
+      "ms": 300
+    },
+    {
+      "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "family": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "at": 199999,
+      "event": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "kind": "metric",
+      "error": false
+    },
+    {
+      "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "family": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "at": 199999,
+      "event": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "kind": "log",
+      "security": false
+    }
+  ]
+}

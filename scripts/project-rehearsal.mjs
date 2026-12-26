@@ -30,7 +30,7 @@ const commands = {
   csharp: "dotnet test",
   c: "ctest",
   cpp: "ctest",
-  sql: "sqlite3 :memory: < model_test.sql",
+  sql: "sqlite3 -batch -bail :memory: -cmd '.read model.sql' < model_test.sql",
   terraform: "terraform test",
   mql5: "terminal64.exe /config:tester.ini",
 };
@@ -98,9 +98,14 @@ export async function withProject(profile, visit) {
           (profile === "js-ts"
             ? "Open http://localhost:8000/index.html.\n"
             : "") +
-          "## Architecture\n\n```mermaid\nflowchart LR\n Input-->Policy\n```\n## Layout\nThe model implements the boundary policy.\n## Tests\nExample command for a configured " +
-          profile +
-          " harness. The host runs standalone probes separately.\n\n    " +
+          "## Architecture\n\n```mermaid\nflowchart LR\n Input-->Policy\n```\n## Layout\nThe model implements the boundary policy.\n## Tests\n" +
+          (profile === "sql"
+            ? "Run from the sample directory with SQLite. The schema loads before the checks. Both positional and named inserts still target seats(n). Read the active flag from seat_status. The migration adds views only.\n\n    "
+            : "The following framework command requires a configured " +
+              profile +
+              " harness. The small sample uses the built engine from its root instead. Run node scripts/probe-fixtures.mjs --native " +
+              profile +
+              ". For MQL5, the portable result leaves native execution pending until separately supervised.\n\n    ") +
           commands[profile] +
           "\n",
       );
@@ -131,7 +136,7 @@ export async function withProject(profile, visit) {
       const prepared = run(base, cli, "auto", "prepare", "--write", "--ci");
       if (
         prepared.devcontainer?.status !== "generated" ||
-        prepared.artifacts?.written.length !== 3 ||
+        prepared.artifacts?.written.length !== 7 ||
         !prepared.ci?.pass
       )
         throw Error(
@@ -177,7 +182,7 @@ export async function withProject(profile, visit) {
         );
       return await visit({
         target,
-        architecture: (root) => run(root,cli,"architecture"),
+        architecture: (root) => run(root, cli, "architecture"),
         documentation: () => run(target, cli, "documentation"),
         testCommand: commands[profile],
         selection: reference.selection,

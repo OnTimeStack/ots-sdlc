@@ -173,20 +173,35 @@ export function fixture(profile) {
     },
     sql: {
       "model.sql":
-        "CREATE TABLE seats (n INTEGER NOT NULL);\nALTER TABLE seats ADD COLUMN active INTEGER DEFAULT 1;\nCREATE VIEW decisions AS SELECT n, n >= 0 AND n <= " +
+        "CREATE TABLE seats (n INTEGER NOT NULL);\n" +
+        "CREATE VIEW seat_status AS SELECT n, 1 AS active FROM seats;\n" +
+        "CREATE VIEW decisions AS SELECT n, n >= 0 AND n <= " +
         limit +
-        " AS allowed FROM seats;",
+        " AS allowed FROM seat_status;",
       "model_test.sql":
-        "BEGIN;\nCREATE TABLE checks (ok INTEGER NOT NULL CHECK (ok=1));\n" +
+        "BEGIN;\n" +
+        "CREATE TEMP TABLE checks (scenario TEXT PRIMARY KEY, ok INTEGER NOT NULL, " +
+        "CONSTRAINT boundary_matches CHECK (scenario <> 'boundary' OR ok = 1), " +
+        "CONSTRAINT other_matches CHECK (scenario = 'boundary' OR ok = 1));\n" +
         lines(
-          (n, b) =>
-            "DELETE FROM seats;\nINSERT INTO seats(n) VALUES (" +
+          (n, b, id) =>
+            "DELETE FROM seats;\nINSERT INTO seats" +
+            (id === "boundary" ? "" : "(n)") +
+            " VALUES (" +
             n +
-            ");\nINSERT INTO checks VALUES ((SELECT allowed FROM decisions) = " +
+            ");\nINSERT INTO checks VALUES ('" +
+            id +
+            "', (SELECT COUNT(*) = 1 AND MIN(allowed) = " +
             Number(b) +
-            ");",
+            " FROM decisions));",
         ) +
-        "\nROLLBACK;\nCREATE TABLE restored(ok INTEGER CHECK (ok=1));\nINSERT INTO restored SELECT COUNT(*)=0 FROM seats;",
+        "\nCREATE TEMP TABLE complete (ok INTEGER NOT NULL CHECK (ok=1));\n" +
+        "INSERT INTO complete SELECT COUNT(*)=" +
+        cases.length +
+        " FROM checks;\n" +
+        "ROLLBACK;\nSELECT 'OTS tests passed: " +
+        cases.length +
+        "';",
     },
     terraform: {
       "model.tf":

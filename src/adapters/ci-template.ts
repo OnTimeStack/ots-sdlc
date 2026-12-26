@@ -8,11 +8,67 @@ on:
 permissions:
   contents: read
 jobs:
-  governance:
-    name: \${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'OTS SDLC governance' || 'Non-default branch' }}
+  inspection:
+    name: Trusted inspection
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      external: \${{ steps.native.outputs.external }}
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    steps:
+      - name: Check out trusted policy
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: \${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
+          path: policy
+          persist-credentials: false
+      - name: Check out proposed tree
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: \${{ github.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Restore only locked verifier dependencies
+        working-directory: policy/.github/ots-sdlc
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify candidate without running its code
+        working-directory: candidate
+        run: node ../policy/.github/ots-sdlc/adapters/ci-runner.js
+      - name: Validate PR commits and generate changelog
+        if: github.event_name == 'pull_request'
+        working-directory: candidate
+        env:
+          BASE: \${{ github.event.pull_request.base.sha }}
+          HEAD_COMMIT: \${{ github.event.pull_request.head.sha }}
+        run: node ../policy/.github/ots-sdlc/delivery.mjs "$BASE" "$HEAD_COMMIT" --summary
+      - name: Prepare merged notes and the learning checklist
+        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        working-directory: candidate
+        env:
+          BASE: \${{ github.event.before }}
+          HEAD_COMMIT: \${{ github.sha }}
+        run: node ../policy/.github/ots-sdlc/delivery.mjs "$BASE" "$HEAD_COMMIT" --after-merge
+      - name: Verify protected native results for custom or supervised profiles
+        id: native
+        env:
+          GH_TOKEN: \${{ github.token }}
+          OTS_QUALITY_APP: \${{ vars.OTS_QUALITY_APP }}
+          OTS_NATIVE_APPS: \${{ vars.OTS_NATIVE_APPS }}
+        run: node policy/.github/ots-sdlc/product-tests.mjs --inspect
+  product:
+    name: Native product tests
+    needs: inspection
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - name: Check out trusted policy
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -29,12 +85,24 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.21.0'
-      - name: Restore only locked verifier dependencies
-        working-directory: policy/.github/ots-sdlc
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Verify candidate without running its code
+      - name: Run project tests on a separate hosted worker
         working-directory: candidate
-        run: node ../policy/.github/ots-sdlc/adapters/ci-runner.js
+        env:
+          OTS_STANDALONE_PROFILES: \${{ vars.OTS_STANDALONE_PROFILES }}
+          OTS_OBSERVED_PROFILES: \${{ needs.inspection.outputs.external }}
+        run: node ../policy/.github/ots-sdlc/product-tests.mjs
+  governance:
+    name: \${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'OTS SDLC governance' || 'Non-default branch' }}
+    needs: [inspection, product]
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require both independent job results
+        env:
+          INSPECTION: \${{ needs.inspection.result }}
+          PRODUCT: \${{ needs.product.result }}
+        run: test "$INSPECTION" = success && test "$PRODUCT" = success
 `;
 export const manifest = {
   name: "ots-governance",

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { releaseNotes } from "./delivery.mjs";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { readSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -111,6 +112,7 @@ export function verifyRange({ cwd, base, head, repository, publicKey }) {
         parents.length === 1 &&
         oid.test(parent),
     );
+    releaseNotes([commit.slice(commit.indexOf("\n\n") + 2)]);
     const trailers = commit
       .slice(commit.indexOf("\n\n") + 2)
       .split("\n")

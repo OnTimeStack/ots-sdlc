@@ -26,6 +26,14 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Project engineering automation",
+    "P54",
+    "Agent instructions, delivery policy and operational decisions",
+    "P54-01",
+    "P54-02",
+    "Local checks and synthetic data only",
+  ],
+  [
     "Local installation verification",
     "P53",
     "Protect local customizations and roll back failed upgrades",
@@ -493,6 +501,7 @@ export function catalog(ids) {
           P51: "transport",
           P52: "cross-stack",
           P53: "upgrade",
+          P54: "engineering",
           P49: "campaign",
           P47: "learning",
           P46: "publication",

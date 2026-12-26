@@ -169,3 +169,10 @@ export { liveBatchSchema } from "./domain/live.js";
 export { publicationSchema } from "./domain/publication.js";
 export { regressionTarget, regressionBatch } from "./domain/regression.js";
 export { checkpoint, connectLifecycle } from "./adapters/checkpoint.js";
+export {
+  learn,
+  qualityReview,
+  qualityMatrix,
+  recommendAgent,
+  fromElastic,
+} from "./domain/operations.js";

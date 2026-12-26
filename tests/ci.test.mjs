@@ -70,7 +70,7 @@ function pair({
       "-p",
       parent,
       "-m",
-      "Example",
+      "test: validate signed fixture",
       "-m",
       "OTS-Review: " +
         task +

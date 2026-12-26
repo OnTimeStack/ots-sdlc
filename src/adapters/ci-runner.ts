@@ -1,3 +1,5 @@
+import { instructions } from "../domain/instructions.js";
+import { architectureSchema } from "../domain/architecture.js";
 import { engineeringRecord } from "../domain/conformance.js";
 import { isDeepStrictEqual } from "node:util";
 // Executed from the base checkout. The candidate is data only.
@@ -110,6 +112,18 @@ async function gate() {
   process.chdir(target);
   const docs = auditDocumentation(evidence, prior);
   const blockers: string[] = [];
+  if (graph.families.length)
+    for (const [file, body] of instructions(
+      architectureSchema.parse(adr),
+      graph.families,
+    )) {
+      if (
+        !lstatSync(file, { throwIfNoEntry: false }) ||
+        readProjectFile(file) !== body ||
+        readProjectFile(join(base, file)) !== body
+      )
+        blockers.push("agent-instruction-drift");
+    }
   if (
     !graph.families.length ||
     !isDeepStrictEqual(record("engineering"), engineeringRecord(graph.families))
