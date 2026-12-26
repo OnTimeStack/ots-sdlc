@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "be831fb381d863b4cf3d73a20a9ad2d33a1e675eaa1526017fb48560ed436f72",
+  "source": "3c30e2d32cd6d3ebb7a3e930fbc0cecf87d45bf0ae7d179f7da1745d235559af",
   "passed": [
     "P01-01",
     "P01-06",
@@ -718,9 +718,65 @@
     "P29-14",
     "P29-15",
     "P29-16",
-    "P29-17"
+    "P29-17",
+    "P30-01",
+    "P30-02",
+    "P30-03",
+    "P30-04",
+    "P30-05",
+    "P30-06",
+    "P30-07",
+    "P30-08",
+    "P30-09",
+    "P30-10",
+    "P30-11",
+    "P30-12",
+    "P30-13",
+    "P30-14",
+    "P30-15",
+    "P30-16"
   ],
   "runners": [
+    {
+      "runner": "Deterministic metrics",
+      "version": 1,
+      "input": "Per-case limits and baseline regressions",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/metrics.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P30-01",
+        "P30-02",
+        "P30-03",
+        "P30-04",
+        "P30-05",
+        "P30-06",
+        "P30-07",
+        "P30-08",
+        "P30-09",
+        "P30-10",
+        "P30-11",
+        "P30-12",
+        "P30-13",
+        "P30-14",
+        "P30-15",
+        "P30-16"
+      ],
+      "positive": "P30-01",
+      "negative": "P30-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Frozen evidence only. No model or network"
+    },
     {
       "runner": "Documentation governance",
       "version": 1,

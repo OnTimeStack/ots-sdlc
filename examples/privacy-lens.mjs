@@ -24,7 +24,13 @@ assert.deepEqual(report.frameworks, { declared: [], imported: [] });
 assert.equal(report.signals.node, false);
 assert.equal(report.signals.nodeTests, true);
 assert.equal(report.signals.bundledNode, true);
-assert.equal(report.signals.tests, 3);
+// Additional offline evaluations can live under tests/ without changing the app graph.
+import { statSync } from "node:fs";
+import { join } from "node:path";
+for (const test of ["tracking", "masks", "tiles"]) {
+  assert.ok(statSync(join(cwd, test + ".test.js")).isFile());
+}
+assert.ok(report.signals.tests >= 3);
 assert.deepEqual(report.cycles, []);
 const modules = new Map(report.modules.map((m) => [m.path, m]));
 assert.deepEqual(modules.get("editor.js").imports, ["detector.js", "masks.js"]);

@@ -26,6 +26,14 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Deterministic metrics",
+    "P30",
+    "Per-case limits and baseline regressions",
+    "P30-01",
+    "P30-02",
+    "Frozen evidence only. No model or network",
+  ],
+  [
     "Documentation governance",
     "P29",
     "Reader guidance, links and change coverage",
@@ -329,6 +337,7 @@ export function catalog(ids) {
           P27: "dev-container",
           P28: "architecture",
           P29: "documentation",
+          P30: "metrics",
           P13: "rollout",
         }[prefix] +
         ".test.mjs",
