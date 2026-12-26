@@ -17,6 +17,15 @@ A customer wants to move a reservation. If the new slot is taken, keep the old r
 | [GitHub Spec Kit](https://github.com/github/spec-kit) | Follow the requirement to its scenario, change and outcome. | [Trace cases](../tests/workflow.test.mjs) use explicit links. Missing business meaning requires review. |
 | [Superpowers](https://github.com/obra/superpowers) | Reproduce a duplicate reservation, correct it and challenge the result. | [Review cases](../tests/review.test.mjs) use frozen observations. A separate reviewer must confirm impact. |
 
+## Gang of Four design patterns
+
+Erich Gamma, Richard Helm, Ralph Johnson and John Vlissides describe Adapter and Strategy in [Design Patterns: Elements of Reusable Object-Oriented Software](https://www.informit.com/store/design-patterns-elements-of-reusable-object-oriented-9780201633610). These patterns help explain two design choices in the core.
+
+- **Adapter** translates between interfaces. The [host adapter](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/adapters/host.ts) handles incoming messages and calls shared application logic. [Host tests](../tests/host.test.mjs) check how the boundary handles invalid requests.
+- **Strategy** makes an algorithm interchangeable. The [comparison function](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/application/check.ts) is supplied as a parameter. [Core tests](../tests/core.test.mjs) challenge comparators with known outcomes, including a false success.
+
+The patterns describe the core. A project using the skills keeps its own architecture.
+
 ## Evals for AI Engineers
 
 Shreya Shankar and Hamel Husain, *Evals for AI Engineers: Systematically Measuring and Improving AI Applications*, O’Reilly, first edition, October 2026. This later inspiration informs the Analyze–Measure–Improve cycle.

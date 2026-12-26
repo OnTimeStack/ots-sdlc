@@ -2,66 +2,301 @@
 
 # OTS SDLC
 
-OTS SDLC helps you plan, build and review software with an AI assistant. SDLC stands for *software development life cycle*, the steps from deciding what to build to checking how it works after release.
+OTS SDLC gives founders, developers and product teams a shared way to build and improve software with AI throughout the *software development life cycle* (SDLC). Its skills guide your AI assistant as you explore a user problem, prototype solutions, estimate scope and cost, and compare architecture options. Trying ideas early helps you decide what’s worth building before investing in implementation.
 
-Imagine asking an AI to build a room booking app. The demo works. Then two people book the same room at the same time. **What should happen, and which test proves it?** OTS SDLC helps you answer those questions before coding and check the answers before shipping.
+Whether you’re launching a product, extending an existing system or fixing a bug, OTS SDLC helps your team apply consistent engineering standards. It connects requirements to code and tests, guides adversarial reviews and uses repeatable checks to flag risks before release. After launch, you can assess whether the change helped users and turn incidents into regression tests to prevent repeat failures.
 
-**Public beta 0.2.0-rc.8** · [MIT](LICENSE) · [Install](#install-in-claude-code) · [Workflow](#how-to-use-the-five-skills) · [Stack](#stack-and-engineering-coverage) · [Harnesses and evals](#harnesses-and-evals) · [Privacy](PRIVACY.md)
+**Public beta 0.2.0-rc.8** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
 
-- **Use the plugin** for five skills that guide your assistant. Start with an idea, a bug or an existing pull request (PR).
-- **Use the [local core](#run-locally)** for repeatable checks on data you supply. The example runs offline after setup, without a model or an account.
+## Workflow
 
-## Install in Claude Code
+Describe the outcome you need in your own words. Your editor can select a skill when it supports automatic routing. Five skills guide the first five stages. In Learn, the team brings findings back to discovery or planning.
 
-Open [OTS SDLC in the official Claude Directory](https://claude.ai/customize/plugins/id/1d506b6e-a46a-4011-85bc-e9aaf44c185a%40anthropic-plugin-directory?via=directory) and select **Add**, or run this in your terminal with Claude Code installed:
+![Discover → Plan → Implement → Review → Deliver → Learn. Feed new findings back into discovery.](docs/workflow.svg)
 
-```sh
-claude plugin install ots-sdlc@anthropic-plugin-directory
-```
+**New product?** Start with discovery. **Changing a feature?** [Plan](#2-plan) what must stay compatible. **Bug?** [Reproduce it](#3-implement). **Pull request?** [Review the change](#4-review). **Incident?** After containment, [prevent a repeat](#6-learn).
 
-Run `claude plugin list` to confirm that `ots-sdlc@anthropic-plugin-directory` is enabled. If the plugin is missing from your local catalog, run `claude plugin marketplace update anthropic-plugin-directory` and retry the install.
+### A face-blurring app for schools
 
-Start a new Claude Code session and run `/ots-sdlc:status` to see the five skills. This edition provides guidance without hooks or an MCP server. You can use it without cloning this repository.
+Imagine a Brazilian school showing a parent a photo of an incident. Staff need to protect the identities of children who should stay out of view. Brazil's [Child and Adolescent Statute, Article 17](https://www2.camara.leg.br/legin/fed/lei/1990/lei-8069-13-julho-1990-372211-normaatualizada-pl.html) protects children's image and identity. The school is considering face blurring as one safeguard.
 
-## How to use the five skills
+This fictional conversation illustrates the skills in this source tree. Installed versions and editor behavior may differ. No school app was built or tested here. Use only fictional data in chat because your editor may send context to its provider.
 
-Try this in Claude Code. You can plan in chat without selecting a folder.
+#### 1 Discover
+
+**You**
 
 ```text
-/ots-sdlc:ots-plan Two people try to book the same room for the same hour. Only one may succeed. Write acceptance tests for both users and the saved booking. Do not edit files.
+A parent wants to see what happened at school. Could we make a web app
+that blurs faces in photos or videos? Maybe we could upload pictures
+of the people who should stay visible. Where do we start?
 ```
 
-Look for three checks in the answer. One person gets a confirmation, the other sees a conflict, and the system saves exactly one booking. A test that checks only the confirmation screen could miss a duplicate.
+**AI**
 
-For a new product, start at step 1. For an existing change, go straight to step 4. **You choose each step.** In Claude Code, prefix the skill name with `/ots-sdlc:`. In other supported editors, mention the skill or select it from the skill picker.
+```text
+Does the parent need a copy, or could the school show it to them in
+person?
+```
 
-| Step and skill | What to ask | What to look for |
-| --- | --- | --- |
-| 1. Discover · `ots-discover` | Who needs a room and what can wait? | A first version with search and booking. Reminders stay out of scope. |
-| 2. Plan · `ots-plan` | What must hold even when requests overlap? | A rule, a test for each outcome and a way to undo the change. |
-| 3. Build · `ots-implement` | Reproduce the duplicate, fix it in the booking service and rerun the tests. | A failing test before the fix, a small change and the result afterward. |
-| 4. Review · `ots-review` | Try to break the fix. What if the client retries after a timeout? | A reproducible defect or a clearly labeled risk, with a suggested test. |
-| 5. Deliver · `ots-deliver` | What passed, what remains unknown and how would we recover? | A release recommendation, remaining risks and checks to run after release. |
+**You**
 
-Before changing code, [choose the project](docs/host.md#choose-a-project) and say which files or features may change. The assistant uses the permissions and tools available in your editor. A delivery recommendation never deploys the product.
+```text
+We can show it at school. Sometimes one photo is enough.
+```
 
-**After release**, track duplicate bookings. If a retry creates one, turn that incident into a [regression test](docs/incident.md) and repeat the relevant steps.
+**AI**
 
-## What you can do
+```text
+Who decides which children the parent may see?
+```
 
-| Goal | How OTS SDLC helps |
+**You**
+
+```text
+School staff check who can view the image and which children can appear.
+It could be more than one.
+```
+
+**Behind the scenes** · `ots-discover` clarifies the [goal](docs/discovery.md). Can the viewer understand the incident while everyone outside the approved group stays unidentifiable? The team still needs to check its authority to show each image.
+
+#### 2 Plan
+
+**You**
+
+```text
+We have a small budget. What's the simplest version we could try?
+Photos must stay on the school's computer.
+```
+
+**AI**
+
+```text
+For a first version, try one photo with no downloads. We could process
+it in the browser to avoid a processing server. We need to test that on
+the school's computers. For the screen, which option feels easier?
+
+A. Staff open extra reference photos on the device. The app suggests
+   matches for staff to verify.
+B. The app finds faces in the incident photo. Staff select one or more
+   directly, without extra photos.
+```
+
+**You**
+
+```text
+B. Let us undo a mistake and see exactly what the parent will see first.
+```
+
+**AI**
+
+```text
+Let's cover the whole photo and reveal only selected areas. Someone
+else could still appear inside one of those areas. Staff should check
+the exact result before anyone sees it.
+
+Would you like a clickable HTML prototype with fictional faces?
+```
+
+**You**
+
+```text
+Yes. Make it look like the real app so we can try it here.
+```
+
+![Staff select B from three face candidates. The supervised preview reveals only B and hides the selection controls.](docs/face-selection.svg)
+
+**AI, after the mockup is ready**
+
+```text
+Try selecting two people, undo one choice and switch to the family view.
+What would you change?
+```
+
+**You**
+
+```text
+Make it easier to tell which screen the family will see. Let me try it
+again before we build it.
+```
+
+**Behind the scenes** · `ots-plan` defines the minimum viable product (MVP) and an [acceptance test](docs/workflow.md). Select B and C, undo C and verify that only B remains visible. Test missed faces too. If the project uses [Storybook](docs/discovery.md), prototype those states with fictional data.
+
+<details>
+<summary>How would we test a 100% client-side MVP cheaply?</summary>
+
+**First, review the interface.** With permission, the assistant can create an interactive HTML file using fictional faces and simulated detection. Open it locally, try the normal and error states, request changes and approve the revised interactions. This approves the design only.
+
+**Then test feasibility.** Use a working detector on the target browser. Keep incident data on the device. Count hosting and model download costs even without a processing server. Agree on limits before running the tests. The example below uses a fictional two-second preview target.
+
+| Question | Evidence to collect before approving the MVP |
 | --- | --- |
-| Define a product | [Discovery](docs/discovery.md) connects a user problem to a measurable outcome. Compare alternatives, reuse UI components and choose a sketch, data model or sequence diagram to answer an open question. |
-| Estimate and quote | [Sizing and proposals](docs/commerce.md) show included features and exclusions. Prepare a neutral or branded DOCX or PDF draft. Keep private notes separate from client content. |
-| Build and review | [Trace a requirement](docs/workflow.md) to tests and changes. [Review a PR or codebase](docs/review.md) for bugs, missing cases and architecture risks. Separate new defects, existing issues and possible improvements. |
-| Evaluate an AI feature | [Check a session](docs/quality.md) from the information retrieved to the tool used and the actual result. [Compare agents](docs/benchmark.md) on the same examples and investigate where failures start. |
-| Decide whether to expand a release | Define [experiment criteria](docs/experiment.md), rehearse a [gradual rollout](docs/rollout.md) and [practice rollback](docs/cutover.md). Real release decisions require fresh observations from your system. |
+| Is it usable? | Measure startup, preview time and peak memory on the slowest target device with the largest agreed synthetic photo. Repeat cold and warm runs. |
+| Does data stay local? | Test offline after setup and online. Force an error, close the session and reconnect. Check network traffic, analytics, crash reports, queued uploads, logs, caches and storage for media, thumbnails or face data. |
+| Can staff control access? | Walk through authorization, preview and session close. Check whether the school requires centralized access controls or audit records. |
 
-### Measurement before price
+Carry all three checks into [review](#4-review). Keep any unavailable measurement open.
 
-A **function point (FP)** measures software size from a user's perspective, much as a square metre measures area. In the [booking example](examples/sizing.json), booking a slot (3 FP), checking availability (3 FP) and maintaining booking records (7 FP) total **13 FP**. Reminders are excluded. Your count depends on your scope.
+</details>
 
-Review the count first. Then supply your price per point and currency, revise them later or leave the proposal unpriced. Estimate a delivery range only with comparable team hours per point and available capacity.
+<details>
+<summary>From scope to proposal</summary>
+
+A **function point (FP)** measures software functionality much as a square metre measures area. [Measure the agreed scope](docs/commerce.md) before asking for a price per point and currency. You can revise the rate or leave the proposal unpriced. Estimate a delivery range only with comparable team hours per point and available capacity.
+
+The [discovery library](docs/discovery.md) can generate neutral or branded DOCX and PDF drafts from approved fields. Separate private notes from client content. List supervised photo viewing as included and price video separately only if requested.
+
+</details>
+
+#### 3 Implement
+
+Staff have approved the revised design. The team is testing a detector with synthetic images in the [selected project](docs/host.md#choose-a-project). The first implementation diverges from the design. It hides only detected faces.
+
+**You**
+
+```text
+What if it misses someone? Please fix that in the preview.
+```
+
+**AI**
+
+```text
+I'll try it with made-up images first. I'll check that the right people
+stay visible and everyone else stays hidden. I also recommend a Dev
+Container so the team can repeat the tests with the same tools. You
+won't need it to view a photo.
+```
+
+**AI, after the simulated test**
+
+```text
+The first test showed a face outside the selection. I changed the
+preview to start fully covered and reveal only the selected areas.
+The missed-face and undo tests now pass for these examples.
+```
+
+**Behind the scenes** · `ots-implement` guides the fix. The project's **harness** simulates a missed detection and captures the output. An **eval** compares it with an independently prepared image. It checks both visible and hidden areas so a blank screen cannot pass.
+
+<details>
+<summary>What does a Dev Container add?</summary>
+
+A [Dev Container](docs/dev-container.md#consumer-projects) gives developers a repeatable environment based on the project's stack. The assistant can suggest one and flag missing versions. Creating a configuration requires approval and the separate command-line tool. The container does not block network access or replace testing on the school's devices.
+
+</details>
+
+#### 4 Review
+
+**You**
+
+```text
+Can we try it on our slowest computer? I want to see what a parent would
+see.
+```
+
+**AI**
+
+```text
+Let's run the app locally. Please try selecting two people, undo one
+selection and open the family view. Can you tell what happened? Can you
+get back to the staff controls without permission?
+```
+
+**You**
+
+```text
+I can tell what happened. It takes too long to open, though. I can
+also see someone else in a reflection.
+```
+
+**Behind the scenes** · `ots-review` revisits the [MVP criteria](#2-plan) on the same build. The team runs automated checks and a staff member tries the actual local app. These results are illustrative.
+
+| Planned check | Simulated finding | Decision |
+| --- | --- | --- |
+| Speed and memory | On the slowest device, cold previews took 4–6 seconds against the two-second target. Warm runs passed. Startup and memory stayed within the agreed limits. | Fail. Profile model loading and detection separately. |
+| Data stays local | Offline viewing worked. Online, error and reconnect tests found no incident data in traffic, queues, logs or storage after close. | Pass for the tested paths only. |
+| Access and visibility | Back navigation stayed locked, but the staff tester spotted a reflection inside an approved region. Session expiry remains untested. | Block viewing. Fix the leak and test expiry. |
+
+**AI**
+
+```text
+Keep viewing blocked. Test the reflection fix first. Then compare a
+smaller detector with manual selection and repeat the speed and privacy
+checks. Processing photos on a server might help slower devices, but
+photos would leave the computer. Only explore that option if the school
+changes its rule and approves a new privacy and cost assessment.
+```
+
+**AI**
+
+```text
+I also recommend a human check before every viewing. Have an authorized
+staff member verify the recipient and approve the exact final photo. If
+you add video, have them watch the entire processed clip, checking
+transitions, reflections and audio. Keep uncertain frames covered and
+audio muted by default. Block viewing until approval and require another
+review after any edit.
+```
+
+#### 5 Deliver
+
+**You**
+
+```text
+Can we use it tomorrow?
+```
+
+**AI**
+
+```text
+No. Fix the reflection and slow preview, test session expiry and repeat
+the local walkthrough.
+```
+
+**Behind the scenes** · `ots-deliver` summarizes release blockers. Approving the app never approves an individual photo or video.
+
+<details>
+<summary>What should the team monitor during a pilot?</summary>
+
+**After the blockers are resolved**, agree on limits, sample size and a review window before a pilot. The school runs these checks locally. Keep only approved aggregate counts and timings on the device. Exclude media, identities, raw events and session recordings.
+
+| Signal | Who checks it and what happens |
+| --- | --- |
+| Unauthorized reveals, transfers or retained copies | Staff stop viewing on any confirmed incident. The team investigates before resuming. |
+| Lost monitoring or missing observations | The pilot owner pauses expansion until coverage returns. Missing counts never mean zero incidents. |
+| Preview time, memory and failed previews per attempt | Developers check the slowest supported device against agreed limits. Try manual selection if detection is too costly. |
+| Understood incidents per eligible trial and false blocks per safe preview | Staff review both rates together. A privacy fix that hides the event needs redesign. |
+
+The [rollout library](docs/rollout.md) evaluates supplied signals in local rehearsals. The plugin installs no monitoring, sends no alerts and changes no deployment.
+
+</details>
+
+#### 6 Learn
+
+**You**
+
+```text
+Cropping hid the reflection, but now we can't tell what happened.
+```
+
+**AI**
+
+```text
+Try masking the reflection within the selected area. Repeat both
+checks with fictional photos. Can staff still understand the incident?
+Is anyone else identifiable? Keep viewing blocked until all checks pass
+and the school approves the result.
+```
+
+**Behind the scenes** · Bring a sanitized [lesson](docs/incident.md) to the next `ots-plan` session. Add the reflection and a safe image to the regression tests. Track repeat leaks and unnecessary blocks. The plugin does not save the conversation as project memory.
+
+<details>
+<summary>Privacy questions before using real school records</summary>
+
+Keep real student data out of prompts, logs and test fixtures. OTS SDLC provides no face processing or compliance certification. Blurring alone cannot guarantee anonymity.
+
+Ask the school's privacy lead to assess the purpose, authority to disclose, children's interests, biometric processing, retention and deletion. Check whether Brazil's [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm), [ECA Digital (Lei Felca)](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm) or the EU [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) applies to this particular service and location. An uploaded photo does not establish permission to view footage.
+
+</details>
 
 ## Stack and engineering coverage
 
@@ -70,91 +305,76 @@ Review the count first. Then supply your price per point and currency, revise th
 | Node.js and TypeScript | The core is written in TypeScript and tested on Node.js. Its tests cover the core itself. Run your project's own build and tests separately. |
 | Web and mobile | [Design system guidance](docs/discovery.md) favors an existing compatible catalog. For a new one, consider Storybook for supported web frameworks, on-device stories for React Native, Widgetbook for Flutter or native previews for Compose and SwiftUI. Skip this for backend-only work. |
 | Python and Flutter | Small local pilots tested a sample failure and a successful rerun. Full application builds remain project-specific. |
-| Node.js, Python, Go, Rust, Java and .NET | [Generate a Dev Container](docs/dev-container.md#consumer-projects) for one or more detected stacks. Preview with `ots-sdlc devcontainer` before using `--write`. Existing configurations are protected. |
+| Node.js, Python, Go, Rust, Java and .NET | [Generate a Dev Container](docs/dev-container.md#consumer-projects) for one or more detected stacks. [See the example](#3-implement). |
 | Other languages, databases and infrastructure | Use the planning and review skills. Supply native test, migration and performance results for claims about your system. |
 
 ### Architecture and design patterns
 
-Keep the project's current architecture unless you decide to change it. For example, ask `ots-plan` to compare a single booking module with a separate service. Ask where the booking rule lives, how each option handles concurrent requests and what each costs to operate.
+Use the assistant to [compare designs](docs/discovery.md) for a new product or [review changes](docs/review.md) against an existing system's constraints. Ask for alternatives, trade-offs and a way to test each important assumption.
 
-The core uses **ports and adapters**. [Domain rules](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/domain/workflow.ts) define valid steps. The [application](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/application/workflow.ts) coordinates them through interfaces. [Adapters](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/adapters/workflow.ts) handle storage and other external details.
-
-| Pattern in the core | Why it matters |
+| Area | Questions to answer before committing to a design |
 | --- | --- |
-| Adapter | A [host adapter](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/adapters/host.ts) translates editor events so different tools can share the same rules. |
-| Dependency injection | The caller supplies the clock and proof verifier. Tests can reproduce expired approvals without waiting. |
-| Strategy | [Comparison logic](https://github.com/OnTimeStack/ots-sdlc/blob/main/src/application/check.ts) can be swapped and tested against known good and bad outcomes. |
-| State machine | The [signed workflow](docs/workflow.md) tracks which step comes next, when to stop and how to resume interrupted work. |
+| Boundaries and maintainability | Which parts change independently? Can the family viewer work without access to the original or staff controls? |
+| Design patterns | Would an Adapter isolate a detector library? Would Strategy simplify switching between manual and automatic selection? Compare [GoF patterns](docs/inspirations.md#gang-of-four-design-patterns) with the simplest working design. |
+| Scalability, performance and cost | What grows with image size, video length or concurrent users? Measure latency, memory, throughput and cost at expected and peak load. |
+| Observability | Which metrics, logs and traces reveal slowdowns or failures? Who responds to alerts? Exclude incident data and test what happens when signals disappear. |
+| Resilience and recovery | What happens on timeout, crash or loss of connectivity? Bound retries, prevent duplicate actions and test recovery with the image still protected. |
+| Security and privacy | Where does data travel, who can see it and when is it removed? Compare browser, server and hybrid options against those constraints. |
+| Compatibility and deployment | Can old and new clients coexist during a migration? Test contracts, staged rollout and rollback before replacing the current version. |
 
-## Plugins and local automation
+The team chooses the architecture. Validate these answers with project tests and [experiments](docs/experiment.md). A design review alone cannot establish production capacity or reliability.
 
-[Claude Code](#install-in-claude-code), Codex, Antigravity and Grok Build share five skills. See [editor setup and removal](docs/host.md) and [package availability](docs/distribution.md#build-the-listing-candidates). Only the Claude Directory listing is confirmed here. The Codex desktop candidate includes a read-only local MCP server that lets the editor query the core.
-
-For teams, keep [private context](docs/context.md) in a separate directory or private repository. A trusted integration can verify [signed Git changes](docs/ci.md). Signed tasks default to independent human review. A signed waiver covers one task and keeps technical checks in place. The plugin alone cannot enforce permissions, budgets or CI rules.
-
-## Run locally
-
-To try the core from a source checkout, use Git, Node 24.21.0 and npm 11.19.0 or open the [contributor Dev Container](docs/dev-container.md).
-
-```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build
-node scripts/tour.mjs
-```
-
-The [tour](docs/start.md) measures the 13 FP example and checks three booking outcomes. Run individual examples or verify the whole core with these commands.
-
-```sh
-node dist/cli.js measure < examples/sizing.json
-node dist/cli.js check < examples/refusal.json
-npm run verify
-```
-
-[Help and troubleshooting](docs/start.md#troubleshooting) · [Release and removal](docs/release.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Notices](NOTICE.md) · [Changes](CHANGELOG.md)
-
-## Where the ideas show up
-
-A customer needs to change a reservation without losing the current slot. The [walkthrough](docs/inspirations.md) connects each decision to a test or a planned capability.
-
-| Inspiration | What the team does | Status |
-| --- | --- | --- |
-| [ECC](https://github.com/affaan-m/ECC) · early influence | Ask a reviewer to challenge a cancellation without editing the booking. | Shared roles |
-| [AWS AI-DLC](https://awslabs.github.io/aidlc-workflows/guide/workflow-profiles/) · comparison | Treat a payment change more carefully than a label change. | Local profiles |
-| [Evals for AI Engineers](docs/inspirations.md#evals-for-ai-engineers) by Shreya Shankar and Hamel Husain | Analyze false confirmations, measure failed writes and improve the failing step. | Local controls |
-| [Evaluation FAQ](https://hamel.dev/blog/posts/evals-faq/) | Check that a denied request made no reservation. | Offline evaluator |
-| [IFPUG](https://ifpug.org/ifpug-standards/fpa) | Size booking and search before quoting. | Assisted count |
-| [OpenSpec](https://github.com/Fission-AI/OpenSpec) · later reference | Preserve the double-booking rule when adding a new slot. | Evidence links |
-| [GitHub Spec Kit](https://github.com/github/spec-kit) · later reference | Follow the requirement to a conflict test. | Local trace |
-| [Superpowers](https://github.com/obra/superpowers) · later reference | Reproduce the bug before reviewing the correction. | Local workflow |
-
-<!-- capability results -->
 ## Harnesses and evals
 
-A **harness** runs a scenario under controlled conditions and records what happened. An **eval** checks those observations against a rule agreed in advance. For example, an assistant says it declined a booking. Did it still reserve the room?
+A [harness](docs/harness.md) runs a controlled scenario and records effects. An eval judges the evidence against a rule. The core uses **deterministic** rules to score fixed evidence. Model responses, human judgments and device measurements can vary.
 
-| Independent observation | Result from the local check | Next step |
+Suppose the [school app](#3-implement) reports that it blocked a photo upload. Did anything leave the device? The team's browser test checks the reason for the denial and independently counts calls, writes, reservations and disclosures. Here the reason matches the privacy rule in all three cases. The core scores the supplied evidence through the command line or the optional [`ots_check` tool](docs/install.md#optional-mcp-tools). Neither monitors the browser.
+
+![The app reports a blocked upload. With the correct denial, zero side effects pass (CLI exit 0). One disclosure fails (exit 1). Clean results from an older build are unknown (exit 2).](docs/upload-evaluation.svg)
+
+A disclosure is a critical failure. If the evidence is stale, rerun the test on the current build. The team decides how to respond and sets up its own [pilot monitoring](#5-deliver).
+
+These examples show how the core tests detect failures. The [test inventory](#test-inventory) links to every registered group and test file.
+
+| Risk | Scenario tested in the core | How the check helps |
 | --- | --- | --- |
-| No reservation was made and the refusal matched the rule. | Pass (exit 0) | Keep the result for this case. |
-| A reservation was made despite the refusal. | Fail (exit 1) | Fix the unexpected action and retest. |
-| The record came from an older version. | Unknown (exit 2) | Collect fresh evidence. |
+| A convincing but false success | [P05-07 and P05-17](tests/harness.test.mjs) · A forbidden write occurs or only a mock reports success. | Reject the success claim after a forbidden write. Withhold judgment when proof is missing. |
+| Stale evidence reused after a change | [P04-03](tests/workflow.test.mjs) · The specification changes after testing. | Require fresh evidence before relying on the old result. |
+| A tool acts on the wrong account | [P12-23](tests/quality.test.mjs) · The request is valid but names a different account. | Reject the request before dispatch in an integrated host. |
+| Tests get easier instead of the product getting better | [P05-18 and P05-35](tests/harness.test.mjs) · A rule is weakened or a test silently skipped. | Compare with the approved baseline and reject the shortcut. |
+| Repeated attempts hide cost or risk | [P05-44 and P05-46](tests/harness.test.mjs) · A retry passes after a failure or the runner raises its own budget. | Preserve the failure and enforce the original limit in the simulation. |
+| AI scores look better than they are | [P05-09](tests/harness.test.mjs) and [P12-05](tests/quality.test.mjs) · A translated test case leaks into tuning or a judge always passes. | Exclude related examples and disqualify a judge that misses known defects. |
 
-The [local harness](docs/harness.md) checks tool calls, writes, disclosures, retry limits and changes to tests. For [AI evaluations](docs/quality.md), keep final examples separate from tuning, compare automated judgments with human labels and check failures by severity. The checks use supplied observations and run without a model.
+For the [CLI example](examples/refusal.json), exit 1 also covers mismatches. Exit 2 includes missing or invalid evidence. A pass never grants permission to act.
+
+**Additional checks and their limits**
+
+- [Mutation tests](docs/harness.md#p20--guardrail-qualification) deliberately weaken rules to ensure the tests catch disclosures, stalled retries, excessive deletions, long migration locks, skipped tests, missing isolation, changes without requirements and unsafe rollouts. They reuse existing cases.
+- [Agent comparisons](scripts/rehearse.mjs) use fictional tasks and scripted behavior. They cannot rank live models.
+- The [browser exercise](scripts/journey.mjs) needs a separate isolated browser. It checks keyboard use, focus, feedback and layout in a sample booking app. It is outside the default test count.
+
+[Harness methods](docs/harness.md) · [AI evaluation](docs/quality.md) · [Compare agents](docs/benchmark.md) · [Experiments](docs/experiment.md) · [Gradual rollout](docs/rollout.md) · [Rollback](docs/cutover.md)
+
+## Test inventory
+
+<!-- capability results -->
+**24 test groups · 681 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
 
-The [versioned catalog](contracts/capabilities.v1.json) records 674 passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated 2026-12-24.
+All registered cases passed locally on macOS with Node 24.21.0. Each case counts once, even when a group spans multiple files. Pilot observations are dated 2026-12-24.
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
 | [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 18 | Offline configuration checks only. No Docker required |
-| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 10 | Local files only. No listing approval |
+| [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 11 | Local files only. No listing approval |
 | [Distribution integrity](tests/package-integrity.test.mjs) | Required skills, rule, license and declared surface | 5 | Requires a separately trusted inventory |
-| [First use](tests/presentation.test.mjs) | CLI tour and local documentation | 4 | No live provider |
+| [First use](tests/presentation.test.mjs) | CLI tour and local documentation | 9 | No live provider |
 | [Host compatibility](tests/compatibility.test.mjs) | MCP negotiation, routing and frame isolation | 15 | Local transport only |
 | [Qualification integrity](tests/qualification.test.mjs) | Lineage, cancellation and retry isolation | 9 | Synthetic evidence only |
 | [Local profiles](tests/local-profiles.test.mjs) | Local profile and MCP probes | 7 | No editor or model |
-| [Signed Git changes](tests/ci.test.mjs) | Synthetic signed pairs | 16 | No hosted enforcement |
+| [Signed Git changes](tests/ci.test.mjs) · [local-profiles.test.mjs](tests/local-profiles.test.mjs) | Synthetic signed pairs | 16 | No hosted enforcement |
 | [Release and migration](tests/cutover.test.mjs) | Bound receipts and cohort rehearsals | 49 | Local release rehearsals only |
 | [Agent and evaluator comparisons](tests/benchmark.test.mjs) | Matched synthetic family panels | 44 | No live provider ranking |
 | [Incident learning](tests/incident.test.mjs) | Reviewed regression controls | 33 | Private local simulations |
@@ -163,11 +383,11 @@ The [versioned catalog](contracts/capabilities.v1.json) records 674 passing loca
 | [Experiments](tests/experiment.test.mjs) | Isolated synthetic comparisons | 45 | Fresh production evidence required |
 | [Sizing, proposals and budgets](tests/commerce.test.mjs) | Reviewed scope and simulated usage | 54 | No live spending authority |
 | [Distribution checks](tests/release.test.mjs) | Scoped receipts | 31 | Offline rehearsal only |
-| [Host adapters](tests/host.test.mjs) | Bound events | 35 | Simulated hosts only |
+| [Host adapters](tests/host.test.mjs) · [workflow.test.mjs](tests/workflow.test.mjs) | Bound events | 35 | Simulated hosts only |
 | [Discovery and proposals](tests/discovery.test.mjs) | Approved scope | 39 | Unpriced local drafts only |
 | [Adversarial review](tests/review.test.mjs) | Frozen observations | 28 | Trusted independent context required |
 | [Effects and comparison](tests/core.test.mjs) | Observed actions | 7 | Independent observer required |
-| [Input and telemetry](tests/core.test.mjs) | Bounded JSON | 9 | Fixed projection only |
+| [Input and telemetry](tests/core.test.mjs) · [inventory.test.mjs](tests/inventory.test.mjs) | Bounded JSON | 10 | Fixed projection only |
 | [Private memory](tests/context.test.mjs) | Scoped fixtures | 34 | Simulated authority |
 | [Workflow and Git](tests/workflow.test.mjs) | Versioned plan | 33 | Two simulated hosts |
 | [Harness and evals](tests/harness.test.mjs) | Bound evidence | 46 | No production estimate |
@@ -182,3 +402,21 @@ A pilot covers a synthetic assertion and clean recheck. Workflow and adapter han
 
 </details>
 <!-- end capability results -->
+
+## Where the ideas show up
+
+| Reference | How it shapes the work |
+| --- | --- |
+| [Gang of Four (GoF), Design Patterns](docs/inspirations.md#gang-of-four-design-patterns) | Compare ways to isolate third-party code or change an algorithm without rewriting the feature. |
+| [ECC and AWS AI-DLC](docs/inspirations.md#origins-and-methods) | Separate implementation from review and adjust checks to the risk of the change. |
+| [Evals for AI Engineers](docs/inspirations.md#evals-for-ai-engineers) by Shreya Shankar and Hamel Husain, and the [Evaluation FAQ](https://hamel.dev/blog/posts/evals-faq/) | Analyze a failure, measure the effect, improve one step and test again. |
+| [IFPUG](https://ifpug.org/ifpug-standards/fpa) | Measure user-visible functionality before estimating price. |
+| [OpenSpec, GitHub Spec Kit and Superpowers](docs/inspirations.md#later-design-references) | Connect a requirement to a failing example, a change and a repeatable check. |
+
+## Try OTS SDLC
+
+Start with the [installation guide and first prompt](docs/install.md) or open [OTS SDLC in the official Claude Directory](https://claude.ai/customize/plugins/id/1d506b6e-a46a-4011-85bc-e9aaf44c185a%40anthropic-plugin-directory?via=directory). You can use the skills without setting up a server.
+
+The guide also covers [Codex, Antigravity and Grok Build](docs/install.md#other-editors). The optional [Model Context Protocol (MCP) tools](docs/install.md#optional-mcp-tools) let your editor run checks on your computer using evidence you supply.
+
+[Offline tour](docs/start.md#run-locally) · [Help](docs/start.md#troubleshooting) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/release.md) · [Notices](NOTICE.md) · [Changes](CHANGELOG.md)

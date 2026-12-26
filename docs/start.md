@@ -2,13 +2,26 @@
 
 A coordinator needs to reserve a community room. Two people can see the same available slot. Only one may receive a confirmation. The [sample brief](../examples/discovery.json) and [function inventory](../examples/sizing.json) use fictional organizations. You can follow this walkthrough without an account, an agent or private context.
 
+## Run locally
+
+This optional setup is for contributors and CLI users. The plugin skills work without it. From a clean source checkout, use Git, Node 24.21.0 and npm 11.19.0 or open the [contributor Dev Container](dev-container.md).
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+npm run build
+```
+
 ## Try the core
 
-Use a clean copy of the source and follow the [build instructions](../README.md#run-locally). From the built source or the installed package directory, run the tour.
+From the built source or the installed package directory, run the tour and individual examples.
 
 ```sh
 node scripts/tour.mjs
+node dist/cli.js measure < examples/sizing.json
+node dist/cli.js check < examples/refusal.json
 ```
+
+From a source checkout with development dependencies, run `npm run verify` for the full suite.
 
 The tour calls the actual CLI in child processes. It changes synthetic inputs in memory. A successful tour exits zero after verifying all expected outcomes, including the negative cases.
 
@@ -41,7 +54,7 @@ Start in a disposable copy with synthetic inputs. Record the existing test comma
 | Missing dist files | Build from source, or use the compiled package |
 | Offline installation reports a missing cache entry | Obtain the locked dependencies from a trusted source on a connected machine |
 | Exit 2 from check | Check for invalid JSON, stale bindings or incomplete observations. Invalid input produces no verdict |
-| Plugin visible but tools missing | Check the edition. Only the manual edition configures a local MCP server. Verify the runtime path, restart the host and inspect its tool list |
+| Plugin visible but tools missing | Check the edition. Manual profiles configure a local MCP server. The Codex desktop listing candidate bundles one. Guidance-only packages have no server. Verify the runtime path, restart the host and inspect its tool list |
 | Conflicting plugin name | Keep the existing registration. Test in a fresh host profile |
 | Unable to verify a signed change | Check full ancestry, repository ID, verified key, task pairs and inventory. Keep the check blocked |
 

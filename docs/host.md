@@ -1,6 +1,6 @@
 # Local adapters
 
-Start from the [source setup](../README.md#run-locally) or the built manual kit. Inspect the manifest before enabling a plugin. The CLI works without a plugin, network, private memory, model or account.
+Start from the [source setup](start.md#run-locally) or the built manual kit. Inspect the manifest before enabling a plugin. The CLI works without a plugin, network, private memory, model or account.
 
 ```sh
 node dist/cli.js capabilities

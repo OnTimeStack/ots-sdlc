@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="350" viewBox="0 0 1000 350" role="img" aria-labelledby="title desc">
+  <title id="title">Prototype for choosing who appears in a supervised preview</title>
+  <desc id="desc">Authorized staff see three fictional face candidates. They choose B. The separate preview shows only B. A and C remain covered.</desc>
+  <defs>
+    <g id="face">
+      <circle r="34" fill="currentColor"/>
+      <path d="M-12 -3v3m24 -3v3M-7 13q7 6 14 0" stroke="#142F39" stroke-width="4" stroke-linecap="round" fill="none"/>
+    </g>
+    <g id="b">
+      <use xlink:href="#face" color="#F2BA89"/>
+      <path d="M-34 0a34 34 0 0 1 68 0Q8 -7 2 -21Q-12 -7 -34 0" fill="#623D32"/>
+    </g>
+    <pattern id="mask" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#31505C"/>
+      <path d="M0 12 12 0" stroke="#476875" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="350" rx="24" fill="#0B2430"/>
+  <rect x="18" y="18" width="472" height="314" rx="16" fill="#F0F6F3"/>
+  <rect x="510" y="18" width="472" height="314" rx="16" fill="#143746"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g font-weight="bold" font-size="24">
+      <text x="44" y="61" fill="#0B2430">Staff only</text>
+      <text x="536" y="61" fill="#F0F6F3">Supervised preview</text>
+    </g>
+    <g font-size="18">
+      <text x="44" y="92" fill="#31505C">Select one or more approved faces.</text>
+      <text x="536" y="92" fill="#D2E5E9">Check the result before showing it.</text>
+    </g>
+    <g stroke="#B2C9C8" fill="#FFF">
+      <rect x="44" y="116" width="128" height="139" rx="13"/>
+      <rect x="190" y="116" width="128" height="139" rx="13" fill="#D6F9EB" stroke="#007458" stroke-width="3"/>
+      <rect x="336" y="116" width="128" height="139" rx="13"/>
+    </g>
+    <use xlink:href="#face" x="108" y="174" color="#D69369"/>
+    <path d="M74 176q-5-42 33-39t35 39l-20-24-31 10Z" fill="#253D49"/>
+    <use xlink:href="#b" x="254" y="174"/>
+    <use xlink:href="#face" x="400" y="174" color="#E4AF87"/>
+    <path d="M366 179q-3-50 34-41q36-8 34 41l-12-22-12 3-14-8-14 9Z" fill="#905031"/>
+    <g text-anchor="middle" font-size="18" font-weight="bold" fill="#31505C">
+      <text x="108" y="238">A</text><text x="254" y="238" fill="#00684D">B</text><text x="400" y="238">C</text>
+    </g>
+    <circle cx="302" cy="132" r="14" fill="#007458"/>
+    <path d="m295 132 5 5 9-11" stroke="#FFF" stroke-width="3" fill="none"/>
+    <rect x="536" y="116" width="420" height="139" rx="13" fill="url(#mask)"/>
+    <use xlink:href="#b" x="746" y="184"/>
+    <g font-size="19" font-weight="bold">
+      <text x="44" y="300" fill="#00684D">1 of 3 selected</text>
+      <text x="536" y="300" fill="#48E2B1">Only B is visible</text>
+    </g>
+  </g>
+</svg>

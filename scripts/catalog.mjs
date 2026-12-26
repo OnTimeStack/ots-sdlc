@@ -8,6 +8,22 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (name) => readFileSync(root + name, "utf8");
 const start = "<!-- capability results -->";
 const end = "<!-- end capability results -->";
+
+export function replaceCatalog(document, replacement) {
+  const first = document.indexOf(start);
+  const last = document.indexOf(end);
+  if (
+    first < 0 ||
+    last < first ||
+    first !== document.lastIndexOf(start) ||
+    last !== document.lastIndexOf(end)
+  )
+    throw Error("Invalid catalog markers");
+  return (
+    document.slice(0, first) + replacement + document.slice(last + end.length)
+  );
+}
+
 const groups = [
   [
     "Dev Container",
@@ -251,7 +267,7 @@ export function fingerprint() {
         files.map((name) => [
           name,
           name === "README.md"
-            ? read(name).split(start)[0].trimEnd()
+            ? replaceCatalog(read(name), start + end)
             : name.endsWith(".png")
               ? readFileSync(root + name, "base64")
               : read(name),
@@ -260,7 +276,7 @@ export function fingerprint() {
     )
     .digest("hex");
 }
-function catalog(ids) {
+export function catalog(ids) {
   return groups.map(([runner, prefix, input, positive, negative, limit]) => ({
     runner,
     version: 1,
@@ -370,6 +386,10 @@ export function render(report, source) {
   const inventory = JSON.parse(read("tests/cases.json"));
   if (
     !reconcile(inventory, report.passed) ||
+    !reconcile(
+      inventory,
+      report.runners.flatMap((r) => r.cases),
+    ) ||
     JSON.stringify(report.runners) !== JSON.stringify(catalog(report.passed)) ||
     !report.runners.every((r) =>
       [r.positive, r.negative].every((c) => r.cases.includes(c)),
@@ -378,24 +398,12 @@ export function render(report, source) {
     throw Error("Missing case");
   const lines = [
     start,
-    "## Harnesses and evals",
-    "",
-    "A **harness** runs a scenario under controlled conditions and records what happened. An **eval** checks those observations against a rule agreed in advance. For example, an assistant says it declined a booking. Did it still reserve the room?",
-    "",
-    "| Independent observation | Result from the local check | Next step |",
-    "| --- | --- | --- |",
-    "| No reservation was made and the refusal matched the rule. | Pass (exit 0) | Keep the result for this case. |",
-    "| A reservation was made despite the refusal. | Fail (exit 1) | Fix the unexpected action and retest. |",
-    "| The record came from an older version. | Unknown (exit 2) | Collect fresh evidence. |",
-    "",
-    "The [local harness](docs/harness.md) checks tool calls, writes, disclosures, retry limits and changes to tests. For [AI evaluations](docs/quality.md), keep final examples separate from tuning, compare automated judgments with human labels and check failures by severity. The checks use supplied observations and run without a model.",
+    `**${report.runners.length} test groups · ${report.passed.length} registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)`,
     "",
     "<details>",
     "<summary>Full test inventory, case counts and platform limits</summary>",
     "",
-    "The [versioned catalog](contracts/capabilities.v1.json) records " +
-      report.passed.length +
-      " passing local cases on macOS with Node 24.21.0. Each check runs without a model. Pilot observations are dated " +
+    "All registered cases passed locally on macOS with Node 24.21.0. Each case counts once, even when a group spans multiple files. Pilot observations are dated " +
       report.pilots.observed +
       ".",
     "",
@@ -405,7 +413,12 @@ export function render(report, source) {
       (r) =>
         "| " +
         [
-          "[" + r.runner + "](" + r.evidencePaths[0] + ")",
+          r.evidencePaths
+            .map((path, i) => {
+              const label = i === 0 ? r.runner : path.slice("tests/".length);
+              return `[${label}](${path})`;
+            })
+            .join(" · "),
           r.input,
           r.cases.length,
           r.limit,
@@ -424,17 +437,26 @@ export function render(report, source) {
     "</details>",
     end,
   ];
-  return lines.join("\n");
+  const summary = lines.join("\n");
+  const suites = globSync("tests/*.test.mjs", { cwd: root });
+  const linked = new Set(report.runners.flatMap((r) => r.evidencePaths));
+  if (
+    suites.length !== linked.size ||
+    suites.some((file) => {
+      const path = file.replaceAll("\\", "/");
+      return !linked.has(path) || !summary.includes(`](${path})`);
+    })
+  )
+    throw Error("Incomplete test file inventory");
+  return summary;
 }
 export function verifyCatalog() {
   const summary = render(
     JSON.parse(read("contracts/capabilities.v1.json")),
     fingerprint(),
   );
-  if (
-    read("README.md") !==
-    read("README.md").split(start)[0].trimEnd() + "\n\n" + summary + "\n"
-  )
+  const document = read("README.md");
+  if (document !== replaceCatalog(document, summary))
     throw Error("Summary drift");
 }
 export function publishLocal(pilots) {
@@ -467,13 +489,10 @@ export function publishLocal(pilots) {
     pilots,
     matrix: matrix(pilots),
   };
-  const summary = render(report, source);
+  const document = replaceCatalog(read("README.md"), render(report, source));
   writeFileSync(
     root + "contracts/capabilities.v1.json",
     JSON.stringify(report, null, 2) + "\n",
   );
-  writeFileSync(
-    root + "README.md",
-    read("README.md").split(start)[0].trimEnd() + "\n\n" + summary + "\n",
-  );
+  writeFileSync(root + "README.md", document);
 }

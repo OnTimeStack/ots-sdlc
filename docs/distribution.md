@@ -10,9 +10,17 @@ Product teams and developers can start with a fictional scope, define acceptance
 
 **Try these prompts after installing the skills**
 
-- Discover a room booking product and identify missing acceptance criteria. Show the measured scope before asking for a price.
-- Review this change for concurrency defects and missing tests. Separate evidence from hypotheses.
-- Check whether this delivery can be reversed if double bookings increase. Identify missing signals.
+```text
+Discover a room booking product and identify missing acceptance criteria. Show the measured scope before asking for a price.
+```
+
+```text
+Review this change for concurrency defects and missing tests. Separate evidence from hypotheses.
+```
+
+```text
+Check whether this delivery can be reversed if double bookings increase. Identify missing signals.
+```
 
 ## Channel capabilities
 
@@ -26,7 +34,7 @@ Product teams and developers can start with a fictional scope, define acceptance
 
 The [mark](mark.svg) is the source artwork. The Claude package uses an equivalent [512 px PNG](mark.png). Validate that build with `claude plugin validate "$parent/catalog/plugins/claude" --profile directory --strict` before any upload. Its ring represents the delivery cycle and its check represents a verified observation. Keep the mark distinct from vendor endorsement. Verify display and contrast in each submission preview.
 
-The directory ZIPs contain guidance only. Never upload a generated manual profile, local paths, prompts, traces or company context. Use the [verification table](../README.md#harnesses-and-evals) for evidence. Avoid claims of live enforcement, guaranteed savings or official listing.
+The Claude, Antigravity and Grok Build listing packages contain guidance only. The Codex desktop candidate includes an executable local MCP server. Never upload a generated manual profile, local paths, prompts, traces or company context. Use the [verification table](../README.md#harnesses-and-evals) for evidence. Avoid claims of live enforcement, guaranteed savings or unconfirmed listings.
 
 ## Roadmap and release criteria
 
@@ -41,7 +49,7 @@ See [release controls](release.md), [privacy](../PRIVACY.md), [reporting](../SEC
 
 ## Build the listing candidates
 
-Run these commands from a clean trusted source build after the README setup. The build requires the locked development dependencies, including esbuild. Use a new private destination.
+Run these commands from a clean trusted source build after the [source setup](start.md#run-locally). The build requires the locked development dependencies, including esbuild. Use a new private destination.
 
 ```sh
 parent="$(mktemp -d)"

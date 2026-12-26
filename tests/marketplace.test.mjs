@@ -187,11 +187,40 @@ describe("Claude directory policy", () => {
       manual["plugins/claude/skills/ots-" + id + "/SKILL.md"];
     // Then
     assert.match(skill("discover"), /ots-sdlc devcontainer --write/);
+    assert.match(skill("implement"), /proactively suggest a Dev Container/);
+    assert.match(
+      skill("implement"),
+      /explicit permission before setup changes/,
+    );
     assert.match(skill("review"), /explicitly requests.*ots_review/);
     assert.match(skill("deliver"), /explicitly requests.*ots_check/);
     assert.match(
       manual["plugins/claude/commands/status.md"],
       /explicitly requests.*ots_status/,
     );
+  });
+  it("P26-11 Given the four listings, when planning and reviewing a UI, then design approval stays separate from measured evidence", () => {
+    // Given
+    const files = listing("fixture");
+    // When
+    for (const host of hosts) {
+      const skill = (role) =>
+        files[`plugins/${host}/skills/ots-${role}/SKILL.md`];
+      // Then
+      assert.match(
+        skill("plan"),
+        /high-fidelity HTML prototype with synthetic data/,
+      );
+      assert.match(
+        skill("plan"),
+        /Separate design approval from feasibility and release/,
+      );
+      assert.match(
+        skill("review"),
+        /compare measured results with agreed limits/,
+      );
+      assert.match(skill("review"), /test the working app locally/);
+      assert.match(skill("review"), /human review of each final artifact/);
+    }
   });
 });

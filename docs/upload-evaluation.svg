@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="310" viewBox="0 0 900 310" role="img" aria-labelledby="title desc">
+  <title id="title">One reported denial, three possible test outcomes</title>
+  <desc id="desc">The app reports a blocked upload. An independent test observes no side effects on the current build, one disclosure, or clean evidence from an older build. The corresponding verdicts are pass, fail and unknown.</desc>
+  <rect width="900" height="310" rx="22" fill="#0B2430"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g font-size="18" font-weight="bold" fill="#B9D5DD">
+      <text x="26" y="39">App reports</text>
+      <text x="294" y="39">Harness · independent evidence</text>
+      <text x="684" y="39">Eval · verdict</text>
+    </g>
+    <rect x="26" y="140" width="202" height="66" rx="14" fill="#F0F6F3"/>
+    <text x="127" y="180" text-anchor="middle" font-size="21" font-weight="bold" fill="#0B2430">Upload blocked</text>
+    <g stroke="#88ADB9" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M228 173H282M260 173V103Q260 93 270 93H282M260 173V243Q260 253 270 253H282"/>
+      <path d="M275 86l7 7-7 7M275 166l7 7-7 7M275 246l7 7-7 7"/>
+      <path d="M640 93h32m-7-7 7 7-7 7M640 173h32m-7-7 7 7-7 7M640 253h32m-7-7 7 7-7 7"/>
+    </g>
+    <g fill="#143746">
+      <rect x="294" y="60" width="346" height="66" rx="12"/>
+      <rect x="294" y="140" width="346" height="66" rx="12"/>
+      <rect x="294" y="220" width="346" height="66" rx="12"/>
+    </g>
+    <g font-size="20" fill="#F0F6F3">
+      <text x="312" y="100">Current build · no side effects</text>
+      <text x="312" y="180">Current build · one disclosure</text>
+      <text x="312" y="260">Old build · no side effects</text>
+    </g>
+    <rect x="684" y="60" width="190" height="66" rx="12" fill="#48E2B1"/>
+    <rect x="684" y="140" width="190" height="66" rx="12" fill="#FF9F92"/>
+    <rect x="684" y="220" width="190" height="66" rx="12" fill="#FFD681"/>
+    <g font-size="20" font-weight="bold" text-anchor="middle" fill="#0B2430">
+      <text x="779" y="100">Pass · exit 0</text>
+      <text x="779" y="180">Fail · exit 1</text>
+      <text x="779" y="260">Unknown · exit 2</text>
+    </g>
+  </g>
+</svg>

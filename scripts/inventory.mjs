@@ -10,3 +10,12 @@ export function reconcile(inventory, ids) {
     expected.every((id) => ids.includes(id))
   );
 }
+
+export function matchesEvidence({ cases, evidencePaths }, files) {
+  const observed = new Set(cases.map((id) => files.get(id)));
+  return (
+    observed.size === evidencePaths.length &&
+    observed.size === new Set(evidencePaths).size &&
+    evidencePaths.every((path) => observed.has(path))
+  );
+}

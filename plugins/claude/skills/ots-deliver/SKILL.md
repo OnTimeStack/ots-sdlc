@@ -1,6 +1,6 @@
 ---
 name: ots-deliver
-description: Check evidence before delivery or release.
+description: Assess whether a change is ready to share, ship or release and explain remaining risks.
 ---
 
 # OTS SDLC

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="412" viewBox="0 0 1000 412" role="img" aria-labelledby="title desc">
+  <title id="title">OTS SDLC workflow</title>
+  <desc id="desc">Follow the arrows clockwise from Discover to Plan, Implement, Review, Deliver and Learn. A new finding starts another cycle.</desc>
+  <rect width="1000" height="412" rx="26" fill="#0B2430"/>
+  <defs>
+    <rect id="card" width="280" height="142" rx="18" fill="#143746" stroke="#315461"/>
+    <path id="arrow" d="M-11 0H11M3-8l8 8-8 8" stroke="#48E2B1" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <g xmlns:xlink="http://www.w3.org/1999/xlink">
+    <use xlink:href="#card" x="32" y="30"/><use xlink:href="#card" x="360" y="30"/><use xlink:href="#card" x="688" y="30"/>
+    <use xlink:href="#card" x="32" y="240"/><use xlink:href="#card" x="360" y="240"/><use xlink:href="#card" x="688" y="240"/>
+    <use xlink:href="#arrow" transform="translate(336 101)"/><use xlink:href="#arrow" transform="translate(664 101)"/>
+    <use xlink:href="#arrow" transform="translate(828 206) rotate(90)"/>
+    <use xlink:href="#arrow" transform="translate(664 311) rotate(180)"/><use xlink:href="#arrow" transform="translate(336 311) rotate(180)"/>
+    <use xlink:href="#arrow" transform="translate(172 206) rotate(-90)"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <g font-size="20" font-weight="bold" fill="#48E2B1">
+      <text x="172" y="64">01</text><text x="500" y="64">02</text><text x="828" y="64">03</text>
+      <text x="828" y="274">04</text><text x="500" y="274">05</text><text x="172" y="274">06</text>
+    </g>
+    <g font-size="30" font-weight="bold" fill="#F0F6F3">
+      <text x="172" y="105">Discover</text><text x="500" y="105">Plan</text><text x="828" y="105">Implement</text>
+      <text x="828" y="315">Review</text><text x="500" y="315">Deliver</text><text x="172" y="315">Learn</text>
+    </g>
+    <g font-size="20" fill="#D2E5E9">
+      <text x="172" y="143">Who needs what?</text><text x="500" y="143">Prototype and refine.</text><text x="828" y="143">Build and test the change.</text>
+      <text x="828" y="353">What could go wrong?</text><text x="500" y="353">Is it safe to proceed?</text><text x="172" y="353">What did we miss?</text>
+    </g>
+    <text x="500" y="213" fill="#48E2B1" font-size="21" font-weight="bold">Turn each finding into a test.</text>
+  </g>
+</svg>

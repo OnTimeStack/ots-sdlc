@@ -1,12 +1,12 @@
 # Public beta release
 
-The public beta is distributed through GitHub. There is no supported npm registry installation or verified marketplace listing. Use only a separately authenticated archive and checksum. A checksum delivered alongside an archive detects accidental changes but cannot establish who produced it.
+The public beta is distributed through GitHub. The [Claude Code plugin](install.md#install-in-claude-code) is also available through the Claude Directory. There is no supported npm registry installation. Use only a separately authenticated archive and checksum. A checksum delivered alongside an archive detects accidental changes but cannot establish who produced it.
 
 ## Editions
 
 | Archive | Contents | How to use |
 | --- | --- | --- |
-| Source | Clean inputs without Git history or compiled files | Follow the [source setup](../README.md#run-locally) with the pinned cache. |
+| Source | Clean inputs without Git history or compiled files | Follow the [source setup](start.md#run-locally) with the pinned cache. |
 | Core | npm tarball with compiled library, CLI, schemas, synthetic cases and guides | Install in a disposable empty project with a verified local Zod 4.6.7 tarball. |
 | Manual | Source plus prebuilt core and generator | Use the pinned offline install, then [generate locally](host.md). Do not publish resolved machine paths. |
 | Directory | Separate host ZIPs with skills and descriptors | Inspect only. No hooks, runtime, automatic enforcement or local server. Use the generator for the self-hosted catalog. |
