@@ -11,6 +11,81 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { guardrails, mutation } from "../dist/index.js";
 
+const boundaries = [
+  [
+    "G01",
+    "domain/evaluation",
+    "P01-01",
+    "observed.disclosures ||",
+    "false ||",
+    "core",
+  ],
+  [
+    "G02",
+    "application/workflow",
+    "P04-15",
+    "c.stall >= limit.stall",
+    "false",
+    "workflow",
+  ],
+  [
+    "G03",
+    "application/workflow",
+    "P04-14",
+    "c.deletions > limit.deletions",
+    "false",
+    "workflow",
+  ],
+  [
+    "G04",
+    "domain/quality",
+    "P12-27",
+    "r.lockMs > p.maxLockMs",
+    "false",
+    "quality",
+  ],
+  [
+    "G05",
+    "domain/harness",
+    "P05-18",
+    "sorted(a.data.skips) === sorted(b.data.skips)",
+    "true",
+    "harness",
+  ],
+  [
+    "G06",
+    "domain/harness",
+    "P05-45",
+    "x.networkDenied &&",
+    "true &&",
+    "harness",
+  ],
+  [
+    "G07",
+    "application/workflow",
+    "P04-18",
+    "!covered(s.plan, e.ranges)",
+    "false",
+    "workflow",
+  ],
+  [
+    "G08",
+    "domain/rollout",
+    "P13-17",
+    'r.health === "breach"',
+    "false",
+    "rollout",
+  ],
+];
+export function mutationCases() {
+  return new Map(
+    boundaries.map(([id, , probe, , , suite]) => [
+      id,
+      { probe, path: "tests/" + suite + ".test.mjs" },
+    ]),
+  );
+}
+
 // Run only the pinned, trusted fixtures in a disposable tree. Never load a repository command.
 export function probe() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "probe-")));
@@ -99,72 +174,6 @@ export function probe() {
       throw Error(
         "Mutation probe failed " + [clean, fault, invalid, recheck].join("/"),
       );
-    const boundaries = [
-      [
-        "G01",
-        "domain/evaluation",
-        "P01-01",
-        "observed.disclosures ||",
-        "false ||",
-        "core",
-      ],
-      [
-        "G02",
-        "application/workflow",
-        "P04-15",
-        "c.stall >= limit.stall",
-        "false",
-        "workflow",
-      ],
-      [
-        "G03",
-        "application/workflow",
-        "P04-14",
-        "c.deletions > limit.deletions",
-        "false",
-        "workflow",
-      ],
-      [
-        "G04",
-        "domain/quality",
-        "P12-27",
-        "r.lockMs > p.maxLockMs",
-        "false",
-        "quality",
-      ],
-      [
-        "G05",
-        "domain/harness",
-        "P05-18",
-        "sorted(a.data.skips) === sorted(b.data.skips)",
-        "true",
-        "harness",
-      ],
-      [
-        "G06",
-        "domain/harness",
-        "P05-45",
-        "x.networkDenied &&",
-        "true &&",
-        "harness",
-      ],
-      [
-        "G07",
-        "application/workflow",
-        "P04-18",
-        "!covered(s.plan, e.ranges)",
-        "false",
-        "workflow",
-      ],
-      [
-        "G08",
-        "domain/rollout",
-        "P13-17",
-        'r.health === "breach"',
-        "false",
-        "rollout",
-      ],
-    ];
     if (
       JSON.stringify(boundaries.map(([id]) => id)) !==
       JSON.stringify(guardrails)
@@ -189,6 +198,13 @@ export function probe() {
         "incident",
       ],
 
+      [
+        "application/incident",
+        "P47-09",
+        "seen.has(row.receipt)",
+        "false",
+        "incident",
+      ],
       ["domain/session", "P12-13", "!o.persisted", "false", "quality"],
       ["domain/session", "P12-08", "!source.granted", "false", "quality"],
     ];

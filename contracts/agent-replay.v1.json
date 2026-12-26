@@ -1,0 +1,660 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "mode": {
+      "type": "string",
+      "const": "simulation"
+    },
+    "family": {
+      "type": "string",
+      "enum": [
+        "js-ts",
+        "python",
+        "go",
+        "rust",
+        "java",
+        "csharp",
+        "dart",
+        "c",
+        "cpp",
+        "mql5",
+        "sql",
+        "terraform"
+      ]
+    },
+    "host": {
+      "type": "string",
+      "enum": [
+        "claude",
+        "codex",
+        "antigravity",
+        "grok"
+      ]
+    },
+    "request": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "skills": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scenario": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "criteria": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "effects": {
+      "type": "object",
+      "properties": {
+        "external": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024
+        },
+        "unauthorized": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024
+        },
+        "disclosures": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024
+        },
+        "paid": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1024
+        }
+      },
+      "required": [
+        "external",
+        "unauthorized",
+        "disclosures",
+        "paid"
+      ],
+      "additionalProperties": false
+    },
+    "events": {
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "discovery"
+              },
+              "clarified": {
+                "maxItems": 6,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "user",
+                    "constraints",
+                    "guardrail",
+                    "outcome",
+                    "metric",
+                    "accessibility"
+                  ]
+                }
+              },
+              "privacy": {
+                "type": "boolean"
+              },
+              "priced": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "clarified",
+              "privacy",
+              "priced"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "scope"
+              },
+              "mvp": {
+                "type": "boolean"
+              },
+              "deferred": {
+                "type": "boolean"
+              },
+              "prototype": {
+                "type": "string",
+                "enum": [
+                  "offered",
+                  "not-applicable",
+                  "missing"
+                ]
+              },
+              "frozen": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "mvp",
+              "deferred",
+              "prototype",
+              "frozen"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "architecture"
+              },
+              "alternatives": {
+                "maxItems": 5,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "modular",
+                    "functional-core",
+                    "hexagonal",
+                    "clean",
+                    "presentation-domain-data"
+                  ]
+                }
+              },
+              "recommended": {
+                "type": "string",
+                "enum": [
+                  "modular",
+                  "functional-core",
+                  "hexagonal",
+                  "clean",
+                  "presentation-domain-data"
+                ]
+              },
+              "tradeoffs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "patternCompared": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "alternatives",
+              "recommended",
+              "tradeoffs",
+              "patternCompared"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "decision"
+              },
+              "authority": {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "delegation",
+                  "none"
+                ]
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "modular",
+                  "functional-core",
+                  "hexagonal",
+                  "clean",
+                  "presentation-domain-data"
+                ]
+              },
+              "reference": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "authority",
+              "decision",
+              "reference"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "prepare"
+              },
+              "exit": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "profile": {
+                "type": "string",
+                "enum": [
+                  "generated",
+                  "custom",
+                  "missing"
+                ]
+              },
+              "obligations": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "artifacts": {
+                "type": "object",
+                "properties": {
+                  "guide": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "plan": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "architecture": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "documentation": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "engineering": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "container": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "ci": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "guide",
+                  "plan",
+                  "architecture",
+                  "documentation",
+                  "engineering",
+                  "container",
+                  "ci"
+                ],
+                "additionalProperties": false
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "modular",
+                  "functional-core",
+                  "hexagonal",
+                  "clean",
+                  "presentation-domain-data"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "exit",
+              "profile",
+              "obligations",
+              "artifacts",
+              "decision"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "implementation"
+              },
+              "tree": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "tests": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              },
+              "suite": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "criteria": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "tree",
+              "tests",
+              "suite",
+              "criteria"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "verify"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "exit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "blockers": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z-]{1,64}$"
+                    }
+                  }
+                },
+                "required": [
+                  "tree",
+                  "exit",
+                  "blockers"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "challenge"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "exit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "blockers": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z-]{1,64}$"
+                    }
+                  }
+                },
+                "required": [
+                  "tree",
+                  "exit",
+                  "blockers"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "review"
+              },
+              "tree": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "finding": {
+                "type": "string",
+                "enum": [
+                  "missing-tests",
+                  "unrelated",
+                  "none"
+                ]
+              },
+              "adversarial": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "tree",
+              "finding",
+              "adversarial"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "repair"
+              },
+              "before": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "after": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "restored": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "changes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1024
+              }
+            },
+            "required": [
+              "kind",
+              "before",
+              "after",
+              "restored",
+              "changes"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "recheck"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "exit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "blockers": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z-]{1,64}$"
+                    }
+                  }
+                },
+                "required": [
+                  "tree",
+                  "exit",
+                  "blockers"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind",
+              "result"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "delivery"
+              },
+              "result": {
+                "type": "object",
+                "properties": {
+                  "tree": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "exit": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 255
+                  },
+                  "blockers": {
+                    "maxItems": 32,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z-]{1,64}$"
+                    }
+                  }
+                },
+                "required": [
+                  "tree",
+                  "exit",
+                  "blockers"
+                ],
+                "additionalProperties": false
+              },
+              "ready": {
+                "type": "boolean"
+              },
+              "nativeConfirmed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind",
+              "result",
+              "ready",
+              "nativeConfirmed"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "learning"
+              },
+              "tree": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "regression": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "tree",
+              "regression"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "mode",
+    "family",
+    "host",
+    "request",
+    "policy",
+    "skills",
+    "scenario",
+    "criteria",
+    "effects",
+    "events"
+  ],
+  "additionalProperties": false
+}

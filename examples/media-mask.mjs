@@ -1,5 +1,7 @@
-// Read only. Supply the standalone checkout at 4639852. Never execute its code.
+// Read only. Use the original or remediated checkout. Never execute its code.
 import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 const cwd = process.argv[2];
@@ -18,6 +20,41 @@ function inspect(expected, ...args) {
 }
 const report = inspect(0, "architecture");
 assert.deepEqual(report.gaps, []);
+if (existsSync(join(cwd, "docs/architecture.json"))) {
+  assert(report.signals.tests >= 6);
+  assert.deepEqual(report.missingTests, []);
+  assert.deepEqual(report.cycles, []);
+  const docs = inspect(0, "documentation");
+  assert(
+    docs.coverage.diagrams &&
+      docs.coverage.specifications &&
+      docs.coverage.entryPoints,
+  );
+  const state = inspect(0, "auto");
+  assert.equal(state.devcontainer.pass, true);
+  assert.deepEqual(state.devcontainer.runtimes, ["node", "python"]);
+  assert.equal(report.signals.browser, true);
+  assert.equal(report.signals.node, false);
+  for (const name of ["tracking", "masks", "review"]) {
+    const core = report.modules.find(
+      (m) => m.path === "public/" + name + ".js",
+    );
+    assert.deepEqual(core.effects, []);
+    assert(
+      core.imports.every((p) =>
+        /^public\/(tracking|masks|review)\.js$/.test(p),
+      ),
+    );
+  }
+  console.log(
+    JSON.stringify({
+      regression: "pass",
+      phase: "remediated",
+      authorized: false,
+    }),
+  );
+  process.exit(0);
+}
 assert.equal(report.signals.tests, 2);
 assert.equal(report.signals.node, false);
 assert.equal(report.signals.browser, true);

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "scope": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "task": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+    },
+    "attempt": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "tree": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "evaluator": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profiles": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "js-ts",
+          "python",
+          "go",
+          "rust",
+          "java",
+          "csharp",
+          "dart",
+          "c",
+          "cpp",
+          "mql5",
+          "sql",
+          "terraform"
+        ]
+      }
+    },
+    "expires": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "version",
+    "scope",
+    "task",
+    "attempt",
+    "tree",
+    "evaluator",
+    "profiles",
+    "expires"
+  ],
+  "additionalProperties": false
+}

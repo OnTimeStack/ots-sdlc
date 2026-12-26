@@ -56,10 +56,4 @@ A changed module needs an edit to a reachable guide linking it. For unmapped sou
 
 ## Replay the public example
 
-From the built OTS SDLC source checkout, point LENS_CHECKOUT at the revised Privacy Lens tree and LENS_ORIGINAL at an optional clean export of public revision 34beb0bf67f522b63c6a3835b35f547b7b7efe76.
-
-```sh
-node examples/privacy-lens-docs.mjs "${LENS_CHECKOUT:?Choose a checkout}" "${LENS_ORIGINAL:-}"
-```
-
-The [regression](../examples/privacy-lens-docs.mjs) checks the original gaps when supplied, then both revised editor routes, both specifications, a diagram and a simulated tracking change. It changes only an in-memory digest. Neither the public checkout nor its media are included in the synthetic test suite.
+[Replay Media Mask](school-case.md#replay-the-regression) from the built core. The corrected project must have a documented entry point, linked specification, diagram and instructions for each test script.

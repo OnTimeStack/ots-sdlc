@@ -4,6 +4,8 @@ OTS SDLC contributors license the original work under the [MIT license](LICENSE)
 
 The desktop marketplace build bundles Zod and includes its MIT license in server/ZOD-LICENSE.txt. The npm core resolves [Zod 4.6.7](https://github.com/colinhacks/zod) separately. Its MIT notice is reproduced below. The documentation CLI reads Markdown with separately installed [Marked 17.0.6](https://github.com/markedjs/marked) under MIT. The architecture CLI uses the separately installed TypeScript 5.9.3 parser under Apache-2.0. Development uses esbuild, Prettier, Node type declarations and undici types under MIT. These tools, the host applications, Node itself, training materials and external documentation are not bundled. Review transitive terms and preserve original notices if you change that boundary. [Design references](docs/inspirations.md) describe ideas and do not imply endorsement.
 
+Architecture inspection also uses separately installed web-tree-sitter, selected @lumis-sh grammar packages and gonzales-pe for stylesheet syntax. The exact dependencies and integrity hashes are in package-lock.json. Install with lifecycle scripts disabled. Retain the applicable grammar and runtime notices when redistributing those dependencies.
+
 MIT License
 
 Copyright (c) 2025 Colin McDonnell

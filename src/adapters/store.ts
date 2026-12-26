@@ -7,7 +7,7 @@ export function fingerprint(value: unknown) {
 }
 export function privateStore(
   root: string,
-  name: "allowance" | "experiments" | "offers" | "rollouts" | "incidents" | "cohorts",
+  name: "allowance" | "experiments" | "offers" | "rollouts" | "incidents" | "cohorts" | "campaigns",
 ) {
   const file = join(root, name + ".sqlite");
   for (let d = root; ; d = dirname(d)) {

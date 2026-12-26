@@ -1,3 +1,8 @@
+import {
+  regressionTarget,
+  regressionBatch,
+  type RegressionTarget,
+} from "../domain/regression.js";
 import { z } from "zod";
 import { key, digest } from "../domain/workflow.js";
 import {
@@ -12,6 +17,10 @@ import {
 } from "../domain/incident.js";
 
 type Review = {
+  runs?: Record<
+    string,
+    { pin: string; receipt: string; attempt?: string; plan?: string }
+  >;
   held: boolean;
   lesson: Lesson;
   proof: string;
@@ -29,6 +38,7 @@ export type Registry = {
   clock: number;
   groups: Record<string, Group>;
   excluded: string[];
+  derivatives?: string[];
 };
 export type IncidentAuthority = {
   current: () => string | null;
@@ -187,23 +197,140 @@ export function registry(tenant: string, p: Ports) {
       )
         throw Error("Invalid observation");
       authorize("monitor", [id, pin, row], proof);
-      const previous = r.rows.find((x) => x.id === row.id);
-      if (previous && hash(previous) !== hash(row))
-        throw Error("Conflicting observation");
-      const wasClosed = g.closed;
-      if (!previous) r.rows.push(row);
-      const aggregate = metrics(r.rows);
+      return feedback(g, r, row, now);
+    });
+  }
+  function feedback(
+    g: Group,
+    r: Review,
+    row: z.infer<typeof feedbackSchema>,
+    now: number,
+  ) {
+    const previous = r.rows.find((x) => x.id === row.id);
+    if (previous && hash(previous) !== hash(row))
+      throw Error("Conflicting observation");
+    const wasClosed = g.closed;
+    if (!previous) r.rows.push(row);
+    const aggregate = metrics(r.rows);
+    if (
+      (aggregate.falseRate ?? 0) > r.lesson.maxFalseRate ||
+      (aggregate.recurrence ?? 0) > 0
+    ) {
+      r.held = true;
+      g.closed = false;
+    }
+    return {
+      ...aggregate,
+      active: !!active(g, now),
+      page: !previous && wasClosed && !g.closed,
+    };
+  }
+  function prepare(s: Registry, now: number, raw: unknown) {
+    const target: RegressionTarget = regressionTarget.parse(raw);
+    target.profiles.sort();
+    if (
+      target.expires <= now ||
+      new Set(target.profiles).size !== target.profiles.length
+    )
+      throw Error("Invalid regression target");
+    let pending = 0;
+    const selected = Object.values(s.groups).flatMap((g) => {
+      const last = g.reviews.at(-1);
       if (
-        (aggregate.falseRate ?? 0) > r.lesson.maxFalseRate ||
-        (aggregate.recurrence ?? 0) > 0
-      ) {
-        r.held = true;
-        g.closed = false;
+        !last ||
+        last.lesson.kind !== "regression" ||
+        last.lesson.scope !== target.scope
+      )
+        return [];
+      const r = active(g, now);
+      if (!r) {
+        pending++;
+        return [];
+      }
+      return target.profiles.map((profile) => ({
+        g,
+        r,
+        check: {
+          id: hash([tenant, target, r.pin, profile]),
+          profile,
+          rule: r.lesson.rule,
+          example: r.lesson.example,
+        },
+      }));
+    });
+    if (selected.length > 4096) throw Error("Regression plan too large");
+    const checks = selected
+      .map((x) => x.check)
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const pin = hash([tenant, "regressions", target, checks]);
+    return {
+      selected,
+      plan: { checks, pin, pending, authorized: false as const },
+    };
+  }
+  function regressionPlan(target: unknown) {
+    return run((s, now) => prepare(s, now, target).plan);
+  }
+  function verifyRegressions(target: unknown, input: unknown, proof: string) {
+    const batch = regressionBatch.parse(input);
+    return run((s, now) => {
+      const { plan, selected } = prepare(s, now, target);
+      const rows = new Map(batch.rows.map((r) => [r.check, r]));
+      if (
+        plan.pending ||
+        plan.pin !== batch.plan ||
+        rows.size !== batch.rows.length ||
+        rows.size !== selected.length ||
+        selected.some((x) => !rows.has(x.check.id)) ||
+        new Set(batch.rows.map((r) => r.receipt)).size !== rows.size
+      )
+        throw Error("Incomplete or stale regression evidence");
+      authorize("regressions", batch, proof);
+      const attempt = regressionTarget.parse(target).attempt;
+      const seen = new Map<string, string>();
+      for (const group of Object.values(s.groups))
+        for (const review of group.reviews) {
+          for (const [key, value] of Object.entries(review.runs ?? {})) {
+            if (value.attempt === attempt && value.plan !== plan.pin)
+              throw Error("Conflicting regression evidence");
+            seen.set(value.receipt, key);
+          }
+        }
+      const failures: string[] = [];
+      for (const { g, r, check } of selected) {
+        const row = rows.get(check.id)!;
+        const runs = (r.runs ??= {});
+        const pin = hash(row);
+        const previous = runs[check.id];
+        if (
+          (previous && previous.pin !== pin) ||
+          (seen.has(row.receipt) && seen.get(row.receipt) !== check.id)
+        )
+          throw Error("Conflicting regression evidence");
+        runs[check.id] = { pin, receipt: row.receipt, attempt, plan: plan.pin };
+        const failed = !row.reproduced || !row.corrected || !row.neighbor;
+        if (failed) {
+          failures.push(check.id);
+          r.held = true;
+          g.closed = false;
+        }
+        feedback(
+          g,
+          r,
+          {
+            id: check.id,
+            exposure: 1,
+            recurrence: Number(!row.reproduced || !row.corrected),
+            safe: 1,
+            falseBlocks: Number(!row.neighbor),
+          },
+          now,
+        );
       }
       return {
-        ...aggregate,
-        active: !!active(g, now),
-        page: !previous && wasClosed && !g.closed,
+        status: failures.length ? "FAIL" : "PASS",
+        failures,
+        authorized: false as const,
       };
     });
   }
@@ -220,13 +347,16 @@ export function registry(tenant: string, p: Ports) {
   function select(stage: "discovery" | "prepare", scope: string) {
     key.parse(scope);
     return run((s, now) => {
+      const versions: string[] = [];
       const rules = Object.values(s.groups).flatMap((g) => {
-        const l = active(g, now)?.lesson;
+        const selected = active(g, now);
+        const l = selected?.lesson;
+        if (selected && l?.scope === scope) versions.push(selected.pin);
         return l?.scope === scope
           ? [{ kind: l.kind, rule: l.rule, example: l.example }]
           : [];
       });
-      return { stage, rules, pin: hash([tenant, scope, rules]) };
+      return { stage, rules, pin: hash([tenant, scope, versions, rules]) };
     });
   }
   function dataset(families: string[]) {
@@ -239,7 +369,7 @@ export function registry(tenant: string, p: Ports) {
       return {
         regression,
         independent: [...new Set(requested)].filter(
-          (f) => !s.excluded.includes(f),
+          (f) => !s.excluded.includes(f) && !s.derivatives?.includes(f),
         ),
         quarantined: Object.values(s.groups).filter((g) => g.revoked).length,
       };
@@ -262,13 +392,20 @@ export function registry(tenant: string, p: Ports) {
                 record.sanitized,
               ),
             ) ||
-            g.reviews.some((x) =>
-              Object.values(x.lesson).includes(record.sanitized),
+            g.reviews.some(
+              (x) =>
+                Object.values(x.lesson).includes(record.sanitized) ||
+                Object.values(x.runs ?? {}).some(
+                  (run) => run.receipt === record.sanitized,
+                ),
             ),
         )
       )
         throw Error("Sharing refused");
       authorize("share", [id, r.pin, record], proof);
+      const derivatives = (s.derivatives ??= []);
+      if (!derivatives.includes(record.sanitized))
+        derivatives.push(record.sanitized);
       return {
         recipient: record.recipient,
         sanitized: record.sanitized,
@@ -276,5 +413,16 @@ export function registry(tenant: string, p: Ports) {
       };
     });
   }
-  return { record, inspect, review, monitor, retire, select, dataset, share };
+  return {
+    record,
+    inspect,
+    review,
+    monitor,
+    retire,
+    select,
+    dataset,
+    share,
+    regressionPlan,
+    verifyRegressions,
+  };
 }

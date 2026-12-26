@@ -3,3 +3,5 @@ dist/
 *.tgz
 *.sqlite*
 .env*
+__pycache__/
+.pytest_cache/

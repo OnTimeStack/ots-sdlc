@@ -1,6 +1,12 @@
+import { verifyInventory } from "./coverage.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import {
+  engineeringScope,
+  replaySchema,
+  liveBatchSchema,
+  publicationSchema,
+  engineeringContract,
   documentationSchema,
   architectureSchema,
   harnessSchema,
@@ -14,6 +20,8 @@ import {
   benchmarkSchema,
   panelSchema,
   incidentSchema,
+  regressionTarget,
+  regressionBatch,
   lessonSchema,
   qualitySchema,
   sessionSchema,
@@ -27,12 +35,18 @@ import {
   contextSchema,
 } from "../dist/index.js";
 const contracts = {
+  "agent-replay.v1": replaySchema,
+  "live-qualification.v1": liveBatchSchema,
+  "publication.v1": publicationSchema,
+  "conformance.v1": engineeringScope,
   "documentation.v1": documentationSchema,
   "architecture.v1": architectureSchema,
   "cutover.v1": cutoverSchema,
   "cohort.v1": cohortSchema,
   "benchmark.v1": benchmarkSchema,
   "panel.v1": panelSchema,
+  "regression-target.v1": regressionTarget,
+  "regression-batch.v1": regressionBatch,
   "incident.v1": incidentSchema,
   "lesson.v1": lessonSchema,
   "rollout.v1": rolloutSchema,
@@ -65,3 +79,11 @@ if (process.argv[2] === "--check") {
   verifyCatalog();
   probe();
 }
+verifyInventory(process.argv[2] !== "--check");
+
+const contract = new URL("../contracts/engineering.v1.json", import.meta.url);
+const text = JSON.stringify(engineeringContract(), null, 2) + "\n";
+if (process.argv[2] === "--check") {
+  if (readFileSync(contract, "utf8") !== text)
+    throw Error("Engineering policy drift");
+} else writeFileSync(contract, text);
