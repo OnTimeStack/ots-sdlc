@@ -5,7 +5,7 @@ import { reviewSchema } from "./review.js";
 
 export const hosts = ["claude", "codex", "antigravity", "grok"] as const;
 export const edition = z.enum(["manual", "directory"]);
-export const adapterVersion = "0.2.0-rc.9";
+export const adapterVersion = "0.2.0-rc.10";
 export const hostSchema = z.strictObject({
   protocol: z.literal(1),
   host: z.enum(hosts),

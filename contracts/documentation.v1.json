@@ -29,7 +29,8 @@
               "source",
               "test",
               "page",
-              "manifest"
+              "manifest",
+              "asset"
             ]
           }
         },

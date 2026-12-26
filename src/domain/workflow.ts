@@ -126,6 +126,10 @@ export function controls(plan: Plan) {
       "G06",
       "G07",
       "G08",
+      "registration",
+      "architecture",
+      "design-patterns",
+      "documentation",
       ...plan.obligations,
     ]),
   ].sort();

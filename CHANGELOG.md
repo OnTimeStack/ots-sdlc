@@ -1,5 +1,9 @@
 # Changes and roadmap
 
+## 0.2.0-rc.10 (local candidate)
+
+Include architecture, pattern choices and documentation in every skill. Add project registration and evidence checks, classic script dependency analysis and a read-only Media Mask regression. Existing signed workflow integrations must supply the four additional verification controls.
+
 ## 0.2.0-rc.9
 
 Update the five skills across all four editors to guide architecture decisions, check module boundaries and catch outdated documentation. Review AI evaluations against frozen per-case baselines and absolute limits.

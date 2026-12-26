@@ -26,6 +26,14 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Project governance",
+    "P33",
+    "Project registration, script dependencies and delivery evidence",
+    "P33-01",
+    "P33-02",
+    "Static checks and trusted local records. No release authority",
+  ],
+  [
     "Deterministic metrics",
     "P30",
     "Per-case limits and baseline regressions",
@@ -47,7 +55,7 @@ const groups = [
     "Module evidence and owner decisions",
     "P28-01",
     "P28-04",
-    "Static JavaScript and TypeScript checks only",
+    "JS/TS parser and portable source hints. Native tests required",
   ],
   [
     "Dev Container",
@@ -338,6 +346,7 @@ export function catalog(ids) {
           P28: "architecture",
           P29: "documentation",
           P30: "metrics",
+          P33: "governance",
           P13: "rollout",
         }[prefix] +
         ".test.mjs",

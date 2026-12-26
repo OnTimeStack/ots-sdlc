@@ -154,3 +154,5 @@ export {
   documentationSchema,
   auditDocumentation,
 } from "./domain/documentation.js";
+
+export { languageAssets } from "./adapters/language-assets.js";

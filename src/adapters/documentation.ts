@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import { Marked, type Tokens } from "marked";
-import { projectFiles, readProjectFile } from "./project-files.js";
+import {
+  bundleReader,
+  projectFiles,
+  readProjectFile,
+} from "./project-files.js";
 import {
   kind,
   type DocSnapshot,
@@ -85,7 +89,10 @@ function parse(text: string) {
       }
     }
     if (t.type === "text" && !t.tokens) page.prose += " " + t.text;
-    if (t.type === "paragraph" && /\bgiven\b.+\bwhen\b.+\bthen\b/i.test(t.text))
+    if (
+      (t.type === "paragraph" || t.type === "list_item") &&
+      /\bgiven\b.+\bwhen\b.+\bthen\b/i.test(t.text)
+    )
       page.scenarios++;
     if (
       t.type === "table" &&
@@ -110,7 +117,16 @@ export function inspectDocumentation(): DocumentationEvidence {
   let mediaInput = false,
     bytes = 0;
   let scripts: Set<string> | undefined;
+  const bundle = bundleReader();
   for (const path of files) {
+    if (kind(path) === "asset") {
+      snapshot.files.push({
+        path,
+        kind: "asset",
+        digest: createHash("sha256").update(bundle(path)).digest("hex"),
+      });
+      continue;
+    }
     const text = readProjectFile(path);
     if ((bytes += Buffer.byteLength(text)) > 8388608) throw Error("limit");
     const type = kind(path)!;

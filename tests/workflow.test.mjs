@@ -692,6 +692,24 @@ describe("workflow cases from 30", () => {
     // Then
     assert.deepEqual(result, held);
   });
+  it("P04-34 Given a signed verification without governance checks, when advancing, then a review skip cannot replace them", () => {
+    // Given
+    const f = setup();
+    const ticket = f.run(f.plan, "skip");
+    const step = f.w.apply(ticket, { ...advance, tests, ranges: [range] });
+    // When
+    const checks = controls(f.plan).filter(
+      (c) =>
+        ![
+          "registration",
+          "architecture",
+          "design-patterns",
+          "documentation",
+        ].includes(c),
+    );
+    // Then
+    assert.deepEqual(f.w.apply(step.ticket, { ...advance, checks }), held);
+  });
   it("P04-33 Given a cyclic graph, when indexing requirements, then no result is accepted", () => {
     // Given
     const nodes = structuredClone(artifacts);

@@ -13,13 +13,13 @@ const outputs = new Set(["dist", "build", "coverage"]);
 function blocked(): never {
   throw Error("incomplete-scan");
 }
-export function readProjectFile(path: string) {
+function bytes(path: string, limit: number) {
   const s = lstatSync(path);
   if (
     !s.isFile() ||
     s.nlink !== 1 ||
     realpathSync(path) !== resolve(path) ||
-    s.size > 524288
+    s.size > limit
   )
     blocked();
   const fd = openSync(
@@ -43,9 +43,7 @@ export function readProjectFile(path: string) {
       length += count;
     }
     if (length !== s.size) blocked();
-    return new TextDecoder("utf8", { fatal: true }).decode(
-      data.subarray(0, s.size),
-    );
+    return data.subarray(0, s.size);
   } finally {
     closeSync(fd);
   }
@@ -90,4 +88,16 @@ export function projectFiles(
   }
   walk("", 0);
   return paths.sort();
+}
+
+export function readProjectFile(path: string) {
+  return new TextDecoder("utf8", { fatal: true }).decode(bytes(path, 524288));
+}
+export function bundleReader() {
+  let total = 0;
+  return (path: string) => {
+    const data = bytes(path, 16 * 1024 * 1024);
+    if ((total += data.length) > 64 * 1024 * 1024) blocked();
+    return data;
+  };
 }

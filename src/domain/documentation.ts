@@ -1,3 +1,10 @@
+import { portableSource, nativeTest, buildFile } from "./project-layout.js";
+import {
+  staticAsset,
+  appPage,
+  testPath,
+  directTest,
+} from "./project-layout.js";
 import { z } from "zod";
 
 const file = z
@@ -12,34 +19,40 @@ export const documentationSchema = z.strictObject({
       z.strictObject({
         path: file,
         digest,
-        kind: z.enum(["document", "source", "test", "page", "manifest"]),
+        kind: z.enum([
+          "document",
+          "source",
+          "test",
+          "page",
+          "manifest",
+          "asset",
+        ]),
       }),
     )
     .min(1)
     .max(512),
 });
 export type DocSnapshot = z.infer<typeof documentationSchema>;
-const appPage = /^[^/]+\.html?$/i;
-const testPath =
-  /\.(test|spec)\.[^.]+$|(^|\/)(__tests__|tests?)\/|(^|\/)test_[^/]+\.py$/i;
 export function kind(
   path: string,
 ): DocSnapshot["files"][number]["kind"] | undefined {
+  if (staticAsset.test(path)) return "asset";
   if (/\.md$/i.test(path)) return "document";
   if (/^(assets|vendor)\//.test(path)) return;
   if (appPage.test(path)) return "page";
-  if (
-    /^(package\.json|pyproject\.toml|go\.mod|Cargo\.toml|pom\.xml|Dockerfile|pubspec\.yaml|Makefile)$/.test(
-      path,
-    )
-  )
-    return "manifest";
+  if (buildFile.test(path)) return "manifest";
+  if (portableSource.test(path))
+    return nativeTest.test(path) || testPath.test(path) ? "test" : "source";
   if (
     /\.(?:[cm]?[jt]sx?|css|py|java|go|rs|dart|rb|swift|cs|php|kt|vue|svelte)$/i.test(
       path,
     )
   )
-    return testPath.test(path) ? "test" : "source";
+    return testPath.test(path) ||
+      directTest.test(path) ||
+      /(^|\/)test_[^/]+\.py$/i.test(path)
+      ? "test"
+      : "source";
 }
 export type Page = {
   title: boolean;
@@ -61,8 +74,8 @@ export type DocumentationEvidence = {
 };
 const root = "README.md";
 const testCommand =
-  /^(?:(?:npm|pnpm|yarn|bun)(?: run)? (?:test|verify|check)|node .*--test|node --test|python3? -m (?:pytest|unittest)|pytest|go test|cargo test|dotnet test|flutter test|mvn test|(?:npx )?(?:vitest|jest)|rspec|phpunit|make (?:test|check)|(?:\.\/)?gradlew test)\b/;
-const spec = /(?:^|\/)[A-Z][A-Z0-9_-]*-\d+\.md$/;
+  /^(?:(?:npm|pnpm|yarn|bun)(?: run)? (?:test|verify|check)|node (?:.* )?--test|node (?:\.\/)?(?:[\w.-]+[-.])?(?:test|spec)\.[cm]?[jt]sx?|python3? -m (?:pytest|unittest)|pytest|go test|cargo test|dotnet test|flutter test|dart test|swift test|xcodebuild test|mix test|bundle exec rspec|deno test|ctest|zig build test|cargo nextest run|(?:\.\/)?mvnw? (?:test|verify)|gradle test|(?:vendor\/bin\/)?phpunit|(?:npx )?(?:vitest|jest)|rspec|phpunit|make (?:test|check)|(?:\.\/)?gradlew test)\b/;
+const spec = /(?:^|\/)(?:[A-Z][A-Z0-9_-]*-\d+|PLAN|SPEC)\.md$/;
 export function auditDocumentation(
   evidence: DocumentationEvidence,
   previous?: unknown,
@@ -88,13 +101,17 @@ export function auditDocumentation(
     const has = (pattern: RegExp) =>
       guides.some((g) => g.headings.some((h) => pattern.test(h)));
     const usage =
-      /\b(usage|using|quick ?start|get(?:ting)? started|examples?|workflow|try|how to use|choose|edit)\b/i;
-    if (software && !readme.headings.some((h) => usage.test(h)))
+      /\b(local use|usage|using|quick ?start|get(?:ting)? started|examples?|workflow|try|how to use|choose|edit)\b/i;
+    const served =
+      readme.code.some((c) => /^python3? -m http\.server\b/.test(c)) &&
+      readme.routes.some((route) => route.endsWith("/index.html"));
+    if (software && !served && !readme.headings.some((h) => usage.test(h)))
       add("first-use");
     if (
       software &&
+      !served &&
       !has(
-        /\b(install\w*|setup|run|start|getting started|quick ?start|build)\b/i,
+        /\b(local use|install\w*|setup|run|start|getting started|quick ?start|build)\b/i,
       )
     )
       add("setup");
@@ -109,6 +126,20 @@ export function auditDocumentation(
         !guides.some((g) => g.code.some((c) => testCommand.test(c))))
     )
       add("verification-command");
+    for (const file of files.filter(
+      (f) => f.kind === "test" && directTest.test(f.path),
+    )) {
+      if (
+        !guides.some((g) =>
+          g.code.some(
+            (c) =>
+              c.replace(/^node (?:\.\/)?/, "").split(/\s+/)[0] === file.path &&
+              c.startsWith("node "),
+          ),
+        )
+      )
+        add("missing-test-instructions", file.path);
+    }
     if (files.filter((f) => f.kind === "source").length >= 2) {
       if (!has(/\b(architecture|how it works|system boundary|design)\b/i))
         add("architecture");
@@ -134,7 +165,11 @@ export function auditDocumentation(
     for (const { path } of apps) {
       if (
         !readme.routes.some(
-          (route) => route === path || route.endsWith("/" + path),
+          (route) =>
+            route === path ||
+            route.endsWith("/" + path) ||
+            (route.startsWith("/") &&
+              route === "/" + path.replace(/^(public|static)\//, "")),
         )
       )
         add("entry-point", path);

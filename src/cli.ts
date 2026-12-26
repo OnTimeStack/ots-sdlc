@@ -25,6 +25,57 @@ async function readReference() {
 }
 
 async function main() {
+  if (process.argv[2] === "ci") {
+    const mode = process.argv[3];
+    if (process.argv.length > 4 || (mode !== undefined && mode !== "--write"))
+      return false;
+    try {
+      const { governanceCI } = await import("./adapters/governance-ci.js");
+      const report = governanceCI(mode === "--write");
+      console.log(JSON.stringify(report));
+      if (!report.pass) process.exitCode = 1;
+    } catch {
+      console.log(
+        JSON.stringify({
+          pass: false,
+          authorized: false,
+          reason: "unsafe-or-incomplete-ci",
+        }),
+      );
+      process.exitCode = 2;
+    }
+    return true;
+  }
+  if (process.argv[2] === "auto") {
+    const phase = process.argv[3] ?? "inspect";
+    const proof =
+      phase === "finish" &&
+      process.argv.length === 5 &&
+      process.argv[4] === "--github";
+    if (
+      (process.argv.length > 4 && !proof) ||
+      !["inspect", "prepare", "finish", "draft"].includes(phase)
+    )
+      return false;
+    try {
+      const { govern } = await import("./adapters/governance.js");
+      const report = govern(phase, proof ? await readReference() : undefined);
+      console.log(JSON.stringify(report));
+      if ("pass" in report && !report.pass && phase !== "inspect")
+        process.exitCode = report.verdict === "fail" ? 1 : 2;
+    } catch {
+      console.log(
+        JSON.stringify({
+          verdict: "unknown",
+          pass: false,
+          authorized: false,
+          reason: "incomplete-scan-or-invalid-registration",
+        }),
+      );
+      process.exitCode = 2;
+    }
+    return true;
+  }
   if (process.argv[2] === "documentation") {
     const mode = process.argv[3];
     if (

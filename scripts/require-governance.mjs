@@ -1,0 +1,153 @@
+// Explicit host integration. Never run on discovery or from a proposed tree.
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+const name = "OTS SDLC governance";
+const integration = 15368; // GitHub Actions on github.com
+const required = { context: name, integration_id: integration };
+export const policy = {
+  name,
+  target: "branch",
+  enforcement: "active",
+  bypass_actors: [],
+  conditions: { ref_name: { include: ["~DEFAULT_BRANCH"], exclude: [] } },
+  rules: [
+    {
+      type: "required_status_checks",
+      parameters: {
+        strict_required_status_checks_policy: true,
+        do_not_enforce_on_create: false,
+        required_status_checks: [required],
+      },
+    },
+  ],
+};
+function matches(rule) {
+  return (
+    rule.type === "required_status_checks" &&
+    rule.parameters.strict_required_status_checks_policy === true &&
+    rule.parameters.required_status_checks.some(
+      (check) => check.context === name && check.integration_id === integration,
+    )
+  );
+}
+export function protect(api, apply) {
+  const branch = api("").default_branch;
+  const ref = "/branches/" + encodeURIComponent(branch);
+  const sha = api(ref).commit.sha;
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw Error("invalid-head");
+  const runs = api(
+    "/actions/workflows/ots-governance.yml/runs?head_sha=" +
+      sha +
+      "&per_page=100",
+  ).workflow_runs;
+  const run = runs.find(
+    (r) =>
+      r.head_sha === sha &&
+      r.head_branch === branch &&
+      ["push", "workflow_dispatch"].includes(r.event),
+  );
+  if (!run || run.conclusion !== "success" || !Number.isSafeInteger(run.id))
+    throw Error("successful-default-branch-run-required");
+  const jobs = api("/actions/runs/" + run.id + "/jobs").jobs;
+  const job = jobs.find(
+    (j) => j.name === name && j.conclusion === "success" && j.head_sha === sha,
+  );
+  if (!job || !Number.isSafeInteger(job.id))
+    throw Error("successful-job-required");
+  const checks = api("/commits/" + sha + "/check-runs?per_page=100").check_runs;
+  if (
+    !checks.some(
+      (c) =>
+        c.name === name &&
+        c.app?.id === integration &&
+        c.conclusion === "success" &&
+        c.id === job.id,
+    )
+  )
+    throw Error("actions-binding-required");
+  const rules = api("/rulesets?includes_parents=false&per_page=100");
+  const owned = rules.filter((r) => r.name === name);
+  if (owned.length > 1 || rules.length >= 100)
+    throw Error("ambiguous-rulesets");
+  let id = owned[0]?.id;
+  if (!id) {
+    if (!apply) throw Error("protection-missing");
+    if (api(ref).commit.sha !== sha) throw Error("head-moved");
+    id = api("/rulesets", policy).id;
+  }
+  if (!Number.isSafeInteger(id)) throw Error("invalid-rule-id");
+  const saved = api("/rulesets/" + id);
+  if (
+    saved.enforcement !== "active" ||
+    saved.target !== "branch" ||
+    saved.bypass_actors?.length !== 0 ||
+    !saved.rules.some(matches)
+  )
+    throw Error("review-existing-ruleset");
+  const active = api("/rules/branches/" + encodeURIComponent(branch));
+  if (
+    !active.some((r) => r.ruleset_id === id && matches(r)) ||
+    api(ref).commit.sha !== sha
+  )
+    throw Error("protection-not-confirmed");
+  return { pass: true, branch, sha, check: name, ruleset: id, run: run.id };
+}
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+  const [, , mode, repo] = process.argv;
+  const errors = new Set([
+    "invalid-head",
+    "successful-default-branch-run-required",
+    "successful-job-required",
+    "actions-binding-required",
+    "ambiguous-rulesets",
+    "protection-missing",
+    "head-moved",
+    "invalid-rule-id",
+    "review-existing-ruleset",
+    "protection-not-confirmed",
+  ]);
+  try {
+    if (
+      process.argv.length !== 4 ||
+      !["--status", "--apply"].includes(mode) ||
+      !/^[-\w]+\/[\w-][\w.-]*$/.test(repo)
+    )
+      throw Error();
+    const api = (path, body) =>
+      JSON.parse(
+        execFileSync(
+          "gh",
+          [
+            "api",
+            "--hostname",
+            "github.com",
+            "repos/" + repo + path,
+            ...(body ? ["--method", "POST", "--input", "-"] : []),
+          ],
+          {
+            encoding: "utf8",
+            input: body ? JSON.stringify(body) : "",
+            timeout: 30000,
+            stdio: ["pipe", "pipe", "pipe"],
+          },
+        ),
+      );
+    console.log(
+      JSON.stringify({ ...protect(api, mode === "--apply"), repository: repo }),
+    );
+  } catch (error) {
+    console.log(
+      JSON.stringify({
+        pass: false,
+        reason: errors.has(error.message)
+          ? error.message
+          : "check-arguments-access-or-provider",
+      }),
+    );
+    process.exitCode = 2;
+  }
+}

@@ -6,7 +6,7 @@ OTS SDLC gives founders, developers and product teams a shared way to build and 
 
 Whether you’re launching a product, extending an existing system or fixing a bug, OTS SDLC helps your team apply consistent engineering standards. It connects requirements to code and tests, guides adversarial reviews and uses repeatable checks to flag risks before release. After launch, you can assess whether the change helped users and turn incidents into regression tests to prevent repeat failures.
 
-**Public beta 0.2.0-rc.9** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
+**Public beta 0.2.0-rc.10** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
 
 ## Workflow
 
@@ -18,13 +18,13 @@ Describe the outcome you need in your own words. Your editor can select a skill 
 
 ### A face-blurring app for schools
 
-A question from this README became **Privacy Lens**, a working browser editor for photos and short videos. The builder tried the first version, reported what went wrong and chose the next feature in plain language.
+A school wants to explain an incident to a parent without exposing other children. The same idea led to two browser apps. Follow **Media Mask** from a question about portraits to a working editor. Then [compare it with Privacy Lens](docs/school-case.md) to see which safeguards survived the build.
 
-[Try a photo](https://ontimestack.github.io/ots-privacy-lens/) · [Try a video](https://ontimestack.github.io/ots-privacy-lens/video.html) · [Explore the source](https://github.com/OnTimeStack/ots-privacy-lens)
+[Try Media Mask](https://ontimestack.github.io/media-mask/) · [Explore the code](https://github.com/OnTimeStack/media-mask/tree/4639852c02c1e3f68b130042bca0157d1a3783ae) · [Try Privacy Lens](https://ontimestack.github.io/ots-privacy-lens/)
 
-Use synthetic media. A missed face can remain visible. Never put student records in a chat or test fixture.
+Use synthetic media. A missed face can remain visible. Keep student records out of chats and test fixtures.
 
-**How to read this case.** The exchanges below are anonymized paraphrases of a real Codex session, grouped by workflow stage. The builder set priorities and tried the app. Codex reported using all five OTS SDLC skills as it wrote code and ran tests. The notes below map those skills to decisions and project files. The session showed no MCP calls and reported project registration and independent review as pending.
+Steps 1–5 paraphrase eight exchanges from a real Codex session. Step 6 suggests a follow-up. The notes map decisions to OTS SDLC skills. The shared conversation does not establish which skills or MCP tools ran.
 
 #### 1 Discover
 
@@ -39,12 +39,11 @@ who can stay visible?
 **AI**
 
 ```text
-Let the editor find faces, then let a person choose which to reveal.
-That avoids having to identify children from reference photos.
-Start with one photo and check the result before sharing.
+Start without portraits. Cover detected faces by default. Let a
+staff member choose who may be visible and review the result.
 ```
 
-**Behind the scenes** · `ots-discover` helps separate the need from the proposed solution. The key decision was to **detect faces without identifying people**. The school still decides who may see the result. In Brazil, [Article 17 of the Child and Adolescent Statute](https://www2.camara.leg.br/legin/fed/lei/1990/lei-8069-13-julho-1990-372211-normaatualizada-pl.html) protects children's image and identity.
+**Behind the scenes** · `ots-discover` separates the goal from the proposed solution. Selecting a region avoids collecting reference portraits. A box follows a location and can switch people when they cross.
 
 #### 2 Plan
 
@@ -59,17 +58,17 @@ locally so I can try it.
 **AI**
 
 ```text
-The editor is running locally. You can change a mask, undo an edit
-and download a PNG. I tested it with a synthetic face. We still
-need to check small faces in group photos.
+The local editor lets you toggle masks, undo edits and save a PNG.
+I tested the controls with simulated detections. We still need to
+see what the detector misses.
 ```
 
-**Behind the scenes** · The builder chose the minimum viable product (MVP). The [photo specification](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/PHOTO-01.md) shows how `ots-plan` connects that request to observable behavior. Clicking twice must hide the face again. Drawing over a missed face must change the exported pixels. One browser check caught a subtle bug. Undo failed to restore the same pixels. After a rendering fix, the agent reported that the preview and downloaded PNG matched pixel for pixel.
+**Behind the scenes** · `ots-plan` turns the first release into [observable checks](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/PLAN.md). Clicking twice must restore a mask. Drawing over a missed area must change the exported pixels. The builder could try the HTML editor before committing to video.
 
 <details>
 <summary>What else could a school prototype before adopting it?</summary>
 
-This optional design would separate staff controls from a supervised family view. Privacy Lens currently edits and exports files. It does not manage school accounts or enforce who may view a download.
+This optional design would separate staff controls from a supervised family view. Both editors export files. Neither controls who can open a downloaded copy.
 
 ![Concept only. A staff member selects B while a separate supervised preview covers the rest of the image.](docs/face-selection.svg)
 
@@ -89,79 +88,108 @@ For paid work, [measure the agreed scope](docs/commerce.md) before asking for a 
 **You**
 
 ```text
-The editor found no faces in this group photo. Can you fix it?
+The blur works, but it covers things that aren't faces.
 ```
 
 **AI**
 
 ```text
-I reproduced the miss. The faces look tiny when the detector sees
-the whole room at once. I added overlapping scans at several scales
-and merged repeated detections. I now see 19 faces.
+I checked uncertain regions a second time and merged duplicates.
+The sample went from 22 masks to 19.
 ```
 
-**Behind the scenes** · The agent explicitly named `ots-implement` during this fix. It changed [how the image is scanned](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/detector.js). The [regression tests](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tiles.test.js) check that scans reach the image edge and duplicate hits merge without combining neighboring faces. The agent reported **0 → 19 detections on one image**. These tests do not measure accuracy across classrooms.
+**You**
+
+```text
+That worked. Add video tracking, corrections, review and export.
+```
+
+**AI**
+
+```text
+You can hide or reveal a whole track and correct missed areas.
+The WebM download is silent unless you choose to keep audio.
+```
+
+**Behind the scenes** · `ots-implement` keeps the photo workflow testable while adding video. The [editor](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/public/editor.js) checks crops and renders masks. Video adds tracks that staff can correct over time. Counting masks on one photo cannot establish accuracy.
 
 #### 4 Review
 
 **You**
 
 ```text
-That worked. Can you show me how the solution fits together?
+The video misses faces and covers other objects.
 ```
 
 **AI**
 
 ```text
-A static site serves the editor and model. The browser detects faces,
-keeps editable masks in memory and draws the final image on a canvas.
-The PNG contains the rendered result.
+I switched video detection to YuNet and kept the photo detector.
 ```
 
-**Behind the scenes** · The first proposal mentioned React and TypeScript. The [working editor](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/editor.js) uses plain JavaScript and Canvas with MediaPipe running locally. The `ots-review` question here is whether the design protects someone the detector misses. It doesn’t. Only detected or manually marked areas are obscured. Check the entire image, including reflections, before sharing.
+**You**
+
+```text
+The mask is still in the wrong place.
+```
+
+**AI**
+
+```text
+The preview showed the last scanned frame with the first frame's
+masks. I now use the displayed frame's timestamp for both.
+```
+
+**Behind the scenes** · `ots-review` asks what else could explain the symptom. Even a correct detection can hide the wrong person on a different frame. The [video test](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/video-test.cjs) compares preview pixels and masks with the decoded frame, then checks the exported video separately.
 
 #### 5 Deliver
 
 **You**
 
 ```text
-Skip batch photos. Go straight to video tracking, corrections,
-review and export.
+Show me the architecture with a diagram.
 ```
 
 **AI**
 
 ```text
-You can follow a face through a clip or edit just one frame.
-Review the frames and export a silent WebM. The first test
-showed a black opening frame and a duration one frame too short.
+The static site serves the editor and models. The browser processes
+the files.
 ```
-
-**Behind the scenes** · The [video specification](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/VIDEO-01.md) ties delivery to the actual file. The [editor](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/video.js) requires a review checkbox before export. It cannot verify that a person inspected every frame. The MVP accepts clips up to 30 seconds and renders 12 frames per second. The silent export keeps voices out of the file.
-
-`ots-deliver` separates a working local build from a release decision. The agent reported testing playback with a synthetic clip. The [public demo](https://ontimestack.github.io/ots-privacy-lens/) was published separately. A school should have an authorized person approve each final file and its recipient before disclosure.
-
-#### 6 Learn
 
 **You**
 
 ```text
-Walls and desks are getting masks. The person I chose to show
-also gets covered again at the very end.
+Put the app on GitHub Pages.
 ```
 
 **AI**
 
 ```text
-On frame 118, a weak duplicate made one face look like two possible
-matches. I filtered weak detections before tracking. The selected
-face kept the same track for all 121 frames in this clip. I checked
-the last frame of the exported file too.
+The site is live. Independent review is still pending.
 ```
 
-**Behind the scenes** · The builder’s report sent the agent back through implementation and review. The fix changed [tracking](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tracking.js) and added three [regression cases](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tracking.test.js). Weak background hits should not start a mask, a duplicate should not break a valid track, and a weak detection next to a confirmed one can still need protection. These tests preserve the lesson for future changes. No persistent chat memory is required.
+**Behind the scenes** · The builder asked for the diagram after testing the fix, then requested [deployment](https://github.com/OnTimeStack/media-mask/actions/runs/51890933110). `ots-deliver` distinguishes a reachable site from approval for school use. The diagram stayed in the conversation. The repository has no recorded architecture decision or automated release check for that decision.
 
-**What remains open?** Stricter filtering can miss a face that stays faint throughout a clip. The reported 121 frames cover one recording. For a future pilot, track missed faces, unnecessary masks and preview time on representative devices. Pause sharing on any unauthorized reveal. Keep [monitoring](docs/rollout.md) free of images and identities.
+#### 6 Learn
+
+**You, suggested follow-up**
+
+```text
+If someone changes a mask after reviewing the clip, can they
+still download it without checking again?
+```
+
+**AI, suggested response**
+
+```text
+Yes. Media Mask gives a reminder. Privacy Lens requires confirmation
+again after an edit. Should we add that safeguard for masks and audio?
+```
+
+**Next regression test** · Confirm review, change a mask or enable audio, then try exporting. The proposed rule would block export until the reviewer checks again. School staff still need to inspect the final file before sharing.
+
+For a pilot, [monitor](docs/rollout.md) missed faces, extra masks and preview delays using aggregate counts. Pause sharing on any unauthorized reveal. Keep images and identities out of telemetry.
 
 <details>
 <summary>Privacy questions before using real school records</summary>
@@ -200,15 +228,15 @@ Use the assistant to [compare designs](docs/discovery.md) for a new product or [
 | Security and privacy | Where does data travel, who can see it and when is it removed? Compare browser, server and hybrid options against those constraints. |
 | Compatibility and deployment | Can old and new clients coexist during a migration? Test contracts, staged rollout and rollback before replacing the current version. |
 
-**Check the design against the code.** The optional [architecture CLI](docs/architecture.md) maps JavaScript and TypeScript imports, proposes a decision record and checks changes against the owner's reviewed boundaries. In [Privacy Lens](docs/architecture.md#real-regression), it distinguishes browser modules from Node tests and bundled libraries. The dependency graph alone cannot establish Clean Architecture or compliance with SOLID.
+**Check the design against the code.** The [architecture CLI](docs/architecture.md) parses JavaScript and TypeScript imports and looks for direct dependency and I/O signals in other languages. It proposes a decision record and checks changes against the owner's reviewed boundaries. In [Privacy Lens](docs/architecture.md#real-regression), it distinguishes browser modules from Node tests and bundled libraries. The dependency graph alone cannot establish Clean Architecture or compliance with SOLID.
 
-The team chooses the architecture. Validate these answers with project tests and [experiments](docs/experiment.md). A design review alone cannot establish production capacity or reliability.
+Each skill brings up architecture, design patterns and documentation within the requested work. [Compare the options](docs/governance.md) and choose one or explicitly delegate that decision. The assistant should explain its recommendation and what it costs. For every stack, require [versioned governance and branch protection](docs/governance.md#versioned-github-checks). The GitHub workflow compares changes with the base revision. A trusted host can block delivery on missing evidence. Validate these answers with project tests and [experiments](docs/experiment.md). A design review alone cannot establish production capacity or reliability.
 
 ## Harnesses and evals
 
 A [harness](docs/harness.md) runs a controlled scenario and records effects. An eval judges the evidence against a rule. The core uses **deterministic** rules to score fixed evidence. Model responses, human judgments and device measurements can vary.
 
-**In Privacy Lens**, the [tracking tests](https://github.com/OnTimeStack/ots-privacy-lens/blob/34beb0bf67f522b63c6a3835b35f547b7b7efe76/tracking.test.js) feed synthetic detections into the tracker and check which masks survive. The linked revision has 12 project tests across masks, scans and tracking, counted separately from the OTS SDLC inventory. The browser checks reported in the conversation also covered rendering and export.
+**Two levels of evidence.** Media Mask checks whether the preview and export agree. Both could still miss the same face. [Privacy Lens evaluations](https://github.com/OnTimeStack/ots-privacy-lens/blob/511279ea272bc33c209ae996ba311f51af2068b9/docs/evaluations.md) also compare results with expected regions defined before detection in nine synthetic scenes. Neither test establishes accuracy on school footage.
 
 **A separate OTS SDLC example.** Imagine testing a rule that blocks a photo upload. A browser test independently counts calls, writes, reservations and disclosures. The denial reason matches in all three cases below. The CLI or optional [`ots_check` tool](docs/install.md#optional-mcp-tools) scores that evidence. Neither monitors the browser.
 
@@ -242,7 +270,7 @@ The [deterministic metric gate](docs/metric-gate.md) compares every scenario wit
 ## Test inventory
 
 <!-- capability results -->
-**27 test groups · 733 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**28 test groups · 756 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -251,9 +279,10 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
+| [Project governance](tests/governance.test.mjs) | Project registration, script dependencies and delivery evidence | 22 | Static checks and trusted local records. No release authority |
 | [Deterministic metrics](tests/metrics.test.mjs) | Per-case limits and baseline regressions | 16 | Frozen evidence only. No model or network |
 | [Documentation governance](tests/documentation.test.mjs) | Reader guidance, links and change coverage | 17 | Local structural checks only. Accuracy needs review |
-| [Architecture governance](tests/architecture.test.mjs) | Module evidence and owner decisions | 19 | Static JavaScript and TypeScript checks only |
+| [Architecture governance](tests/architecture.test.mjs) | Module evidence and owner decisions | 19 | JS/TS parser and portable source hints. Native tests required |
 | [Dev Container](tests/dev-container.test.mjs) | Startup isolation, consumer profiles and write protection | 18 | Offline configuration checks only. No Docker required |
 | [Marketplace packaging](tests/marketplace.test.mjs) | Desktop MCP, Grok Build and shared roles | 11 | Local files only. No listing approval |
 | [Distribution integrity](tests/package-integrity.test.mjs) | Required skills, rule, license and declared surface | 5 | Requires a separately trusted inventory |
@@ -276,7 +305,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 | [Effects and comparison](tests/core.test.mjs) | Observed actions | 7 | Independent observer required |
 | [Input and telemetry](tests/core.test.mjs) · [inventory.test.mjs](tests/inventory.test.mjs) | Bounded JSON | 10 | Fixed projection only |
 | [Private memory](tests/context.test.mjs) | Scoped fixtures | 34 | Simulated authority |
-| [Workflow and Git](tests/workflow.test.mjs) | Versioned plan | 33 | Two simulated hosts |
+| [Workflow and Git](tests/workflow.test.mjs) | Versioned plan | 34 | Two simulated hosts |
 | [Harness and evals](tests/harness.test.mjs) | Bound evidence | 46 | No production estimate |
 
 | Local host | Node | Python | Flutter |

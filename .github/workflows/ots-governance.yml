@@ -1,9 +1,10 @@
 name: Neutral tests
-on: [push, pull_request]
+on: [push, pull_request, merge_group]
 permissions:
   contents: read
 jobs:
   verify:
+    name: OTS SDLC governance
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -30,7 +30,7 @@ export function identify(root: string) {
   const s = statSync(root, { bigint: true });
   return { path: root, device: s.dev.toString(), inode: s.ino.toString() };
 }
-function restricted(path: string, directory = false) {
+export function restricted(path: string, directory = false) {
   const stat = lstatSync(path);
   if (
     stat.uid !== process.getuid?.() ||
@@ -167,7 +167,7 @@ function localStore(root: string): Store {
     },
   };
 }
-function outsideGit(path: string) {
+export function outsideGit(path: string) {
   for (let d = path; ; d = dirname(d)) {
     if (lstatSync(join(d, ".git"), { throwIfNoEntry: false }))
       throw Error("Local control state must be outside repositories");

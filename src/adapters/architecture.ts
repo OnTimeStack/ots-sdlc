@@ -1,7 +1,25 @@
+import { portableModule } from "./portable.js";
+import {
+  portableSource,
+  nativeTest,
+  buildFile,
+} from "../domain/project-layout.js";
+import { createHash } from "node:crypto";
+import { browserEdges } from "./browser-scripts.js";
+import {
+  staticAsset,
+  appPage,
+  testPath,
+  directTest,
+} from "../domain/project-layout.js";
 import ts from "typescript";
 import { isBuiltin } from "node:module";
 import { posix } from "node:path";
-import { readProjectFile as read, projectFiles } from "./project-files.js";
+import {
+  bundleReader,
+  readProjectFile as read,
+  projectFiles,
+} from "./project-files.js";
 function blocked(): never {
   throw Error("incomplete-scan");
 }
@@ -23,7 +41,8 @@ const extensions = [
   ".cts",
   ".tsx",
 ];
-const testing = /(^|\/)(__tests__|tests?|spec)\/|\.(test|spec)\.[^.]+$/i;
+const testing = (p: string) =>
+  testPath.test(p) || directTest.test(p) || nativeTest.test(p);
 const signals = new Map<string, Effect>([
   ["document", "dom"],
   ["window", "dom"],
@@ -44,7 +63,7 @@ const signals = new Map<string, Effect>([
   ["Buffer", "node"],
 ]);
 function parse(path: string, text: string) {
-  const tree = ts.createSourceFile(path, text, ts.ScriptTarget.Latest);
+  const tree = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   if (
     (tree as ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] })
       .parseDiagnostics.length
@@ -72,12 +91,26 @@ function parse(path: string, text: string) {
       dependency(node.argument.literal);
     if (ts.isIdentifier(node)) {
       const effect = signals.get(node.text);
-      if (effect) effects.add(effect);
+      if (
+        effect &&
+        !(
+          effect === "node" &&
+          ts.isMethodDeclaration(node.parent) &&
+          node.parent.name === node
+        )
+      )
+        effects.add(effect);
     }
     ts.forEachChild(node, visit);
   }
   visit(tree);
-  return { imports, effects, computed, module: ts.isExternalModule(tree) };
+  return {
+    tree,
+    imports,
+    effects,
+    computed,
+    module: ts.isExternalModule(tree),
+  };
 }
 function localTarget(from: string, spec: string, paths: Set<string>) {
   const path = posix.join(posix.dirname(from), spec);
@@ -102,20 +135,30 @@ function localTarget(from: string, spec: string, paths: Set<string>) {
 export function inspectArchitecture() {
   const files = projectFiles(
     (path) =>
-      extensions.includes(posix.extname(path)) || path === "package.json",
+      (portableSource.test(path) &&
+        !buildFile.test(path) &&
+        !staticAsset.test(path)) ||
+      appPage.test(path) ||
+      extensions.includes(posix.extname(path)) ||
+      path === "package.json",
   );
   const sources = new Set(
     files.filter(
       (p) =>
-        p !== "package.json" && !testing.test(p) && !/\.d\.[cm]?ts$/.test(p),
+        !appPage.test(p) &&
+        p !== "package.json" &&
+        !testing(p) &&
+        !/\.d\.[cm]?ts$/.test(p),
     ),
   );
   const modules: ModuleEvidence[] = [];
+  const portable: string[] = [];
   let bytes = 0,
     tests = 0,
     nodeTests = false,
     esm = false;
-  const bundled = (path: string) => /^(assets|vendor)\//.test(path);
+  const bundled = (path: string) =>
+    staticAsset.test(path) || /^(assets|vendor)\//.test(path);
   const gaps = new Set<string>();
   const known = [
     "next",
@@ -129,9 +172,23 @@ export function inspectArchitecture() {
   ];
   const declared = new Set<string>(),
     imported = new Set<string>();
+  const pages = new Map<string, string>(),
+    trees = new Map<string, ts.SourceFile>();
+  const bundle = bundleReader(),
+    opaque: string[] = [];
   for (const path of files) {
+    if (staticAsset.test(path)) {
+      opaque.push(path);
+      const hash = createHash("sha256").update(bundle(path)).digest("hex");
+      modules.push({ path, imports: ["package:sha256-" + hash], effects: [] });
+      continue;
+    }
     const text = read(path);
     if ((bytes += Buffer.byteLength(text)) > 8388608) blocked();
+    if (appPage.test(path)) {
+      pages.set(path, text);
+      continue;
+    }
     if (path === "package.json") {
       const pkg = JSON.parse(text);
       for (const name of known)
@@ -143,14 +200,24 @@ export function inspectArchitecture() {
 
       continue;
     }
+    if (portableSource.test(path)) {
+      if (testing(path)) tests++;
+      else {
+        portable.push(path);
+        modules.push(portableModule(path, text, sources));
+        if (/\.rs$/.test(path) && /#\[test\]/.test(text)) tests++;
+      }
+      continue;
+    }
     if (!sources.has(path)) {
-      if (testing.test(path)) {
+      if (testing(path)) {
         tests++;
         if (parse(path, text).imports.has("node:test")) nodeTests = true;
       }
       continue;
     }
     const parsed = parse(path, text);
+    trees.set(path, parsed.tree);
     if (parsed.computed) gaps.add("computed-import");
     if (!bundled(path)) esm ||= parsed.module;
     const imports = new Set<string>();
@@ -179,14 +246,16 @@ export function inspectArchitecture() {
       effects: [...parsed.effects].sort(),
     });
   }
+  const entries = browserEdges(pages, trees, modules, gaps);
   if (modules.some((m) => m.imports.length > 256)) blocked();
   const app = modules.filter((m) => !bundled(m.path));
   const assets = modules.filter((m) => bundled(m.path));
   if (!app.length) gaps.add("no-supported-source");
-  const browser = app.some((m) => m.effects.includes("dom"));
+  const browser = pages.size > 0 || app.some((m) => m.effects.includes("dom"));
   const node = app.some((m) => m.effects.includes("node"));
   return {
-    scope: "static-js-ts",
+    scope: portable.length ? "portable-static" : "static-js-ts",
+    portable,
     authorized: false,
     formalArchitecture: "unverified",
     observedShape:
@@ -199,6 +268,8 @@ export function inspectArchitecture() {
       declared: [...declared].sort(),
       imported: [...imported].sort(),
     },
+    entries,
+    opaque,
     cycles: cycles(modules),
     signals: {
       browser,
@@ -211,6 +282,31 @@ export function inspectArchitecture() {
     },
     gaps: [...gaps].sort(),
     modules,
+    patterns: [
+      "Default to plain functions for one implementation. No extra interface to maintain.",
+      ...(browser
+        ? [
+            "Adapter can isolate browser APIs for testing, at the cost of an extra mapping boundary.",
+          ]
+        : []),
+      ...(app.some((m) => m.imports.length > 1)
+        ? [
+            "Strategy can swap algorithms behind one contract. Avoid it when variants differ in purpose or there is only one.",
+          ]
+        : []),
+    ],
+    recommendation:
+      browser && app.some((m) => !m.effects.length)
+        ? {
+            decision: "functional-core",
+            reason:
+              "Keep calculations independently testable while isolating browser I/O. Extra wiring is the cost. Compare keeping the current modules first.",
+          }
+        : {
+            decision: "modular",
+            reason:
+              "Preserve current boundaries until testing or integration costs justify additional layers.",
+          },
     alternatives,
     review: reviewSignals(app),
   };
