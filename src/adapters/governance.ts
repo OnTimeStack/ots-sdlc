@@ -18,13 +18,17 @@ import {
 } from "../domain/architecture.js";
 import {
   auditDocumentation,
+  spec,
   documentationSchema,
 } from "../domain/documentation.js";
 import { digest } from "../domain/workflow.js";
 
+import { monitoringChoices, monitoringPlan } from "../domain/monitoring.js";
 const registration = z.strictObject({
   version: z.literal(1),
   checkout: digest,
+  setup: z.enum(["project", "project-ci"]).optional(),
+  monitoring: monitoringChoices.optional(),
   selection: z.discriminatedUnion("by", [
     z.strictObject({ by: z.literal("owner") }),
     z.strictObject({ by: z.literal("delegation"), reference: digest }),
@@ -118,6 +122,12 @@ export async function govern(
     };
   }
   const r = lookup(checkout);
+  // Only a checkout-bound external grant may enable implicit writes.
+  if (phase === "prepare" && !provision && r?.setup) {
+    provision = true;
+    provisionCI = r.setup === "project-ci";
+  }
+
   let ci = governanceCI(a.families);
   let github = githubProject();
   const architecture = r
@@ -137,11 +147,19 @@ export async function govern(
         ? "architecture-drift"
         : "architecture-decision-required",
     );
+  const scenarios = (s: typeof evidence.snapshot) =>
+    s.files.filter((f) => spec.test(f.path)).map((f) => [f.path, f.digest]);
+  const design = scenarios(evidence.snapshot);
+  if (r && hash(design) !== hash(scenarios(r.documentation)))
+    blockers.push("evaluation-design-drift");
   if (
     provision &&
     phase === "prepare" &&
     r &&
     !blockers.length &&
+    !(provisionCI && ci.conflicts.length) &&
+    !artifacts(r.architecture, r.documentation, a.families, false, false)
+      .conflicts.length &&
     !lstatSync("README.md", { throwIfNoEntry: false }) &&
     hash(evidence.snapshot) === hash(r.documentation)
   ) {
@@ -166,6 +184,13 @@ export async function govern(
     if (assets(r.documentation) !== assets(evidence.snapshot))
       blockers.push("bundle-review-required");
   }
+  if (
+    design.length &&
+    docs.findings?.some((f) =>
+      ["unlinked-spec", "acceptance-scenarios"].includes(f.rule),
+    )
+  )
+    blockers.push("invalid-evaluation-design");
   const preparationBlockers = [...blockers];
   const canWrite =
     provision && phase === "prepare" && !preparationBlockers.length;
@@ -226,6 +251,8 @@ export async function govern(
     r?.architecture,
     r?.selection,
     r?.patterns,
+    r?.setup,
+    r?.monitoring,
     r?.documentation,
   ]);
   if (!profile.pass) blockers.push("devcontainer-required");
@@ -274,6 +301,12 @@ export async function govern(
     checkout,
     candidate,
     registered: !!r,
+    setup: r?.setup ?? "explicit",
+    evaluation: {
+      method: "Eval-Driven Design",
+      design: design.length ? hash(design) : null,
+    },
+    monitoring: monitoringPlan(r?.monitoring ?? {}, a.families),
     authorized: false,
     externalAction: false,
     pass,

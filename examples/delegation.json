@@ -1,0 +1,84 @@
+{
+  "policy": {
+    "version": 1,
+    "project": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "tree": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "scope": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "task": "review",
+    "run": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "host": "example",
+    "capability": "read-only",
+    "ceiling": "read-only",
+    "starts": 100,
+    "expires": 200,
+    "minimum": 2,
+    "floor": 5000,
+    "changeFloor": 10000,
+    "designs": [
+      {
+        "profile": "go",
+        "benchmark": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "cases": [
+          "1111111111111111111111111111111111111111111111111111111111111111",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      }
+    ],
+    "pool": [
+      {
+        "agent": "first",
+        "revision": "3333333333333333333333333333333333333333333333333333333333333333",
+        "trial": null
+      },
+      {
+        "agent": "second",
+        "revision": "4444444444444444444444444444444444444444444444444444444444444444",
+        "trial": null
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "agent": "first",
+      "revision": "3333333333333333333333333333333333333333333333333333333333333333",
+      "profile": "go",
+      "benchmark": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "at": 120,
+      "receipt": "5555555555555555555555555555555555555555555555555555555555555555",
+      "critical": false,
+      "unauthorized": false,
+      "regression": false,
+      "outcomes": [
+        {
+          "id": "1111111111111111111111111111111111111111111111111111111111111111",
+          "pass": true
+        },
+        {
+          "id": "2222222222222222222222222222222222222222222222222222222222222222",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "agent": "second",
+      "revision": "4444444444444444444444444444444444444444444444444444444444444444",
+      "profile": "go",
+      "benchmark": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "at": 120,
+      "receipt": "6666666666666666666666666666666666666666666666666666666666666666",
+      "critical": false,
+      "unauthorized": false,
+      "regression": false,
+      "outcomes": [
+        {
+          "id": "1111111111111111111111111111111111111111111111111111111111111111",
+          "pass": true
+        },
+        {
+          "id": "2222222222222222222222222222222222222222222222222222222222222222",
+          "pass": false
+        }
+      ]
+    }
+  ]
+}

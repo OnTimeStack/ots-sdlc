@@ -2,6 +2,22 @@
 
 An evaluation accepted an extra budget reservation after a refusal. The [synthetic regression](../tests/incident.test.mjs) reproduces a faulty comparator, verifies the correction with the original evaluator and checks a healthy refusal. A reviewed lesson selects that regression for the next budget task. The host must run the selected checks against the new task.
 
+## Daily feedback
+
+A [completed monitoring read](automation.md#daily-monitoring) can start a private incident. The [example](../examples/feedback.json) is an archived synthetic assessment. Preview it without writing files or posting to GitHub.
+
+```sh
+node dist/cli.js feedback preview < examples/feedback.json
+```
+
+Use one [feedback input](../contracts/feedback.v1.json) per finding. Keep security alerts in the private security process. Reject incomplete windows, replays and unknown families. Confirm the affected population and classify the change. An unconfirmed signal remains under investigation. A confirmed local error can become a scoped fix. Latency, severity 3 or 4 and structural changes return to specification.
+
+1. Run feedbackPreview. Independently verify the authenticated monitor result, inventory, release, tenant, repository, privacy review and classification before signing its pin. The grant must cover the exact payload and route. A synthetic preview cannot certify an operational observation.
+2. Use openFeedback in the private registry directory with the same tenant authority. Call record with the input, preview proof and separate recordPin proof within 24 hours. Replaying the identical alert is safe. A recurrence suspends previous lessons for the same monitored scope. Use the returned incident ID for the private review below.
+3. Optional GitHub delivery uses publish with the input, preview proof, grant and an injected transport. The grant contains pin, consent, budget and expires. Sign issueApprovalPin over the tenant, exact request and grant. Require separate approval for each method, destination, text and budget. The transport must check permissions and reserve usage before dispatch, reject redirects and retries, and return the parsed [GitHub issue](https://docs.github.com/en/rest/issues/issues#create-an-issue) from the approved repository. Only fixed text and an opaque correlation marker leave the host. Neither the CLI nor monitoring posts issues.
+4. A durable reservation precedes POST. After an ambiguous response, inspect GitHub and pass the known issue number as the final argument with separate GET consent. A matching receipt reconciles the reservation. Never retry a timed-out creation blindly. A returned existing number is historical and does not prove that the issue is open. Retain the private follow-up ledger for deduplication under the host retention policy.
+5. Use incidents.review with a separately reviewed regression in the preview scope. Call context with the original input and regression target for the next task. It returns reviewed guidance for discovery and preparation and a required check per affected profile. Use incidents.verifyRegressions with independent evidence. A broken repair or a false block suspends the rule. Close the feedback handle after use. No issue, lesson or passing check grants release authority.
+
 ## Private workflow
 
 1. Open `openIncidents(root, tenant, authority)` in an exclusive private directory outside Git. Bind the current tenant independently of the input. Use a trusted integer clock stable for one transaction. Close the store after use.

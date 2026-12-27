@@ -58,8 +58,15 @@ function parse(text: string) {
     targets: [],
     routes: [],
     scenarios: 0,
+    cases: [],
     diagram: false,
   };
+  function record(value: unknown) {
+    page.scenarios++;
+    page.cases.push(
+      createHash("sha256").update(JSON.stringify(value)).digest("hex"),
+    );
+  }
   const refs: { ref: string; navigation: boolean }[] = [];
   const anchors = new Set<string>();
   for (const { text: h } of headers) {
@@ -95,16 +102,19 @@ function parse(text: string) {
           !t.tokens?.some((child) => child.type === "paragraph"))) &&
       /\bgiven\b.+\bwhen\b.+\bthen\b/i.test(t.text)
     )
-      page.scenarios++;
+      record(t.text.trim());
     if (
       t.type === "table" &&
       /^given$/i.test(t.header[0]?.text.trim()) &&
       /^when$/i.test(t.header[1]?.text.trim()) &&
       /^(then|expected)/i.test(t.header[2]?.text.trim())
     )
-      page.scenarios += t.rows.filter((r: { text: string }[]) =>
-        r.slice(0, 3).every((c) => c.text.trim()),
-      ).length;
+      for (const row of t.rows) {
+        const test = row
+          .slice(0, 3)
+          .map((c: { text: string }) => c.text.trim());
+        if (test.length === 3 && test.every(Boolean)) record(test);
+      }
   });
 
   return { page, refs, anchors };

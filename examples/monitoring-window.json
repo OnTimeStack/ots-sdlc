@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "project": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "until": 259200,
+  "source": "signals",
+  "monitoring": {
+    "openTelemetry": "prepare-only",
+    "apm": "prepare-only",
+    "beats": "prepare-only",
+    "logstash": "prepare-only",
+    "elasticsearch": "prepare-only",
+    "kibana": "prepare-only",
+    "monitoringAgent": "prepare-only"
+  },
+  "families": [
+    {
+      "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "profile": "js-ts",
+      "requests": 1
+    }
+  ],
+  "minRequests": 1,
+  "maxErrorBps": 100,
+  "p95": 200,
+  "profiles": [
+    "js-ts"
+  ]
+}

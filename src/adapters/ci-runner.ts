@@ -153,9 +153,16 @@ async function gate() {
   )
     blockers.push("assertion-regression");
   for (const [path, page] of before.pages) {
+    if (!spec.test(path)) continue;
+    const counts = new Map<string, number>();
+    for (const key of evidence.pages.get(successor(path))?.cases ?? [])
+      counts.set(key, (counts.get(key) ?? 0) + 1);
     if (
-      spec.test(path) &&
-      page.scenarios > (evidence.pages.get(successor(path))?.scenarios ?? 0)
+      page.cases.some((key) => {
+        const n = counts.get(key) ?? 0;
+        counts.set(key, n - 1);
+        return n === 0;
+      })
     ) {
       blockers.push("acceptance-regression");
       break;

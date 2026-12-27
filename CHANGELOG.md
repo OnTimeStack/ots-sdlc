@@ -1,5 +1,31 @@
 # Changes and roadmap
 
+## 0.2.0-rc.12 (unreleased)
+
+Clarify the audience and privacy constraints before proposing changes. Distinguish an unchanged test file from an unverified test run. Allow local reviewers to reconcile executed case IDs with their source files.
+
+Check observed skill activation, architecture authority, measured boundary outcomes and test presence at each protected campaign stage. Stop before the next reservation on a mismatch.
+
+Add offline model decision checks for every profile and plugin. Reject shared reservations, ambiguous isolation and repeated attempts after an uncertain dispatch.
+
+Add optional local Orca supervision with checked task and worktree identities, single-use grants and recovery after uncertain dispatch or stop.
+
+Add Zed project skills, a local MCP settings fragment and an offline check for ACP forwarding. Exercise the installed editor with a local ACP test peer and synthetic MCP data.
+
+Share project skills with Delta and check rule precedence, nested overrides and committed files before use in a new checkout.
+
+Connect daily findings to private incident review, authorized GitHub issues and reviewed regression plans.
+
+Prepare optional OpenTelemetry data and evaluate complete daily signal or Elastic windows through a separately authorized read-only host.
+
+Compare specialists on matched evaluation cases and require a verified host for each bounded handoff.
+
+Validate PR titles and declared authors, recheck PR readiness and generate merged changelog and follow-up artifacts after CI passes.
+
+Require independently verified security evidence on each profile, including reviewed web controls or non-web scope and optional external report references.
+
+Prepare registered projects automatically within a local grant. Freeze evaluation scenarios before implementation and ask separately about optional monitoring. Measure native coverage, seeded defects, decision complexity and performance. Generated CI requires a protected quality publisher for each profile.
+
 ## 0.2.0-rc.11 (unreleased)
 
 Generate architecture-aware agent instructions, validate commit conventions and prepare draft pull requests. Separate product tests from CI inspection. Compare quality evidence and triage minimized operational signals locally.

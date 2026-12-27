@@ -1,6 +1,7 @@
 export const workflow = `name: OTS SDLC governance
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   merge_group:
   push:
     branches: ['**']
@@ -41,27 +42,22 @@ jobs:
       - name: Verify candidate without running its code
         working-directory: candidate
         run: node ../policy/.github/ots-sdlc/adapters/ci-runner.js
-      - name: Validate PR commits and generate changelog
-        if: github.event_name == 'pull_request'
-        working-directory: candidate
-        env:
-          BASE: \${{ github.event.pull_request.base.sha }}
-          HEAD_COMMIT: \${{ github.event.pull_request.head.sha }}
-        run: node ../policy/.github/ots-sdlc/delivery.mjs "$BASE" "$HEAD_COMMIT" --summary
-      - name: Prepare merged notes and the learning checklist
-        if: github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
-        working-directory: candidate
-        env:
-          BASE: \${{ github.event.before }}
-          HEAD_COMMIT: \${{ github.sha }}
-        run: node ../policy/.github/ots-sdlc/delivery.mjs "$BASE" "$HEAD_COMMIT" --after-merge
-      - name: Verify protected native results for custom or supervised profiles
+      - name: Verify security and quality for every profile and protected native results for custom or supervised profiles
         id: native
         env:
           GH_TOKEN: \${{ github.token }}
           OTS_QUALITY_APP: \${{ vars.OTS_QUALITY_APP }}
           OTS_NATIVE_APPS: \${{ vars.OTS_NATIVE_APPS }}
         run: node policy/.github/ots-sdlc/product-tests.mjs --inspect
+      - name: Validate PR commits and generate changelog
+        if: github.event_name == 'pull_request'
+        working-directory: candidate
+        env:
+          BASE: \${{ github.event.pull_request.base.sha }}
+          HEAD_COMMIT: \${{ github.event.pull_request.head.sha }}
+          OTS_PR_TITLE: \${{ github.event.pull_request.title }}
+          OTS_AUTHOR_IDS: \${{ vars.OTS_AUTHOR_IDS }}
+        run: node ../policy/.github/ots-sdlc/delivery.mjs "$BASE" "$HEAD_COMMIT" --summary
   product:
     name: Native product tests
     needs: inspection
@@ -96,13 +92,48 @@ jobs:
     needs: [inspection, product]
     if: always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 6
     steps:
       - name: Require both independent job results
         env:
           INSPECTION: \${{ needs.inspection.result }}
           PRODUCT: \${{ needs.product.result }}
         run: test "$INSPECTION" = success && test "$PRODUCT" = success
+      - name: Check out trusted policy
+        if: success() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: \${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
+          path: policy
+          persist-credentials: false
+      - name: Check out proposed tree
+        if: success() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: \${{ github.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: success() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        with:
+          node-version: '24.21.0'
+      - name: Prepare merged notes and the learning checklist
+        if: success() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        working-directory: candidate
+        env:
+          BASE: \${{ github.event.before }}
+          HEAD_COMMIT: \${{ github.sha }}
+          OTS_AUTHOR_IDS: \${{ vars.OTS_AUTHOR_IDS }}
+        run: node ../policy/.github/ots-sdlc/delivery.mjs "$BASE" "$HEAD_COMMIT" --after-merge
+      - name: Preserve merged changelog and documentation handoff
+        if: success() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ots-delivery-\${{ github.sha }}-\${{ github.run_attempt }}
+          path: \${{ runner.temp }}/ots-delivery/
+          if-no-files-found: error
+          retention-days: 7
 `;
 export const manifest = {
   name: "ots-governance",

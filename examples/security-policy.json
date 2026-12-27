@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "tree": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "run": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "approvedAt": 100,
+  "expiresAt": 200,
+  "profiles": [
+    {
+      "profile": "js-ts",
+      "population": {
+        "secrets": 3,
+        "dependencies": 1,
+        "static": 3,
+        "behavior": 2
+      },
+      "applicability": {
+        "surface": "web",
+        "controls": [
+          "v5.0.0-1.1.1"
+        ]
+      },
+      "external": null
+    },
+    {
+      "profile": "terraform",
+      "population": {
+        "secrets": 3,
+        "dependencies": 1,
+        "static": 3,
+        "behavior": 2
+      },
+      "applicability": {
+        "surface": "non-web",
+        "rationale": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "external": null
+    }
+  ]
+}

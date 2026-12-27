@@ -61,6 +61,7 @@ export type Page = {
   targets: string[];
   routes: string[];
   scenarios: number;
+  cases: string[];
   diagram: boolean;
 };
 export type DocFinding = { rule: string; path: string };

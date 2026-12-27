@@ -15,6 +15,7 @@ const events = run({
 const passed = [];
 const files = new Map();
 let failed = false;
+let replayFailed = false;
 for await (const { type, data } of events) {
   if (type === "test:diagnostic" && data.message.startsWith("OTS:")) {
     diagnostics.push([
@@ -24,6 +25,7 @@ for await (const { type, data } of events) {
   }
   if (type === "test:fail" || data.skip || data.todo) {
     failed = true;
+    if (data.name?.startsWith("P44-01 ")) replayFailed = true;
     console.error(
       "Failed check",
       data.name?.match(/^[A-Z]+\d+-\d+/)?.[0] ?? "suite",
@@ -40,6 +42,12 @@ for await (const { type, data } of events) {
     }
   }
 }
+// Node can emit diagnostics after test:fail. Never echo a host trace.
+if (replayFailed)
+  console.error(
+    "Completed simulations before failure",
+    diagnostics.filter(([, key]) => key.startsWith("simulation/")).length,
+  );
 const groups = catalog(passed);
 for (const group of groups) {
   if (!matchesEvidence(group, files)) {
@@ -91,6 +99,9 @@ if (
     JSON.stringify({
       passed: passed.sort(),
       total: passed.length,
+      ...(process.argv.includes("--case-map")
+        ? { caseFiles: Object.fromEntries(files) }
+        : {}),
       conformance,
     }),
   );

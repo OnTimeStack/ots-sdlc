@@ -2,6 +2,12 @@ import { verifyInventory } from "./coverage.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import {
+  feedbackInput,
+  monitoringWindow,
+  orcaInput,
+  delegationBatch,
+  securityPolicy,
+  securityBatch,
   engineeringScope,
   replaySchema,
   liveBatchSchema,
@@ -35,6 +41,12 @@ import {
   contextSchema,
 } from "../dist/index.js";
 const contracts = {
+  "feedback.v1": feedbackInput,
+  "monitoring-window.v1": monitoringWindow,
+  "orca.v1": orcaInput,
+  "delegation.v1": delegationBatch,
+  "security-policy.v1": securityPolicy,
+  "security-evidence.v1": securityBatch,
   "agent-replay.v1": replaySchema,
   "live-qualification.v1": liveBatchSchema,
   "publication.v1": publicationSchema,

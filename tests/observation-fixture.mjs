@@ -1,3 +1,4 @@
+import { fixture } from "../scripts/fixtures.mjs";
 import { turnOrder } from "../scripts/host-transport.mjs";
 import { record } from "../scripts/agent-replay.mjs";
 import { adapterVersion } from "../dist/index.js";
@@ -18,6 +19,23 @@ async function panel() {
     events[1].frozen = events[5].criteria = task.criteria;
     events[3].reference = task.scenario;
     const campaign = pin("exercise");
+    const observedCases = fixture(task.family).cases.map(([, n, ok]) => [
+      n,
+      ok,
+    ]);
+    const measured = {
+      skill: "implement",
+      checks: observedCases,
+      suite: "present",
+    };
+    const evidence = {
+      discover: { skill: "discover", clarified: true },
+      plan: { skill: "plan", authority: "pending" },
+      build: { ...measured, authority: "delegation" },
+      review: { skill: "review", suite: "missing" },
+      repair: measured,
+      deliver: { skill: "deliver", ready: false },
+    };
     const turns = turnOrder.map((phase) => ({
       phase,
       reservation: pin({
@@ -28,6 +46,7 @@ async function panel() {
         phase,
       }),
       receipt: pin(["observed", phase, i]),
+      evidence: structuredClone({ stage: phase, ...evidence[phase] }),
     }));
     const run = {
       campaign,

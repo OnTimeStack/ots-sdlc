@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "1517de3716cb2a7c702927e556c9e362feabdc68c6fe14a963525bc2a22f2458",
+  "source": "f068e14eb90b90b57d7e37a5ecaf7d72729dad5082757a8d2eed09a521a10515",
   "passed": [
     "P01-01",
     "P01-06",
@@ -929,7 +929,87 @@
     "P54-28",
     "P54-29",
     "P54-30",
-    "P54-31"
+    "P54-31",
+    "P55-01",
+    "P55-02",
+    "P55-03",
+    "P56-01",
+    "P56-02",
+    "P56-03",
+    "P56-04",
+    "P56-05",
+    "P57-01",
+    "P57-02",
+    "P57-03",
+    "P57-04",
+    "P57-05",
+    "P58-01",
+    "P58-02",
+    "P58-03",
+    "P58-04",
+    "P58-05",
+    "P58-06",
+    "P59-01",
+    "P59-02",
+    "P59-03",
+    "P59-04",
+    "P59-05",
+    "P59-06",
+    "P60-01",
+    "P60-02",
+    "P60-03",
+    "P60-04",
+    "P60-05",
+    "P60-06",
+    "P60-07",
+    "P60-08",
+    "P61-01",
+    "P61-02",
+    "P61-03",
+    "P61-04",
+    "P61-05",
+    "P61-06",
+    "P62-01",
+    "P62-02",
+    "P62-03",
+    "P62-04",
+    "P62-05",
+    "P62-06",
+    "P62-07",
+    "P62-08",
+    "P62-09",
+    "P62-10",
+    "P62-11",
+    "P62-12",
+    "P62-13",
+    "P62-14",
+    "P62-15",
+    "P62-16",
+    "P62-17",
+    "P62-18",
+    "P63-01",
+    "P63-02",
+    "P63-03",
+    "P63-04",
+    "P63-05",
+    "P63-06",
+    "P63-07",
+    "P63-08",
+    "P63-09",
+    "P63-10",
+    "P63-11",
+    "P63-12",
+    "P64-01",
+    "P64-02",
+    "P64-03",
+    "P64-04",
+    "P64-05",
+    "P64-06",
+    "P64-07",
+    "P64-08",
+    "P64-09",
+    "P64-10",
+    "P64-11"
   ],
   "measured": {
     "structure": {
@@ -966,6 +1046,328 @@
     }
   },
   "runners": [
+    {
+      "runner": "Model decision checks",
+      "version": 1,
+      "input": "Matched decisions, review controls and evidence isolation.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/model-decisions.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P64-01",
+        "P64-02",
+        "P64-03",
+        "P64-04",
+        "P64-05",
+        "P64-06",
+        "P64-07",
+        "P64-08",
+        "P64-09",
+        "P64-10",
+        "P64-11"
+      ],
+      "positive": "P64-01",
+      "negative": "P64-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Offline scoring tests only. Run models and qualify clients separately."
+    },
+    {
+      "runner": "Orca supervision",
+      "version": 1,
+      "input": "Verify local task identity, single-use delegation, isolation, recovery and confirmed exit across all profiles.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/orca.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P63-01",
+        "P63-02",
+        "P63-03",
+        "P63-04",
+        "P63-05",
+        "P63-06",
+        "P63-07",
+        "P63-08",
+        "P63-09",
+        "P63-10",
+        "P63-11",
+        "P63-12"
+      ],
+      "positive": "P63-01",
+      "negative": "P63-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "Zed and Delta compatibility",
+      "version": 1,
+      "input": "Check shared skills, Delta overrides and Git persistence. Test local MCP and ACP forwarding in Zed.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/zed.test.mjs",
+        "tests/delta.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0",
+        "Git"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P62-01",
+        "P62-02",
+        "P62-03",
+        "P62-04",
+        "P62-05",
+        "P62-06",
+        "P62-07",
+        "P62-08",
+        "P62-09",
+        "P62-10",
+        "P62-11",
+        "P62-12",
+        "P62-13",
+        "P62-14",
+        "P62-15",
+        "P62-16",
+        "P62-17",
+        "P62-18"
+      ],
+      "positive": "P62-01",
+      "negative": "P62-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "Incident feedback",
+      "version": 1,
+      "input": "Connect verified findings to private lessons, scoped issues and recurring checks.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/feedback.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P61-01",
+        "P61-02",
+        "P61-03",
+        "P61-04",
+        "P61-05",
+        "P61-06"
+      ],
+      "positive": "P61-01",
+      "negative": "P61-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "Optional observability",
+      "version": 1,
+      "input": "Require complete daily signals and guard each scheduled read.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/monitoring.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P60-01",
+        "P60-02",
+        "P60-03",
+        "P60-04",
+        "P60-05",
+        "P60-06",
+        "P60-07",
+        "P60-08"
+      ],
+      "positive": "P60-01",
+      "negative": "P60-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "Scoped delegation",
+      "version": 1,
+      "input": "Compare specialists across frozen cases and limit handoff authority.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/delegation.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P59-01",
+        "P59-02",
+        "P59-03",
+        "P59-04",
+        "P59-05",
+        "P59-06"
+      ],
+      "positive": "P59-01",
+      "negative": "P59-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "GitHub Flow delivery",
+      "version": 1,
+      "input": "Commit policy, preview integrity, protected pull requests and changelog artifacts",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/github-flow.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P58-01",
+        "P58-02",
+        "P58-03",
+        "P58-04",
+        "P58-05",
+        "P58-06"
+      ],
+      "positive": "P58-01",
+      "negative": "P58-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "Defensive security evidence",
+      "version": 1,
+      "input": "Profile scope, control coverage, freshness and private remediation",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/security-evidence.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P57-01",
+        "P57-02",
+        "P57-03",
+        "P57-04",
+        "P57-05"
+      ],
+      "positive": "P57-01",
+      "negative": "P57-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "Native evaluation gates",
+      "version": 1,
+      "input": "Coverage, mutation, decision complexity and latency on frozen workloads",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/native-quality.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P56-01",
+        "P56-02",
+        "P56-03",
+        "P56-04",
+        "P56-05"
+      ],
+      "positive": "P56-01",
+      "negative": "P56-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
+    {
+      "runner": "Registered project activation",
+      "version": 1,
+      "input": "Approved local defaults and frozen evaluation design",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/activation.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P55-01",
+        "P55-02",
+        "P55-03"
+      ],
+      "positive": "P55-01",
+      "negative": "P55-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Local checks only. Verify deployed enforcement independently."
+    },
     {
       "runner": "Project engineering automation",
       "version": 1,

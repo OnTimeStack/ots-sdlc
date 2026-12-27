@@ -8,6 +8,46 @@ import { stacks } from "../dist/domain/project-layout.js";
 // The catalog describes tests of the core. Classification is an independent review
 // of where their evidence is consumed, never a receipt for a customer project.
 const scopes = {
+  P64: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P63: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P62: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P61: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P60: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P59: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P58: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P57: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P56: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
+  P55: [
+    "local",
+    "Verify live project behavior and the trusted host independently.",
+  ],
   P54: [
     "local",
     "Check real product jobs, scoring cohorts and external telemetry separately.",

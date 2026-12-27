@@ -199,7 +199,7 @@ it("P54-07 Given a matching remote branch, when preparing a draft PR twice, then
   };
   let submitted = 0;
   const remote = (path, body) => {
-    if (path === "") return { default_branch: "main" };
+    if (path === "") return { default_branch: "main", full_name: input.repo };
     if (path.includes("/branches/"))
       return {
         commit: { sha: path.endsWith("main") ? input.baseSha : input.headSha },
@@ -469,9 +469,22 @@ it("P54-12 Given a generated MQL5 job, when testing the protected app binding, t
     };
     writeFileSync(
       join(root, "gh"),
-      "#!/bin/sh\necho '" + JSON.stringify(page) + "'\n",
+      '#!/bin/sh\ncase "$*" in *quality*) echo \'' +
+        JSON.stringify(page).replace("OTS native", "OTS quality") +
+        "';; *security*) echo '" +
+        JSON.stringify(page).replace("OTS native", "OTS security") +
+        "';; *) echo '" +
+        JSON.stringify(page) +
+        "';; esac\n",
       { mode: 0o700 },
     );
+    assert.throws(invoke);
+    env.OTS_QUALITY_APP = "123";
+    const broker = join(root, "gh");
+    const all = readFileSync(broker, "utf8");
+    writeFileSync(broker, all.replace("OTS security", "OTS quality"));
+    assert.throws(invoke);
+    writeFileSync(broker, all);
     invoke();
     assert.equal(
       readFileSync(env.GITHUB_OUTPUT, "utf8"),
@@ -791,7 +804,7 @@ it("P54-24 Given a pull request with the same hashes on another fork, when reusi
   // When
   const lookup = (patch) => (path) =>
     !path
-      ? { default_branch: "main" }
+      ? { default_branch: "main", full_name: input.repo }
       : path.startsWith("/branches/")
         ? {
             commit: {

@@ -33,6 +33,80 @@ async function readReference(expected?: string) {
 }
 
 async function main() {
+  if (
+    process.argv.length === 6 &&
+    process.argv[2] === "orca" &&
+    process.argv[3] === "inspect"
+  ) {
+    const { inspectOrca } = await import("./adapters/orca.js");
+    const result = inspectOrca(
+      await readReference(),
+      { executable: process.argv[4]!, dataRoot: process.argv[5]! },
+      Math.floor(Date.now() / 1000),
+    );
+    console.log(JSON.stringify(result));
+    if (!result.pass) process.exitCode = 2;
+    return true;
+  }
+  if (
+    process.argv.length === 4 &&
+    process.argv[2] === "orca" &&
+    ["probe", "preview"].includes(process.argv[3]!)
+  ) {
+    const { orcaPreview, orcaProbe } = await import("./index.js");
+    const input = await readReference();
+    const result =
+      process.argv[3] === "probe"
+        ? orcaProbe(input)
+        : orcaPreview(input, Math.floor(Date.now() / 1000));
+    console.log(JSON.stringify(result));
+    if ("pass" in result ? !result.pass : !result.binding) process.exitCode = 2;
+    return true;
+  }
+  if (
+    process.argv.length === 4 &&
+    process.argv[2] === "feedback" &&
+    process.argv[3] === "preview"
+  ) {
+    const { feedbackPreview } = await import("./adapters/feedback.js");
+    const { route, pin, issue, authorized } = feedbackPreview(
+      await readReference(),
+    );
+    console.log(
+      JSON.stringify({ route, pin, issue, authorized, externalAction: false }),
+    );
+    return true;
+  }
+  if (
+    process.argv[2] === "delegate" &&
+    process.argv[3] === "preview" &&
+    process.argv.length === 4
+  ) {
+    const { delegationPreview } = await import("./adapters/delegation.js");
+    const report = delegationPreview(
+      await readReference(),
+      Math.floor(Date.now() / 1000),
+    );
+    console.log(JSON.stringify(report));
+    if (!report.specialist) process.exitCode = 2;
+    return true;
+  }
+  if (
+    process.argv[2] === "security" &&
+    process.argv.length === 4 &&
+    ["plan", "check"].includes(process.argv[3]!)
+  ) {
+    const { securityPlan, assessSecurity } =
+      await import("./adapters/security.js");
+    const input = await readReference();
+    const result =
+      process.argv[3] === "plan"
+        ? securityPlan(input)
+        : assessSecurity(input, Math.floor(Date.now() / 1000));
+    console.log(JSON.stringify(result));
+    if ("pass" in result && !result.pass) process.exitCode = 2;
+    return true;
+  }
   if (process.argv[2] === "operations" && process.argv.length === 3) {
     const { operations } = await import("./domain/operations.js");
     const report = operations(await readReference());

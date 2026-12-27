@@ -325,7 +325,7 @@ describe("workflow cases from 1", () => {
     assert.equal(readFileSync(hook, "utf8"), "existing");
     assert.equal(readFileSync(join(checkout, range.path), "utf8"), "second");
   });
-  it("P04-07 Given a compile failure, when checking TDD, then no behavioral red is credited", () => {
+  it("P04-07 Given a compile failure, when checking regression evidence, then no behavioral red is credited", () => {
     // Given
     const rows = structuredClone(tests);
     rows[0].outcome = "compile";
@@ -569,7 +569,7 @@ describe("workflow cases from 21", () => {
     // Then
     assert.deepEqual(result, held);
   });
-  it("P04-25 Given a different scenario in the same change, when only one TDD cycle was witnessed, then evidence is incomplete", () => {
+  it("P04-25 Given a different scenario in the same change, when only one regression cycle was witnessed, then evidence is incomplete", () => {
     // Given
     const f = setup();
     f.plan.artifacts.push({ ...artifacts[8], id: "second" });

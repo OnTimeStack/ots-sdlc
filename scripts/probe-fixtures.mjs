@@ -153,7 +153,8 @@ export function expectedFailure(profile, output) {
   return Object.hasOwn(markers, profile) && markers[profile].test(output);
 }
 export { boundaryDefect };
-export async function probeFixture(profile) {
+export async function probeFixture(profile, samples = 0) {
+  if (![0, 20].includes(samples)) throw Error("Unsupported sample count");
   const inspection = await inspectFixture(profile);
   if (inspection.structure !== "PASS")
     return { ...inspection, runtime: "UNKNOWN", reason: "structure" };
@@ -187,13 +188,37 @@ export async function probeFixture(profile) {
   return withFixture(profile, (cwd, spec) => {
     if (spec.tree !== inspection.tree) throw Error("Fixture drift");
     mkdirSync(scratch(cwd), { mode: 0o700 });
-    return exercise(
+    const result = exercise(
       inspection,
       spec,
       (cmd, input) => invoke(cwd, cmd, input),
       (name, data) => writeFileSync(join(cwd, name), data),
       steps,
     );
+    if (!samples || result.runtime !== "PASS") return result;
+    const input =
+      profile === "sql"
+        ? spec.files["model.sql"] + "\n" + spec.files["model_test.sql"]
+        : "";
+    const durationsUs = [];
+    for (let i = 0; i < samples; i++) {
+      const start = process.hrtime.bigint();
+      const sample = invoke(cwd, steps[1], input);
+      const elapsed = Number((process.hrtime.bigint() - start + 999n) / 1000n);
+      if (
+        sample.state !== "PASS" ||
+        (profile === "sql" && sample.stdout.trim() !== "OTS tests passed: 4") ||
+        (profile === "terraform" &&
+          !/^Success! 4 passed, 0 failed\./m.test(sample.stdout))
+      )
+        return {
+          ...inspection,
+          runtime: "UNKNOWN",
+          reason: "incomplete-performance-run",
+        };
+      durationsUs.push(elapsed);
+    }
+    return { ...result, durationsUs };
   });
 }
 export function exercise(

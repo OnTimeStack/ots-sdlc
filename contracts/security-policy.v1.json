@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "tree": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "run": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profiles": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "profile": {
+            "type": "string",
+            "enum": [
+              "js-ts",
+              "python",
+              "go",
+              "rust",
+              "java",
+              "csharp",
+              "dart",
+              "c",
+              "cpp",
+              "mql5",
+              "sql",
+              "terraform"
+            ]
+          },
+          "population": {
+            "type": "object",
+            "properties": {
+              "secrets": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000
+              },
+              "dependencies": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000
+              },
+              "static": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000
+              },
+              "behavior": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 100000000
+              }
+            },
+            "required": [
+              "secrets",
+              "dependencies",
+              "static",
+              "behavior"
+            ],
+            "additionalProperties": false
+          },
+          "applicability": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "surface": {
+                    "type": "string",
+                    "const": "web"
+                  },
+                  "controls": {
+                    "maxItems": 512,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^v5\\.0\\.0-[1-9]\\d{0,2}\\.[1-9]\\d{0,2}\\.[1-9]\\d{0,2}$"
+                    }
+                  }
+                },
+                "required": [
+                  "surface",
+                  "controls"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "surface": {
+                    "type": "string",
+                    "const": "non-web"
+                  },
+                  "rationale": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "surface",
+                  "rationale"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "external": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "provider": {
+                    "type": "string",
+                    "enum": [
+                      "independent",
+                      "strix"
+                    ]
+                  },
+                  "scope": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "units": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100000000
+                  },
+                  "approval": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                },
+                "required": [
+                  "provider",
+                  "scope",
+                  "units",
+                  "approval"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "profile",
+          "population",
+          "applicability",
+          "external"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "approvedAt": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "expiresAt": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "version",
+    "tree",
+    "revision",
+    "run",
+    "profiles",
+    "approvedAt",
+    "expiresAt"
+  ],
+  "additionalProperties": false
+}
