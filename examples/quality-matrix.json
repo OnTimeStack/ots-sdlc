@@ -1,0 +1,36 @@
+{
+  "mode": "matrix",
+  "policy": [
+    {
+      "profile": "go",
+      "tree": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "controls": [
+        "v5.0.0-1.1.1"
+      ],
+      "limits": {
+        "complexity": 10,
+        "p95": 200,
+        "mutationBps": 9000,
+        "cycles": 0
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "profile": "go",
+      "tree": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "controls": [
+        "v5.0.0-1.1.1"
+      ],
+      "measured": {
+        "complexity": 10,
+        "p95": 200,
+        "mutationBps": 9000,
+        "cycles": 0
+      },
+      "critical": 0,
+      "staticChecks": true,
+      "behaviorChecks": true
+    }
+  ]
+}

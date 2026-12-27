@@ -1,0 +1,24 @@
+{
+  "mode": "learn",
+  "policy": {
+    "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "now": 200000,
+    "maxErrorBps": 100,
+    "p95": 200,
+    "minRequests": 100
+  },
+  "evidence": [
+    {
+      "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "family": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "at": 199999,
+      "requests": 1000,
+      "errors": 5,
+      "p95": 300,
+      "security": 0,
+      "logs": true,
+      "traces": true,
+      "metrics": true
+    }
+  ]
+}

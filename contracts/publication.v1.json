@@ -1688,7 +1688,7 @@
               },
               "versionInstalled": {
                 "type": "string",
-                "const": "0.2.0-rc.10"
+                "const": "0.2.0-rc.11"
               },
               "session": {
                 "type": "string",
@@ -1861,7 +1861,7 @@
               "properties": {
                 "version": {
                   "type": "string",
-                  "const": "0.2.0-rc.10"
+                  "const": "0.2.0-rc.11"
                 },
                 "artifact": {
                   "type": "string",
@@ -1904,7 +1904,7 @@
               "properties": {
                 "version": {
                   "type": "string",
-                  "const": "0.2.0-rc.10"
+                  "const": "0.2.0-rc.11"
                 },
                 "artifact": {
                   "type": "string",
@@ -1976,7 +1976,7 @@
                     "properties": {
                       "version": {
                         "type": "string",
-                        "const": "0.2.0-rc.10"
+                        "const": "0.2.0-rc.11"
                       },
                       "artifact": {
                         "type": "string",
@@ -2019,7 +2019,7 @@
                     "properties": {
                       "version": {
                         "type": "string",
-                        "const": "0.2.0-rc.10"
+                        "const": "0.2.0-rc.11"
                       },
                       "artifact": {
                         "type": "string",

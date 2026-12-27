@@ -97,6 +97,20 @@
   ],
   "groups": [
     {
+      "id": "P54",
+      "capability": "Project engineering automation",
+      "surface": "local",
+      "harness": [
+        "tests/engineering.test.mjs"
+      ],
+      "eval": "Agent instructions, delivery policy and operational decisions",
+      "positive": "P54-01",
+      "negative": "P54-02",
+      "cases": 31,
+      "limit": "Local checks and synthetic data only",
+      "gap": "Check real product jobs, scoring cohorts and external telemetry separately."
+    },
+    {
       "id": "P53",
       "capability": "Local installation verification",
       "surface": "local",

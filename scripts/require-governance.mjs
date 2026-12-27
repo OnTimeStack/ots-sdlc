@@ -1,7 +1,5 @@
 // Explicit host integration. Never run on discovery or from a proposed tree.
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
 const name = "OTS SDLC governance";
 const integration = 15368; // GitHub Actions on github.com
 const required = { context: name, integration_id: integration };
@@ -12,6 +10,17 @@ export const policy = {
   bypass_actors: [],
   conditions: { ref_name: { include: ["~DEFAULT_BRANCH"], exclude: [] } },
   rules: [
+    {
+      type: "pull_request",
+      parameters: {
+        allowed_merge_methods: ["squash", "rebase"],
+        dismiss_stale_reviews_on_push: true,
+        require_code_owner_review: false,
+        require_last_push_approval: false,
+        required_approving_review_count: 0,
+        required_review_thread_resolution: true,
+      },
+    },
     {
       type: "required_status_checks",
       parameters: {
@@ -82,21 +91,20 @@ export function protect(api, apply) {
     saved.enforcement !== "active" ||
     saved.target !== "branch" ||
     saved.bypass_actors?.length !== 0 ||
-    !saved.rules.some(matches)
+    !saved.rules.some(matches) ||
+    !saved.rules.some((r) => r.type === "pull_request")
   )
     throw Error("review-existing-ruleset");
   const active = api("/rules/branches/" + encodeURIComponent(branch));
   if (
     !active.some((r) => r.ruleset_id === id && matches(r)) ||
+    !active.some((r) => r.ruleset_id === id && r.type === "pull_request") ||
     api(ref).commit.sha !== sha
   )
     throw Error("protection-not-confirmed");
   return { pass: true, branch, sha, check: name, ruleset: id, run: run.id };
 }
-if (
-  process.argv[1] &&
-  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
-) {
+if (import.meta.main) {
   const [, , mode, repo] = process.argv;
   const errors = new Set([
     "invalid-head",

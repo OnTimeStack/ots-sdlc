@@ -1,6 +1,6 @@
 {
   "name": "ots-sdlc",
-  "version": "0.2.0-rc.10",
+  "version": "0.2.0-rc.11",
   "private": true,
   "type": "module",
   "description": "Offline decisions for software delivery",
@@ -26,6 +26,7 @@
     "NOTICE.md",
     "docs",
     "src/domain/publication.ts",
+    "src/domain/operations.ts",
     "plugins/claude/README.md",
     "tests/*.mjs",
     "tests/*.py",

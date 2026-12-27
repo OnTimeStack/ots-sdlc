@@ -1,3 +1,4 @@
+import { instructions } from "../domain/instructions.js";
 import { engineeringRecord } from "../domain/conformance.js";
 import { readProjectFile } from "./project-files.js";
 import { architectureSchema } from "../domain/architecture.js";
@@ -24,6 +25,11 @@ function template() {
   ]);
   files.set(policy + "workflow.yml", workflow);
   const dist = resolve(import.meta.dirname, "..");
+  for (const script of ["delivery.mjs", "product-tests.mjs"])
+    files.set(
+      policy + script,
+      readFileSync(join(dist, "../scripts", script), "utf8"),
+    );
   for (const name of [
     "adapters/ci-runner",
     "adapters/strict-json",
@@ -38,6 +44,7 @@ function template() {
     "adapters/documentation",
     "adapters/project-files",
     "domain/project-layout",
+    "domain/instructions",
     "domain/conformance",
     "domain/harness",
     "domain/workflow",
@@ -102,8 +109,16 @@ export function governanceCI(
     }
     try {
       const record = schema.parse(parseIntegerMessage(readProjectFile(path)));
-      if ("status" in record && record.status !== "accepted")
-        conflicts.push(path);
+      if ("status" in record) {
+        if (record.status !== "accepted" || record.decision === "undecided")
+          conflicts.push(path);
+        else if (profiles.length)
+          for (const [key, body] of instructions(record, profiles)) {
+            files.set(key, body);
+            if (!lstatSync(key, { throwIfNoEntry: false })) missing.push(key);
+            else if (readProjectFile(key) !== body) conflicts.push(key);
+          }
+      }
     } catch {
       conflicts.push(path);
     }

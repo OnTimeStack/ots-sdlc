@@ -1,3 +1,4 @@
+import { instructions } from "../domain/instructions.js";
 import { lstatSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
@@ -42,6 +43,7 @@ export function artifacts(
   };
   const engineering = engineeringRecord(profiles);
   const entries = new Map<string, unknown>([
+    ...instructions(adr, profiles),
     ["docs/architecture.json", architecture],
     ["docs/documentation.json", baseline],
     ["docs/engineering.json", engineering],
@@ -54,6 +56,10 @@ export function artifacts(
     try {
       const text = readProjectFile(path);
       fingerprint.update(JSON.stringify([path, text]));
+      if (typeof expected === "string") {
+        if (text !== expected) throw Error();
+        continue;
+      }
       const found = parseIntegerMessage(text);
       if (path === "docs/architecture.json") {
         const current = architectureSchema.parse(found);

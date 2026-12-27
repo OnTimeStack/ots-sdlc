@@ -147,7 +147,7 @@ export function expectedFailure(profile, output) {
     dart: /Bad state: boundary/,
     go: /model_test\.go:\d+: boundary/,
     rust: /assertion .* failed/,
-    sql: /CHECK constraint failed/i,
+    sql: /CHECK constraint failed: boundary_matches\b/i,
     terraform: /Unexpected decision/,
   };
   return Object.hasOwn(markers, profile) && markers[profile].test(output);
@@ -222,6 +222,12 @@ export function exercise(
       test,
       sql ? files["model.sql"] + "\n" + spec.files["model_test.sql"] : "",
     );
+    if (
+      sql &&
+      result.state === "PASS" &&
+      result.stdout?.trim() !== "OTS tests passed: " + spec.cases.length
+    )
+      return { runtime: "UNKNOWN", reason: "incomplete-sql-summary" };
     if (result.state === "UNKNOWN")
       return { runtime: "UNKNOWN", reason: result.reason };
     if (

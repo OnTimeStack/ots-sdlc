@@ -8,6 +8,10 @@ import { stacks } from "../dist/domain/project-layout.js";
 // The catalog describes tests of the core. Classification is an independent review
 // of where their evidence is consumed, never a receipt for a customer project.
 const scopes = {
+  P54: [
+    "local",
+    "Check real product jobs, scoring cohorts and external telemetry separately.",
+  ],
   P53: [
     "local",
     "Check the external runtime and trusted observations separately.",

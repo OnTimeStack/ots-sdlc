@@ -6,7 +6,7 @@ OTS SDLC gives founders, developers and product teams a shared way to build and 
 
 Whether you’re launching a product, extending an existing system or fixing a bug, OTS SDLC helps your team apply consistent engineering standards. It connects requirements to code and tests, guides adversarial reviews and uses repeatable checks to flag risks before release. After launch, you can assess whether the change helped users and turn incidents into regression tests to prevent repeat failures.
 
-**Public beta 0.2.0-rc.10** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
+**Public beta 0.2.0-rc.11 (unpublished candidate)** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
 
 ## Workflow
 
@@ -294,14 +294,16 @@ For the [CLI example](examples/refusal.json), exit 1 also covers mismatches. Exi
 
 The [deterministic metric gate](docs/metric-gate.md) compares every scenario with a frozen baseline. A gain on easy examples cannot cancel a failure on a critical one. Missing measurements block a pass.
 
-[Harness methods](docs/harness.md) · [AI evaluation](docs/quality.md) · [Compare agents](docs/benchmark.md) · [Experiments](docs/experiment.md) · [Gradual rollout](docs/rollout.md) · [Rollback](docs/cutover.md)
+Authorized setup creates architecture-aware AGENTS.md, RULES.md, CLAUDE.md and GEMINI.md. The generated GitHub workflow separates policy inspection from product tests and prepares changelog notes. The optional local analyst correlates minimized logs, traces and metrics to draft follow-up work.
+
+[Project instructions, product CI and the learning loop](docs/automation.md) · [Harness methods](docs/harness.md) · [AI evaluation](docs/quality.md) · [Compare agents](docs/benchmark.md) · [Experiments](docs/experiment.md) · [Gradual rollout](docs/rollout.md) · [Rollback](docs/cutover.md)
 
 ## Test inventory
 
 <!-- capability results -->
 Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 48 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
 
-**45 test groups · 897 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**46 test groups · 928 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -310,6 +312,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
+| [Project engineering automation](tests/engineering.test.mjs) | Agent instructions, delivery policy and operational decisions | 31 | Local checks and synthetic data only |
 | [Local installation verification](tests/upgrade.test.mjs) | Protect local customizations and roll back failed upgrades | 5 | Offline contract tests only. Real sessions require independent evidence |
 | [Cross-stack qualification](tests/cross-stack.test.mjs) | Lifecycle transitions and campaign provenance | 5 | Offline contract tests only. Real sessions require independent evidence |
 | [Protected host transports](tests/transport.test.mjs) | Bound turn observations and session continuity | 6 | Offline contract tests only. Real sessions require independent evidence |

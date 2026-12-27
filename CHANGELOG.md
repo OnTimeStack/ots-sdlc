@@ -1,5 +1,9 @@
 # Changes and roadmap
 
+## 0.2.0-rc.11 (unreleased)
+
+Generate architecture-aware agent instructions, validate commit conventions and prepare draft pull requests. Separate product tests from CI inspection. Compare quality evidence and triage minimized operational signals locally.
+
 ## 0.2.0-rc.10 (local candidate)
 
 Include architecture, pattern choices and documentation in every skill. Add project registration and evidence checks, classic script dependency analysis and a read-only Media Mask regression. Existing signed workflow integrations must supply the four additional verification controls.
