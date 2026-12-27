@@ -238,13 +238,19 @@ export function externalChecks(profiles, apps, sha, lookup) {
   return publishedChecks(profiles, apps, sha, lookup, "native");
 }
 export function qualityChecks(profiles, app, sha, lookup) {
-  if (!validProfiles(profiles)) throw Error("Invalid quality scope");
+  return profileChecks(profiles, app, sha, lookup, "quality");
+}
+export function securityChecks(profiles, app, sha, lookup) {
+  return profileChecks(profiles, app, sha, lookup, "security");
+}
+function profileChecks(profiles, app, sha, lookup, kind) {
+  if (!validProfiles(profiles)) throw Error("Invalid check scope");
   return publishedChecks(
     profiles,
     Object.fromEntries(profiles.map((p) => [p, app])),
     sha,
     lookup,
-    "quality",
+    kind,
   );
 }
 function publishedChecks(profiles, apps, sha, lookup, kind) {
@@ -349,10 +355,10 @@ if (import.meta.main) {
         lookup,
       );
       const quality = process.env.OTS_QUALITY_APP;
-      if (quality !== undefined && quality !== "") {
-        if (!/^[1-9][0-9]*$/.test(quality)) throw Error();
-        qualityChecks(profiles, Number(quality), sha, lookup);
-      }
+      if (!quality || !/^[1-9][0-9]*$/.test(quality))
+        throw Error("Missing protected quality publisher");
+      qualityChecks(profiles, Number(quality), sha, lookup);
+      securityChecks(profiles, Number(quality), sha, lookup);
       appendFileSync(output, "external=" + JSON.stringify(external) + "\n");
     } else {
       const external = JSON.parse(process.env.OTS_OBSERVED_PROFILES);
@@ -376,7 +382,7 @@ if (import.meta.main) {
     }
   } catch {
     console.error(
-      "Product tests missing, unavailable or failed. Review the native suite on an isolated worker.",
+      "Native suite or protected security or quality results missing or failed. Check OTS_QUALITY_APP and the isolated worker.",
     );
     process.exitCode = 1;
   }

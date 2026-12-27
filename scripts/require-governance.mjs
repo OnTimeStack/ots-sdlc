@@ -62,13 +62,19 @@ export function protect(api, apply) {
   const job = jobs.find(
     (j) => j.name === name && j.conclusion === "success" && j.head_sha === sha,
   );
-  if (!job || !Number.isSafeInteger(job.id))
+  if (
+    !job ||
+    !Number.isSafeInteger(job.id) ||
+    jobs.filter((j) => j.name === name).length !== 1
+  )
     throw Error("successful-job-required");
   const checks = api("/commits/" + sha + "/check-runs?per_page=100").check_runs;
   if (
     !checks.some(
       (c) =>
         c.name === name &&
+        c.head_sha === sha &&
+        c.status === "completed" &&
         c.app?.id === integration &&
         c.conclusion === "success" &&
         c.id === job.id,
@@ -85,7 +91,7 @@ export function protect(api, apply) {
     if (api(ref).commit.sha !== sha) throw Error("head-moved");
     id = api("/rulesets", policy).id;
   }
-  if (!Number.isSafeInteger(id)) throw Error("invalid-rule-id");
+  if (!Number.isSafeInteger(id) || id <= 0) throw Error("invalid-rule-id");
   const saved = api("/rulesets/" + id);
   if (
     saved.enforcement !== "active" ||

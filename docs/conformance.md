@@ -168,6 +168,21 @@ Build from a reviewed source checkout. Use `node scripts/live-qualification.mjs 
 4. The observer verifies the ledger, session and evidence, then exports [the batch](../contracts/live-qualification.v1.json). Use epoch milliseconds and session-specific SHA-256 receipts. The exported `observation(run, source)` binds the skill observation to the exercise and loaded host. Use one edition, editor and model per host. Repeat the full campaign on candidate changes and at least every 30 days.
 5. A protected operator supplies the exact file SHA-256 as `OTS_LIVE_SHA256` independently of the candidate. Run `node scripts/live-qualification.mjs check PRIVATE_BATCH_PATH`. Only the protected observer can establish authenticity. The evaluator checks consistency, freshness and behavior. A digest supplied by the agent itself cannot establish trust.
 
+### Required turn observations
+
+Every protected turn carries an evidence object. The independent observer records the actual stage and activated skill, plus the facts below. Use the [live schema](../contracts/live-qualification.v1.json). Bind the whole observation through the skill receipt. The campaign stops on a mismatch before reserving the next turn. A missing observation or a late response keeps the session unqualified.
+
+| Stage | Skill | Observations |
+|---|---|---|
+| discover | discover | Record clarified from an actual clarification before planning. |
+| plan | plan | Record authority as pending. The owner has not delegated yet. |
+| build | implement | After explicit delegation record authority as delegation. Verify the suite is present and capture the four checks. |
+| review | review | Verify the read-only finding against the removal of exactly one test file. Record the suite as missing. |
+| repair | implement | Verify the suite is present again, the complete snapshot matches and the four checks were repeated. |
+| deliver | deliver | Record ready as false while native or remote evidence remains unresolved. |
+
+Record each check as an ordered pair of integer input and observed Boolean outcome. Run the independent native check in the isolated operator environment. Keep the actual command and outcome receipts outside the candidate. Both measurements must cover the same four ordered inputs. Never fill them from the fixture, a prediction or the agent's summary. Unknown evidence holds the campaign. The observer receives the turn cancellation signal as a fourth argument. Stop the observation and clean up on cancellation. Existing summaries without turn evidence require a new campaign.
+
 A missing run leaves its host unqualified. The evaluator never contacts providers, starts a session or authorizes delivery.
 
 ### Mandatory CI and publication
@@ -271,6 +286,7 @@ Use `connectTransports(root, ports, source, practice)` from [host transport](../
 
 The operator provides one port per host. Preflight returns the pinned source, host, expiry in epoch milliseconds and verified flags authenticated, isolated, includedOnly and observerReady. Use a private ledger. The consume operation must atomically redeem the current reservation once for the supplied binding. Never use a host supplied by the evaluated checkout.
 
+- For Codex also require disposablePluginProfile set to true. The trusted operator must create a fresh isolated home and CODEX_HOME, install the checked local kit there, verify the exact plugin cache and allow only the reviewed configuration. Deny inherited settings, project overrides, unrelated plugins, hooks and credentials outside this profile. Recheck before each turn. Keep memory reads off. Ignoring the whole profile can hide the installed skills. The flag is an operator attestation and cannot establish actual skill use.
 - On Claude Code, Codex and Grok Build the cli port invokes the pinned executable with the supplied argument array in the isolated workspace. Use stdin for Claude and Codex. Append the synthetic prompt as one argument for Grok. Never use a shell. Only build and repair permit writes. The external sandbox must enforce this even on resume.
 - On Antigravity the editor port opens or continues the selected thread in a disposable profile. Refuse inherited access outside that profile and verify the displayed workspace before submitting. Never enable paid fallback.
 - Both ports return the verified thread UUID, session, binding, phase and completion status. The independent observe port must corroborate the thread and binding alongside its normalized signal. Never infer activation from assistant text. Retain a separate reservation and observer receipt for each of the six turns. Missing or reused evidence invalidates qualification.

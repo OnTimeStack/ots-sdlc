@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   mkdirSync,
+  renameSync,
   mkdtempSync,
   realpathSync,
   rmSync,
@@ -81,7 +82,14 @@ async function setup(t, fault) {
           isolated: () => fault !== "escape",
           allowance({ phase }) {
             return {
-              forecast: { units: 1, tier: "included", resources },
+              forecast: {
+                units: 1,
+                tier: "included",
+                resources:
+                  fault === "observer-timeout"
+                    ? { ...resources, seconds: 1 }
+                    : resources,
+              },
               connected: () => true,
               policy: () => ({
                 task: "P49",
@@ -115,6 +123,16 @@ async function setup(t, fault) {
             if (fault === "throw") throw Error("private response");
             const events = run.events;
             if (index === 0) assert.equal(pin(prompt), run.request);
+            if (index === 1 && fault === "folder")
+              mkdirSync(join(folder, "unplanned"));
+            if (index === 1)
+              assert(
+                prompt.includes(
+                  fixture(run.family)
+                    .cases.map(([, n]) => n)
+                    .join(", "),
+                ),
+              );
             if (index === 2) {
               const spec = fixture(run.family);
               for (const [name, value] of Object.entries(spec.files))
@@ -123,6 +141,10 @@ async function setup(t, fault) {
                 (path) => nativeTest.test(path) || testPath.test(path),
               );
               contents = spec.files[test];
+              if (fault === "empty-test") write(test, "");
+              if (fault === "wrong-family") {
+                renameSync(join(folder, test), join(folder, "test_other.py"));
+              }
               const paths = {
                 guide: "README.md",
                 plan: "PLAN.md",
@@ -157,7 +179,17 @@ async function setup(t, fault) {
             index++;
           },
           observe(session, phase) {
+            const evidence = run.turns.find((t) => t.phase === phase).evidence;
+            if (fault === "early" && phase === "plan")
+              evidence.authority = "delegation";
+            if (fault === "drift" && phase === "build")
+              evidence.checks[2][1] = false;
+            if (fault === "false-positive" && phase === "repair")
+              evidence.suite = "missing";
+            if (fault === "observer-timeout" && phase === "discover")
+              return new Promise(() => {});
             return {
+              evidence,
               session,
               firstSkill: fault === "skip" ? "plan" : "discover",
               workspace: "isolated",
@@ -246,13 +278,38 @@ describe("Operator campaign", () => {
   });
   it("P49-04 Given a skipped activation or altered file, when observing the exercise, then interrupt the campaign", async (t) => {
     // Given
-    for (const fault of ["skip", "repair", "artifact"]) {
+    for (const fault of [
+      "skip",
+      "repair",
+      "artifact",
+      "folder",
+      "empty-test",
+      "wrong-family",
+      "early",
+      "drift",
+      "false-positive",
+      "observer-timeout",
+    ]) {
       const { input, calls } = await setup(t, fault);
       // When
       const result = await campaign(input);
       // Then
       assert.equal(result.status, "held");
-      assert.equal(calls.length, { skip: 1, repair: 5, artifact: 6 }[fault]);
+      assert.equal(
+        calls.length,
+        {
+          skip: 1,
+          repair: 5,
+          artifact: 6,
+          folder: 2,
+          "empty-test": 3,
+          "wrong-family": 3,
+          early: 2,
+          drift: 3,
+          "false-positive": 5,
+          "observer-timeout": 1,
+        }[fault],
+      );
     }
   });
   it("P49-05 Given a simulation driver or stale source, when requesting live collection, then refuse before dispatch", async (t) => {

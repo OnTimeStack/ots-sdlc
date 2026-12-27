@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "tenant": "example",
+  "repository": "sample/demo",
+  "window": {
+    "version": 1,
+    "project": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "release": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "until": 259200,
+    "source": "signals",
+    "monitoring": {
+      "openTelemetry": "reuse",
+      "apm": "prepare-only",
+      "beats": "prepare-only",
+      "logstash": "prepare-only",
+      "elasticsearch": "prepare-only",
+      "kibana": "prepare-only",
+      "monitoringAgent": "reuse"
+    },
+    "families": [
+      {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "profile": "js-ts",
+        "requests": 1
+      }
+    ],
+    "minRequests": 1,
+    "maxErrorBps": 100,
+    "p95": 200,
+    "profiles": [
+      "js-ts"
+    ]
+  },
+  "review": {
+    "profiles": [
+      "js-ts"
+    ],
+    "hold": true,
+    "privateReview": false,
+    "incomplete": false,
+    "findings": [
+      {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.latency",
+        "reason": "latency",
+        "route": "specification"
+      }
+    ],
+    "authorized": false,
+    "slot": "5a0720ec9976d0272c0f329efdf4d8f56236311dcab85fa6cbffce04c3fb2d25",
+    "binding": "ffd08c2e617d8de2410f7935d1913596a389b06e88387ea4660912ae087e8813",
+    "receipt": "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
+    "payload": "f477016cfb652bb78ce2cd4d7cbbd6a9fda86d891ca98671f20c078cd3a22b50",
+    "replay": false,
+    "read": true
+  },
+  "family": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "reason": "latency",
+  "assessment": "structural",
+  "owner": "team",
+  "privacy": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+  "severity": 1,
+  "affected": 1,
+  "retainUntil": 459200
+}

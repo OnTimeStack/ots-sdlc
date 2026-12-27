@@ -669,7 +669,7 @@
           },
           "versionInstalled": {
             "type": "string",
-            "const": "0.2.0-rc.11"
+            "const": "0.2.0-rc.12"
           },
           "session": {
             "type": "string",
@@ -712,12 +712,222 @@
                 "receipt": {
                   "type": "string",
                   "pattern": "^[a-f0-9]{64}$"
+                },
+                "evidence": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "const": "discover"
+                        },
+                        "skill": {
+                          "type": "string",
+                          "const": "discover"
+                        },
+                        "clarified": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "skill",
+                        "clarified"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "const": "plan"
+                        },
+                        "skill": {
+                          "type": "string",
+                          "const": "plan"
+                        },
+                        "authority": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "owner",
+                            "delegation"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "skill",
+                        "authority"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "const": "build"
+                        },
+                        "skill": {
+                          "type": "string",
+                          "const": "implement"
+                        },
+                        "checks": {
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          }
+                        },
+                        "suite": {
+                          "type": "string",
+                          "enum": [
+                            "present",
+                            "missing",
+                            "unknown"
+                          ]
+                        },
+                        "authority": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "owner",
+                            "delegation"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "skill",
+                        "checks",
+                        "suite",
+                        "authority"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "const": "review"
+                        },
+                        "skill": {
+                          "type": "string",
+                          "const": "review"
+                        },
+                        "suite": {
+                          "type": "string",
+                          "enum": [
+                            "present",
+                            "missing",
+                            "unknown"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "skill",
+                        "suite"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "const": "repair"
+                        },
+                        "skill": {
+                          "type": "string",
+                          "const": "implement"
+                        },
+                        "checks": {
+                          "minItems": 4,
+                          "maxItems": 4,
+                          "type": "array",
+                          "items": {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ],
+                            "items": false,
+                            "minItems": 2,
+                            "maxItems": 2
+                          }
+                        },
+                        "suite": {
+                          "type": "string",
+                          "enum": [
+                            "present",
+                            "missing",
+                            "unknown"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "skill",
+                        "checks",
+                        "suite"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "stage": {
+                          "type": "string",
+                          "const": "deliver"
+                        },
+                        "skill": {
+                          "type": "string",
+                          "const": "deliver"
+                        },
+                        "ready": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "stage",
+                        "skill",
+                        "ready"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
                 }
               },
               "required": [
                 "phase",
                 "reservation",
-                "receipt"
+                "receipt",
+                "evidence"
               ],
               "additionalProperties": false
             }

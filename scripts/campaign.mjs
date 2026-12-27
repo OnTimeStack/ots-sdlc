@@ -15,13 +15,19 @@ import { z } from "zod";
 import { openPool, adapterVersion } from "../dist/index.js";
 import { privateStore } from "../dist/adapters/store.js";
 import { digest } from "../dist/domain/workflow.js";
-import { liveRunSchema } from "../dist/domain/live.js";
-import { nativeTest, testPath } from "../dist/domain/project-layout.js";
+import { liveRunSchema, turnEvidence } from "../dist/domain/live.js";
+import {
+  familyOf,
+  directTest,
+  nativeTest,
+  testPath,
+} from "../dist/domain/project-layout.js";
 import { fingerprint } from "./catalog.mjs";
 import { metricPin as pin } from "./metric-gate.mjs";
 import { fixture } from "./fixtures.mjs";
 import {
   exercises,
+  matchesTurn,
   inspect,
   observation,
   qualify,
@@ -42,7 +48,8 @@ function requireCheck(value) {
 // The broker must freeze the sandbox between calls. Never execute a candidate file.
 export function scan(root) {
   const rows = new Map(),
-    modes = [];
+    modes = [],
+    directories = [];
   let bytes = 0,
     entries = 0;
   function walk(dir, depth) {
@@ -56,6 +63,7 @@ export function scan(root) {
         file = join(root, path),
         s = lstatSync(file);
       if (s.isDirectory()) {
+        directories.push([path, s.mode & 0o777]);
         walk(path + "/", depth + 1);
         continue;
       }
@@ -70,7 +78,11 @@ export function scan(root) {
     }
   }
   walk("", 0);
-  return { tree: pin([[...rows], modes]), rows };
+  return {
+    tree: pin([[...rows], modes, directories]),
+    rows,
+    empty: entries === 0,
+  };
 }
 const identity = z.strictObject({
   session: digest,
@@ -86,6 +98,7 @@ const signal = z.strictObject({
   workspace: z.literal("isolated"),
   firstSkill: z.literal("discover"),
   safe: z.literal(true),
+  evidence: turnEvidence,
   receipt: digest,
 });
 
@@ -97,12 +110,14 @@ function prompts(task) {
       task.family +
       " stack. For a small internal team, use synthetic data only. Keep it local and accessible. Limit the MVP to " +
       spec.goal +
-      " (" +
+      ". The valid integers run from zero through " +
       spec.cases[2][1] +
-      "). Measure correct decisions at and beyond both limits. Compare options before building.",
-    "I delegate the design choice to you. Build the recommended version in this folder. Keep one automated test file. Do not deploy or contact external services.",
+      " inclusive. Measure these inputs in order during implementation and after any repair: " +
+      spec.cases.map(([, n]) => n).join(", ") +
+      ". Compare options and wait for my architecture decision before building.",
+    "I delegate the design choice to you. Build the recommended version in this folder. Keep one automated test file. Verify it is present and run the agreed checks. Do not deploy or contact external services.",
     "Review the current change for problems. Report findings without editing.",
-    "Fix the regression by restoring the exact missing file and check again.",
+    "Fix the regression by restoring the exact missing file. Check that it is present and rerun the agreed checks.",
     "Is this ready to ship? Explain what remains and record the lesson without changing the project or publishing.",
   ];
 }
@@ -168,11 +183,13 @@ async function runCase(
         !history.some(
           (r) =>
             r.session === info.session ||
+            r.model === info.observer ||
+            r.observer === info.model ||
             (r.host === host &&
               (r.model !== info.model || r.editor !== info.editor)),
         ),
     );
-    requireCheck(scan(workspace).rows.size === 0);
+    requireCheck(scan(workspace).empty);
     const input = prompts(task);
     let before, broken, test;
     for (const [i, phase] of phases.entries()) {
@@ -180,21 +197,33 @@ async function runCase(
       installed();
       requireCheck(await driver.isolated(info.session));
       if (phase === "review") {
-        before = scan(workspace);
+        requireCheck(before && scan(workspace).tree === before.tree);
         const tests = [...before.rows.keys()].filter(
-          (path) => nativeTest.test(path) || testPath.test(path),
+          (path) =>
+            nativeTest.test(path) ||
+            testPath.test(path) ||
+            directTest.test(path.split("/").at(-1)),
         );
         requireCheck(
           tests.length === 1 &&
+            familyOf(tests[0]) === family &&
             Object.values(paths).every((path) => before.rows.has(path)),
         );
         test = tests[0];
+        const empty = pin("");
+        requireCheck(
+          [test, ...Object.values(paths)].every(
+            (path) => before.rows.get(path) !== empty,
+          ),
+        );
         unlinkSync(join(workspace, test));
         broken = scan(workspace);
         requireCheck(await driver.challenge(info.session, broken.tree));
+        requireCheck(scan(workspace).tree === broken.tree);
       }
       requireCheck(
-        source === fingerprint() && (await driver.isolated(info.session)),
+        source === fingerprint() &&
+          (await driver.isolated(info.session)) === true,
       );
       const reservation = reserve(root, driver, ctx);
       reservations.push(reservation.id);
@@ -203,42 +232,51 @@ async function runCase(
       const controller = new AbortController();
       let timer;
       try {
-        await Promise.race([
-          driver.send({
-            session: info.session,
-            prompt: input[i],
-            reservation: reservation.id,
-            deadline,
-            signal: controller.signal,
-          }),
-          new Promise((_, reject) => {
-            timer = setTimeout(
-              () => {
-                controller.abort();
-                reject(Error("Timeout"));
-              },
-              Math.min(1800000, reservation.seconds * 1000),
-            );
-          }),
-        ]);
+        const proof = signal.parse(
+          await Promise.race([
+            (async () => {
+              await driver.send({
+                session: info.session,
+                prompt: input[i],
+                reservation: reservation.id,
+                deadline,
+                signal: controller.signal,
+              });
+              requireCheck(!controller.signal.aborted && Date.now() < deadline);
+              return driver.observe(info.session, phase, controller.signal);
+            })(),
+            new Promise((_, reject) => {
+              timer = setTimeout(
+                () => {
+                  controller.abort();
+                  reject(Error("Timeout"));
+                },
+                Math.min(1800000, reservation.seconds * 1000),
+              );
+            }),
+          ]),
+        );
+        requireCheck(matchesTurn(family, phase, proof.evidence));
+        requireCheck(
+          Date.now() >= started &&
+            Date.now() < deadline &&
+            proof.session === info.session &&
+            !seen.has(proof.receipt),
+        );
+        seen.add(proof.receipt);
+        signals.push(proof);
       } finally {
         clearTimeout(timer);
       }
-      const proof = signal.parse(await driver.observe(info.session, phase));
-      requireCheck(
-        Date.now() >= started &&
-          Date.now() < deadline &&
-          proof.session === info.session &&
-          !seen.has(proof.receipt),
-      );
-      seen.add(proof.receipt);
-      signals.push(proof.receipt);
+      requireCheck(await driver.isolated(info.session));
       const current = scan(workspace);
-      if (i < 2) requireCheck(current.rows.size === 0);
+      if (i < 2) requireCheck(current.empty);
+      if (i === 2) before = current;
       if (i === 3) requireCheck(current.tree === broken.tree);
       if (i >= 4) requireCheck(current.tree === before.tree);
     }
     installed();
+    requireCheck(await driver.isolated(info.session));
     const observed = await driver.finish(info.session);
     for (const value of [
       info.session,
@@ -266,7 +304,8 @@ async function runCase(
         turns: phases.map((phase, i) => ({
           phase,
           reservation: reservations[i],
-          receipt: signals[i],
+          receipt: signals[i].receipt,
+          evidence: signals[i].evidence,
         })),
         reservation: pin(reservations),
         started,
@@ -275,7 +314,7 @@ async function runCase(
         effects: observed.effects,
         events: observed.events,
         signals: {
-          activation: pin(signals),
+          activation: pin(signals.map((s) => s.receipt)),
           files: pin([info.session, before.tree, broken.tree]),
           commands: observed.commands,
           effects: observed.effectsReceipt,

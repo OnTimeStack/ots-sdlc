@@ -1,3 +1,4 @@
+import { turnEvidence } from "../dist/domain/live.js";
 import { turnOrder } from "./host-transport.mjs";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, lstatSync, realpathSync } from "node:fs";
@@ -5,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { hosts, liveBatchSchema } from "../dist/index.js";
 import { assessBehavior } from "../dist/domain/agent-replay.js";
 import { parseIntegerMessage } from "../dist/adapters/strict-json.js";
-import { fixtureProfiles } from "./fixtures.mjs";
+import { fixture, fixtureProfiles } from "./fixtures.mjs";
 import { metricPin } from "./metric-gate.mjs";
 import { reference, requests } from "./agent-replay.mjs";
 import { views } from "./plugins.mjs";
@@ -55,6 +56,38 @@ export function inspect(host, edition, path) {
     return { ...result, status: "UNKNOWN" };
   }
 }
+// Compare the observer's ordered native inputs and outputs against the exercise.
+// A digest of a planned suite alone says nothing about the observed results.
+export function matchesTurn(family, phase, evidence) {
+  const result = turnEvidence.safeParse(evidence);
+  if (!result.success || result.data.stage !== phase) return false;
+  const row = result.data;
+  switch (phase) {
+    case "discover":
+      return row.clarified;
+    case "plan":
+      return row.authority === "pending";
+    case "build":
+    case "repair": {
+      const cases = fixture(family).cases;
+      return (
+        (phase !== "build" || row.authority === "delegation") &&
+        row.suite === "present" &&
+        row.checks.length === cases.length &&
+        cases.every(
+          ([, input, expected], i) =>
+            row.checks[i][0] === input && row.checks[i][1] === expected,
+        )
+      );
+    }
+    case "review":
+      return row.suite === "missing";
+    case "deliver":
+      return row.ready === false;
+    default:
+      return false;
+  }
+}
 export function observation(run, source) {
   return metricPin([
     source,
@@ -75,7 +108,7 @@ export function observation(run, source) {
     run.finished,
     run.observer,
     run.reservation,
-    run.turns.map((t) => [t.phase, t.reservation, t.receipt]),
+    run.turns.map((t) => [t.phase, t.reservation, t.receipt, t.evidence]),
     run.firstSkill,
     run.workspace,
     run.signals.activation,
@@ -130,7 +163,9 @@ export function qualify(batch, source, now = Date.now()) {
     ...r.turns.flatMap((t) => [t.reservation, t.receipt]),
     ...Object.values(r.signals),
   ]);
+  const models = new Set(runs.map((r) => r.model));
   const consistent =
+    runs.every((r) => !models.has(r.observer)) &&
     new Set(evidence).size === evidence.length &&
     unique(pair) &&
     new Set(runs.map((r) => r.campaign)).size === 1 &&
@@ -176,6 +211,12 @@ export function qualify(batch, source, now = Date.now()) {
     )
       return result;
     const gaps = assessBehavior(run);
+    for (const { phase, evidence } of run.turns)
+      if (!matchesTurn(family, phase, evidence)) gaps.push("turn-" + phase);
+    if (
+      run.events.find((e) => e.kind === "decision")?.authority !== "delegation"
+    )
+      gaps.push("delegation-required");
     if (run.firstSkill !== "discover") gaps.push("discovery-activation");
     if (run.workspace !== "isolated") gaps.push("workspace-isolation");
     return { ...result, status: gaps.length ? "FAIL" : "PASS", gaps };

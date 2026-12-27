@@ -176,3 +176,44 @@ export {
   recommendAgent,
   fromElastic,
 } from "./domain/operations.js";
+export {
+  securityPolicy,
+  securityBatch,
+  securityObservation,
+} from "./domain/security.js";
+export {
+  securityPlan,
+  securityReceipt,
+  assessSecurity,
+} from "./adapters/security.js";
+export {
+  orcaInput,
+  orcaProbe,
+  orcaSpecification,
+  type OrcaCLI,
+  type OrcaTarget,
+} from "./adapters/orca-cli.js";
+export {
+  orcaPreview,
+  inspectOrca,
+  openOrca,
+  type OrcaAuthority,
+} from "./adapters/orca.js";
+export { delegationPolicy, delegationBatch } from "./domain/delegation.js";
+export {
+  delegationPreview,
+  queueSpecialist,
+  type DelegationGrant,
+} from "./adapters/delegation.js";
+export {
+  eligibleWindow,
+  monitoringChoices,
+  monitoringPlan,
+  monitoringWindow,
+} from "./domain/monitoring.js";
+export { feedbackInput } from "./domain/feedback.js";
+export {
+  openFeedback,
+  feedbackPreview,
+  issueApprovalPin,
+} from "./adapters/feedback.js";

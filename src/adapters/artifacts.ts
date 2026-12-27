@@ -81,7 +81,7 @@ export function artifacts(
     missing.push("PLAN.md");
     entries.set(
       "PLAN.md",
-      "# Acceptance plan\n\nDraft. Record the user outcome and exclusions. Link this plan from the project guide.\n\n## Automated tests\n\nDescribe observable scenarios, synthetic inputs and expected results. Freeze thresholds before measuring.\n\n## Manual browser checks\n\nRecord applicable accessibility and review steps.\n",
+      "# Acceptance plan\n\nDraft. Record the user outcome and exclusions. Link this plan from the project guide.\n\n## Automated tests\n\nUse Eval-Driven Design (EDD). Describe observable scenarios, synthetic inputs and expected results. Freeze metrics, thresholds, exclusions and holdout cases before comparing designs against a baseline.\n\n## Manual browser checks\n\nRecord applicable accessibility and review steps.\n",
     );
   }
   if (write && !conflicts.length && missing.length) {

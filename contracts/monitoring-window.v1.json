@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "release": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "until": {
+      "type": "integer",
+      "minimum": 86401,
+      "maximum": 18446744073
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "signals",
+        "elastic"
+      ]
+    },
+    "monitoring": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "enum": [
+          "openTelemetry",
+          "apm",
+          "beats",
+          "logstash",
+          "elasticsearch",
+          "kibana",
+          "monitoringAgent"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "enum": [
+          "prepare-only",
+          "reuse",
+          "provision"
+        ]
+      }
+    },
+    "profiles": {
+      "minItems": 1,
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "js-ts",
+          "python",
+          "go",
+          "rust",
+          "java",
+          "csharp",
+          "dart",
+          "c",
+          "cpp",
+          "mql5",
+          "sql",
+          "terraform"
+        ]
+      }
+    },
+    "families": {
+      "minItems": 1,
+      "maxItems": 2048,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "js-ts",
+              "python",
+              "go",
+              "rust",
+              "java",
+              "csharp",
+              "dart",
+              "c",
+              "cpp",
+              "mql5",
+              "sql",
+              "terraform"
+            ]
+          },
+          "requests": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1000000000
+          }
+        },
+        "required": [
+          "id",
+          "profile",
+          "requests"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "minRequests": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000000
+    },
+    "maxErrorBps": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "p95": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    }
+  },
+  "required": [
+    "version",
+    "project",
+    "release",
+    "until",
+    "source",
+    "monitoring",
+    "profiles",
+    "families",
+    "minRequests",
+    "maxErrorBps",
+    "p95"
+  ],
+  "additionalProperties": false
+}

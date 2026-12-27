@@ -57,7 +57,7 @@ export function snapshot(root) {
   walk("");
   return metricPin(rows);
 }
-export async function withProject(profile, visit) {
+export async function withProject(profile, visit, setup) {
   return withFixture(profile, async (base, spec) => {
     const home = mkdtempSync(join(realpathSync(tmpdir()), "sdlc-rehearsal-"));
     const target = join(home, "candidate");
@@ -121,6 +121,7 @@ export async function withProject(profile, visit) {
       };
       const reference = {
         ...draft,
+        setup,
         architecture: adr,
         patterns: "A direct policy avoids an unnecessary factory.",
         selection: { by: "delegation", reference: metricPin(spec.tree) },
@@ -133,7 +134,10 @@ export async function withProject(profile, visit) {
         ),
         reference,
       );
-      const prepared = run(base, cli, "auto", "prepare", "--write", "--ci");
+      const prepareDefault = () => run(base, cli, "auto", "prepare");
+      const prepared = setup
+        ? prepareDefault()
+        : run(base, cli, "auto", "prepare", "--write", "--ci");
       if (
         prepared.devcontainer?.status !== "generated" ||
         prepared.artifacts?.written.length !== 7 ||
@@ -189,7 +193,10 @@ export async function withProject(profile, visit) {
         finish: () => run(base, cli, "auto", "finish"),
         base,
         prepare: () => run(base, cli, "auto", "prepare", "--write", "--ci"),
+        prepareDefault,
         prepared,
+        reference,
+        inspect: () => run(base, cli, "auto"),
         home,
         spec,
         tree: snapshot(target),

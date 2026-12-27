@@ -1,6 +1,6 @@
 ---
 name: ots-discover
-description: Use first for a new software idea, feature request or behavior change with unclear requirements, including everyday requests to build, automate, monitor, prevent a problem or improve an app. Clarify needs before proposing code or a plan. For unpriced proposals explain size like square metres, show exclusions, then ask for price per function point, currency, verified team history and capacity.
+description: First clarify a vague request in plain language. Identify the audience, the desired change and the data that must stay private. Use first for a new software idea, feature request or behavior change with unclear requirements, including everyday requests to build, automate, monitor, prevent a problem or improve an app. Clarify needs before proposing code or a plan. Ask about users, outcomes and privacy first. Never assume a price or implementation. For unpriced proposals explain size like square metres, show exclusions, then ask for price per function point, currency, verified team history and capacity.
 ---
 
 # OTS SDLC

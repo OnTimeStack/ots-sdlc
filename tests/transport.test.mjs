@@ -54,6 +54,9 @@ async function sample(t, fault) {
             isolated: true,
             includedOnly: true,
             observerReady: true,
+            ...(host === "codex" && fault !== "profile"
+              ? { disposablePluginProfile: true }
+              : {}),
             expires: Date.now() + 60000,
           }),
           open({ family }) {
@@ -61,7 +64,7 @@ async function sample(t, fault) {
             session = pin([host, family]);
             return { session };
           },
-          isolated: () => true,
+          isolated: () => (fault === "ambiguous" ? "unknown" : true),
           consume: () => fault !== "budget",
           cli: execute,
           editor: execute,
@@ -92,7 +95,7 @@ async function sample(t, fault) {
       driver.send({
         session,
         prompt: "Synthetic request",
-        reservation: pin([session, phase]),
+        reservation: fault === "shared" ? pin("shared") : pin([session, phase]),
         deadline: Date.now() + 30000,
         signal: new AbortController().signal,
       });
@@ -120,7 +123,10 @@ it("P51-01 Given every host and profile, when the six protected turns execute, t
 });
 it("P51-02 Given a changed runtime or unavailable reservation, when opening a turn, then refuse without dispatch", async (t) => {
   // Given
-  for (const mode of ["budget", "drift"]) {
+  const missing = await sample(t, "profile");
+  await assert.rejects(missing.open("codex", "java"));
+  assert.equal(missing.calls.length, 0);
+  for (const mode of ["budget", "drift", "ambiguous"]) {
     const { open, calls, dir } = await sample(t, mode);
     const { send } = await open("codex", "java");
     if (mode === "drift")
@@ -141,6 +147,7 @@ it("P51-03 Given a substituted session, when continuing after discovery, then re
   const next = send("plan");
   // Then
   await assert.rejects(next, /Unverified response/);
+  await assert.rejects(send("plan"), /Invalid or pending turn/);
 });
 it("P51-04 Given a complete panel, when one receipt is reused across sessions, then invalidate qualification even after rebinding", async () => {
   // Given
@@ -167,7 +174,11 @@ it("P51-05 Given an ambiguous continuation, when selecting a transport, then rej
     assert(!plan.write);
     if (host === "grok")
       assert(plan.args.includes("plan") && plan.args.includes("enabled"));
-    if (host === "codex") assert(plan.args.includes("read-only"));
+    if (host === "codex") {
+      assert(plan.args.includes("read-only"));
+      assert(plan.args.includes("--no-read-memories"));
+      assert(!plan.args.includes("--ignore-user-config"));
+    }
     if (host === "claude")
       assert(
         plan.args.includes("--restricted") &&
@@ -191,4 +202,26 @@ it("P51-06 Given concurrent dispatches, when both target the same turn, then onl
   await assert.rejects(send("plan"));
   await pending;
   assert.equal(calls.length, 1);
+  const cancelled = await sample(t);
+  const started = await cancelled.open("claude", "go");
+  await started.send("discover");
+  const abort = new AbortController();
+  const observing = started.driver.observe(
+    started.session,
+    "discover",
+    abort.signal,
+  );
+  abort.abort();
+  await assert.rejects(observing);
+  await assert.rejects(started.send("plan"));
+  assert.equal(cancelled.calls.length, 1);
+  const shared = await sample(t, "shared");
+  const left = await shared.open("claude", "c");
+  const right = await shared.open("codex", "c");
+  const attempts = await Promise.allSettled([
+    left.send("discover"),
+    right.send("discover"),
+  ]);
+  assert.equal(attempts.filter((x) => x.status === "fulfilled").length, 1);
+  assert.equal(shared.calls.length, 1);
 });

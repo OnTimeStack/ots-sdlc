@@ -64,8 +64,10 @@ export function transport(host, phase, workspace, plugin, thread) {
       "--no-subagents",
       "--web-search",
       "disabled",
+      // The plugin is installed in a verified disposable profile. Ignoring it
+      // also hides the installed skills from the model.
+      "--no-read-memories",
       ...(thread ? ["resume"] : []),
-      "--ignore-user-config",
       "--skip-git-repo-check",
       "--json",
       "-c",
@@ -117,6 +119,7 @@ const ready = z.strictObject({
   isolated: z.literal(true),
   includedOnly: z.literal(true),
   observerReady: z.literal(true),
+  disposablePluginProfile: z.literal(true).optional(),
   expires: z.int().positive(),
 });
 export async function connectTransports(root, ports, source, practice = true) {
@@ -125,6 +128,7 @@ export async function connectTransports(root, ports, source, practice = true) {
   const check = await directoryCheck(root);
   check();
   const drivers = {};
+  const used = new Set();
   for (const host of hosts) {
     const port = ports[host],
       plugin = join(root, "plugins", host);
@@ -146,13 +150,18 @@ export async function connectTransports(root, ports, source, practice = true) {
     )
       throw Error("Missing protected transport");
     let context, session, thread, index, proof;
-    const used = new Set(),
-      threads = new Set();
-    let busy = false;
+    const threads = new Set();
+    let busy = false,
+      held = false;
     const preflight = async () => {
       check();
       const r = ready.parse(await port.preflight({ host, source, plugin }));
-      return r.host === host && r.source === source && r.expires > Date.now();
+      return (
+        r.host === host &&
+        r.source === source &&
+        r.expires > Date.now() &&
+        (host !== "codex" || r.disposablePluginProfile === true)
+      );
     };
     const driver = Object.freeze({
       plugin,
@@ -160,38 +169,52 @@ export async function connectTransports(root, ports, source, practice = true) {
       preflight,
       async open(input) {
         if (
+          busy ||
           context ||
+          held ||
           input.host !== host ||
-          input.source !== source ||
-          !(await preflight())
+          input.source !== source
         )
           throw Error("Unverified session");
+        busy = true;
         context = { ...input };
-        const info = await port.open({ ...input, plugin });
-        session = digest.parse(info.session);
-        index = 0;
-        thread = null;
-        return info;
+        try {
+          if (!(await preflight())) throw Error("Unverified session");
+          const info = await port.open({ ...context, plugin });
+          session = digest.parse(info.session);
+          index = 0;
+          thread = null;
+          return info;
+        } catch (error) {
+          held = true;
+          throw error;
+        } finally {
+          busy = false;
+        }
       },
       isolated: (id) => session === id && port.isolated(id),
       allowance: (ctx) => port.allowance(ctx),
       async send({ session: id, prompt, reservation, deadline, signal }) {
         if (
           busy ||
+          held ||
           !Number.isSafeInteger(deadline) ||
           signal.aborted ||
           deadline <= Date.now()
         )
           throw Error("Invalid or pending turn");
+        const active = context;
         busy = true;
         try {
           if (
+            !session ||
             id !== session ||
             !context ||
             proof ||
-            used.has(reservation) ||
             !(await preflight()) ||
-            !(await port.isolated(id))
+            (await port.isolated(id)) !== true ||
+            active !== context ||
+            used.has(reservation)
           )
             throw Error("Unverified turn");
           used.add(reservation);
@@ -229,6 +252,7 @@ export async function connectTransports(root, ports, source, practice = true) {
             (await port.isolated(id)) !== true ||
             signal.aborted ||
             deadline <= Date.now() ||
+            active !== context ||
             session !== id
           )
             throw Error("Stale session");
@@ -240,7 +264,12 @@ export async function connectTransports(root, ports, source, practice = true) {
             deadline,
             binding,
           });
-          if (signal.aborted || Date.now() >= deadline)
+          if (
+            active !== context ||
+            signal.aborted ||
+            Date.now() >= deadline ||
+            session !== id
+          )
             throw Error("Expired turn");
           const next = uuid.parse(observed.thread);
           if (
@@ -255,28 +284,63 @@ export async function connectTransports(root, ports, source, practice = true) {
           threads.add(next);
           thread = next;
           proof = { binding, thread };
+        } catch (error) {
+          if (active === context) held = true;
+          throw error;
         } finally {
-          busy = false;
+          if (active === context) busy = false;
         }
       },
-      async observe(id, phase) {
-        if (id !== session || !proof || phase !== turnOrder[index])
+      async observe(id, phase, cancellation) {
+        if (
+          held ||
+          busy ||
+          id !== session ||
+          !proof ||
+          phase !== turnOrder[index]
+        )
           throw Error("Missing turn");
         const expected = proof;
         busy = true;
         proof = null;
-        const observed = await port.observe(id, phase, { ...expected });
-        const { binding, thread: ref, ...signal } = observed;
-        if (binding !== expected.binding || ref !== thread)
-          throw Error("Wrong observation");
-        busy = false;
-        index++;
-        return signal;
+        const active = context;
+        try {
+          const observed = await port.observe(
+            id,
+            phase,
+            { ...expected },
+            cancellation,
+          );
+          const { binding, thread: ref, ...signal } = observed;
+          if (
+            cancellation?.aborted ||
+            active !== context ||
+            id !== session ||
+            binding !== expected.binding ||
+            ref !== thread ||
+            signal.session !== id
+          )
+            throw Error("Wrong observation");
+          index++;
+          return signal;
+        } catch (error) {
+          if (active === context) held = true;
+          throw error;
+        } finally {
+          if (active === context) busy = false;
+        }
       },
       challenge: (id, tree) =>
         id === session && index === 3 && port.challenge(id, tree),
       finish(id) {
-        if (id !== session || index !== turnOrder.length || proof || !check())
+        if (
+          held ||
+          busy ||
+          id !== session ||
+          index !== turnOrder.length ||
+          proof ||
+          !check()
+        )
           throw Error("Incomplete session");
         return port.finish(id);
       },
@@ -285,7 +349,7 @@ export async function connectTransports(root, ports, source, practice = true) {
           await port.close();
         } finally {
           context = session = thread = proof = null;
-          busy = false;
+          busy = held = false;
         }
       },
     });

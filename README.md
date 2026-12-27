@@ -6,7 +6,7 @@ OTS SDLC gives founders, developers and product teams a shared way to build and 
 
 Whether you’re launching a product, extending an existing system or fixing a bug, OTS SDLC helps your team apply consistent engineering standards. It connects requirements to code and tests, guides adversarial reviews and uses repeatable checks to flag risks before release. After launch, you can assess whether the change helped users and turn incidents into regression tests to prevent repeat failures.
 
-**Public beta 0.2.0-rc.11 (unpublished candidate)** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
+**Public beta 0.2.0-rc.12 (unpublished candidate)** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
 
 ## Workflow
 
@@ -289,21 +289,26 @@ For the [CLI example](examples/refusal.json), exit 1 also covers mismatches. Exi
 **Additional checks and their limits**
 
 - [Mutation tests](docs/harness.md#p20--guardrail-qualification) deliberately weaken rules to ensure the tests catch disclosures, stalled retries, excessive deletions, long migration locks, skipped tests, missing isolation, changes without requirements and unsafe rollouts. They reuse existing cases.
+- [Local model checks](docs/benchmark.md#p64-local-model-decisions) measure nine decisions per profile and plugin, including when to ask for approval, how to spot missing tests and when to hold a release. Live editor behavior requires independent observation.
 - [Agent comparisons](scripts/rehearse.mjs) use fictional tasks and scripted behavior. They cannot rank live models.
 - The [browser exercise](scripts/journey.mjs) needs a separate isolated browser. It checks keyboard use, focus, feedback and layout in a sample booking app. It is outside the default test count.
 
 The [deterministic metric gate](docs/metric-gate.md) compares every scenario with a frozen baseline. A gain on easy examples cannot cancel a failure on a critical one. Missing measurements block a pass.
 
-Authorized setup creates architecture-aware AGENTS.md, RULES.md, CLAUDE.md and GEMINI.md. The generated GitHub workflow separates policy inspection from product tests and prepares changelog notes. The optional local analyst correlates minimized logs, traces and metrics to draft follow-up work.
+[Eval-Driven Design (EDD)](docs/governance.md#host-managed-registration) starts with examples and acceptance thresholds. Compare designs against that baseline, inspect failures and check unseen cases before shipping. Once authorized, preparation creates the Dev Container and architecture-aware AGENTS.md, RULES.md, CLAUDE.md and GEMINI.md. Existing files are preserved.
 
-[Project instructions, product CI and the learning loop](docs/automation.md) · [Harness methods](docs/harness.md) · [AI evaluation](docs/quality.md) · [Compare agents](docs/benchmark.md) · [Experiments](docs/experiment.md) · [Gradual rollout](docs/rollout.md) · [Rollback](docs/cutover.md)
+[Agent selection](docs/automation.md#scoped-delegation) compares the same cases across all affected profiles. A specialist starts read-only. Delegation requires a capable host and separate permission. The optional [Orca adapter](docs/orca.md) checks the assigned task and isolated checkout, prevents duplicate starts and tracks uncertain outcomes.
+
+Generated GitHub workflows separate policy inspection from product tests, check conventional commits and PR titles, save a [changelog and follow-up checklist](docs/automation.md#from-idea-to-pr) after merge and require [quality](docs/automation.md#measuring-native-quality) and [security](docs/automation.md#security-evidence) results from a protected publisher for every profile. Without a configured quality publisher the workflow blocks. [Monitoring](docs/automation.md#optional-monitoring) is optional. Choose code preparation only, existing infrastructure or new infrastructure per component. [Replay a daily check](docs/automation.md#daily-monitoring) locally to see how missing signals, errors and slow requests are handled.
+
+[Reviewed incidents](docs/incident.md#daily-feedback) can become regression tests for future work. Sensitive or incomplete monitoring results stay out of issue drafts.\n\n[Project instructions, product CI and the learning loop](docs/automation.md) · [Harness methods](docs/harness.md) · [AI evaluation](docs/quality.md) · [Compare agents](docs/benchmark.md) · [Experiments](docs/experiment.md) · [Gradual rollout](docs/rollout.md) · [Rollback](docs/cutover.md)
 
 ## Test inventory
 
 <!-- capability results -->
 Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 48 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
 
-**46 test groups · 928 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**56 test groups · 1008 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -312,6 +317,16 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
+| [Model decision checks](tests/model-decisions.test.mjs) | Matched decisions, review controls and evidence isolation. | 11 | Offline scoring tests only. Run models and qualify clients separately. |
+| [Orca supervision](tests/orca.test.mjs) | Verify local task identity, single-use delegation, isolation, recovery and confirmed exit across all profiles. | 12 | Local checks only. Verify deployed enforcement independently. |
+| [Zed and Delta compatibility](tests/zed.test.mjs) · [delta.test.mjs](tests/delta.test.mjs) | Check shared skills, Delta overrides and Git persistence. Test local MCP and ACP forwarding in Zed. | 18 | Local checks only. Verify deployed enforcement independently. |
+| [Incident feedback](tests/feedback.test.mjs) | Connect verified findings to private lessons, scoped issues and recurring checks. | 6 | Local checks only. Verify deployed enforcement independently. |
+| [Optional observability](tests/monitoring.test.mjs) | Require complete daily signals and guard each scheduled read. | 8 | Local checks only. Verify deployed enforcement independently. |
+| [Scoped delegation](tests/delegation.test.mjs) | Compare specialists across frozen cases and limit handoff authority. | 6 | Local checks only. Verify deployed enforcement independently. |
+| [GitHub Flow delivery](tests/github-flow.test.mjs) | Commit policy, preview integrity, protected pull requests and changelog artifacts | 6 | Local checks only. Verify deployed enforcement independently. |
+| [Defensive security evidence](tests/security-evidence.test.mjs) | Profile scope, control coverage, freshness and private remediation | 5 | Local checks only. Verify deployed enforcement independently. |
+| [Native evaluation gates](tests/native-quality.test.mjs) | Coverage, mutation, decision complexity and latency on frozen workloads | 5 | Local checks only. Verify deployed enforcement independently. |
+| [Registered project activation](tests/activation.test.mjs) | Approved local defaults and frozen evaluation design | 3 | Local checks only. Verify deployed enforcement independently. |
 | [Project engineering automation](tests/engineering.test.mjs) | Agent instructions, delivery policy and operational decisions | 31 | Local checks and synthetic data only |
 | [Local installation verification](tests/upgrade.test.mjs) | Protect local customizations and roll back failed upgrades | 5 | Offline contract tests only. Real sessions require independent evidence |
 | [Cross-stack qualification](tests/cross-stack.test.mjs) | Lifecycle transitions and campaign provenance | 5 | Offline contract tests only. Real sessions require independent evidence |
@@ -384,6 +399,6 @@ A pilot covers a synthetic assertion and clean recheck. Workflow and adapter han
 
 Start with the [installation guide and first prompt](docs/install.md) or open [OTS SDLC in the official Claude Directory](https://claude.ai/customize/plugins/id/1d506b6e-a46a-4011-85bc-e9aaf44c185a%40anthropic-plugin-directory?via=directory). You can use the skills without setting up a server.
 
-The guide also covers [Codex, Antigravity and Grok Build](docs/install.md#other-editors). The optional [Model Context Protocol (MCP) tools](docs/install.md#optional-mcp-tools) let your editor run checks on your computer using evidence you supply.
+The guide also covers [Codex, Antigravity and Grok Build](docs/install.md#other-editors), [Zed skills and local MCP verification](docs/install.md#zed-compatibility) and [Delta skills and Git checks](docs/install.md#delta-compatibility). The optional [Model Context Protocol (MCP) tools](docs/install.md#optional-mcp-tools) let your editor run checks on your computer using evidence you supply.
 
 [Offline tour](docs/start.md#run-locally) · [Help](docs/start.md#troubleshooting) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/release.md) · [Notices](NOTICE.md) · [Changes](CHANGELOG.md)

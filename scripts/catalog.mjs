@@ -26,6 +26,86 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Model decision checks",
+    "P64",
+    "Matched decisions, review controls and evidence isolation.",
+    "P64-01",
+    "P64-02",
+    "Offline scoring tests only. Run models and qualify clients separately.",
+  ],
+  [
+    "Orca supervision",
+    "P63",
+    "Verify local task identity, single-use delegation, isolation, recovery and confirmed exit across all profiles.",
+    "P63-01",
+    "P63-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "Zed and Delta compatibility",
+    "P62",
+    "Check shared skills, Delta overrides and Git persistence. Test local MCP and ACP forwarding in Zed.",
+    "P62-01",
+    "P62-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "Incident feedback",
+    "P61",
+    "Connect verified findings to private lessons, scoped issues and recurring checks.",
+    "P61-01",
+    "P61-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "Optional observability",
+    "P60",
+    "Require complete daily signals and guard each scheduled read.",
+    "P60-01",
+    "P60-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "Scoped delegation",
+    "P59",
+    "Compare specialists across frozen cases and limit handoff authority.",
+    "P59-01",
+    "P59-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "GitHub Flow delivery",
+    "P58",
+    "Commit policy, preview integrity, protected pull requests and changelog artifacts",
+    "P58-01",
+    "P58-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "Defensive security evidence",
+    "P57",
+    "Profile scope, control coverage, freshness and private remediation",
+    "P57-01",
+    "P57-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "Native evaluation gates",
+    "P56",
+    "Coverage, mutation, decision complexity and latency on frozen workloads",
+    "P56-01",
+    "P56-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
+    "Registered project activation",
+    "P55",
+    "Approved local defaults and frozen evaluation design",
+    "P55-01",
+    "P55-02",
+    "Local checks only. Verify deployed enforcement independently.",
+  ],
+  [
     "Project engineering automation",
     "P54",
     "Agent instructions, delivery policy and operational decisions",
@@ -501,6 +581,16 @@ export function catalog(ids) {
           P51: "transport",
           P52: "cross-stack",
           P53: "upgrade",
+          P55: "activation",
+          P56: "native-quality",
+          P57: "security-evidence",
+          P58: "github-flow",
+          P59: "delegation",
+          P60: "monitoring",
+          P61: "feedback",
+          P62: "zed",
+          P63: "orca",
+          P64: "model-decisions",
           P54: "engineering",
           P49: "campaign",
           P47: "learning",
@@ -517,19 +607,21 @@ export function catalog(ids) {
           P13: "rollout",
         }[prefix] +
         ".test.mjs",
-      ...(prefix === "P47"
-        ? ["tests/incident.test.mjs"]
-        : prefix === "P18"
-          ? ["tests/local-profiles.test.mjs"]
-          : prefix === "P02"
-            ? ["tests/inventory.test.mjs"]
-            : prefix === "P08"
-              ? ["tests/workflow.test.mjs"]
-              : []),
+      ...(prefix === "P62"
+        ? ["tests/delta.test.mjs"]
+        : prefix === "P47"
+          ? ["tests/incident.test.mjs"]
+          : prefix === "P18"
+            ? ["tests/local-profiles.test.mjs"]
+            : prefix === "P02"
+              ? ["tests/inventory.test.mjs"]
+              : prefix === "P08"
+                ? ["tests/workflow.test.mjs"]
+                : []),
     ],
     tools: [
       "Node 24.21.0",
-      ...(["P03", "P04", "P05", "P18"].includes(prefix) ? ["Git"] : []),
+      ...(["P03", "P04", "P05", "P18", "P62"].includes(prefix) ? ["Git"] : []),
     ],
     isolation: "Trusted offline fixtures in disposable directories",
     cost: "Local CPU only",
@@ -696,7 +788,7 @@ export function publishLocal(pilots) {
   matrix(pilots);
   const source = fingerprint();
   const result = JSON.parse(
-    execFileSync(process.execPath, ["scripts/check.mjs"], {
+    execFileSync(process.execPath, ["scripts/check.mjs", "--case-map"], {
       cwd: root,
       encoding: "utf8",
     }),
@@ -717,4 +809,5 @@ export function publishLocal(pilots) {
     JSON.stringify(report, null, 2) + "\n",
   );
   writeFileSync(root + "README.md", document);
+  return result.caseFiles;
 }

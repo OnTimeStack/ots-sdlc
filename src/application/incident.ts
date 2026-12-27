@@ -109,6 +109,23 @@ export function registry(tenant: string, p: Ports) {
           return { id, page: false, duplicate: true };
         }
       }
+      // A later release can invalidate a lesson from the same monitored scope.
+      if (r.stage === "learn" && r.source === "alert") {
+        for (const prior of Object.values(s.groups)) {
+          if (
+            prior.signals.some(
+              (a) =>
+                a.stage === "learn" &&
+                a.family === r.family &&
+                a.impact === r.impact &&
+                a.release !== r.release,
+            )
+          ) {
+            for (const review of prior.reviews) review.held = true;
+            prior.closed = false;
+          }
+        }
+      }
       const g: Group = (s.groups[id] ??= {
         latest: null,
         signals: [],
@@ -132,6 +149,15 @@ export function registry(tenant: string, p: Ports) {
       if (!s.excluded.includes(r.family)) s.excluded.push(r.family);
       return { id, page, duplicate: false };
     });
+  }
+  function hasSignal(raw: unknown) {
+    const r = incidentSchema.parse(raw);
+    return run(
+      (s) =>
+        s.groups[hash([r.release, r.impact, r.family])]?.signals.some(
+          (a) => hash(a) === hash(r),
+        ) === true,
+    );
   }
   function inspect(id: string) {
     return run((s, now) => {
@@ -268,8 +294,19 @@ export function registry(tenant: string, p: Ports) {
       plan: { checks, pin, pending, authorized: false as const },
     };
   }
-  function regressionPlan(target: unknown) {
-    return run((s, now) => prepare(s, now, target).plan);
+  function regressionPlan(target: unknown, requiredSignal?: Signal) {
+    return run((s, now) => {
+      const { plan, selected } = prepare(s, now, target);
+      if (requiredSignal) {
+        const r = incidentSchema.parse(requiredSignal);
+        if (
+          plan.pending ||
+          !selected.some(({ g }) => g.signals.some((a) => hash(a) === hash(r)))
+        )
+          throw Error("Missing reviewed regression");
+      }
+      return plan;
+    });
   }
   function verifyRegressions(target: unknown, input: unknown, proof: string) {
     const batch = regressionBatch.parse(input);
@@ -415,6 +452,7 @@ export function registry(tenant: string, p: Ports) {
   }
   return {
     record,
+    hasSignal,
     inspect,
     review,
     monitor,

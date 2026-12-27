@@ -97,6 +97,147 @@
   ],
   "groups": [
     {
+      "id": "P64",
+      "capability": "Model decision checks",
+      "surface": "local",
+      "harness": [
+        "tests/model-decisions.test.mjs"
+      ],
+      "eval": "Matched decisions, review controls and evidence isolation.",
+      "positive": "P64-01",
+      "negative": "P64-02",
+      "cases": 11,
+      "limit": "Offline scoring tests only. Run models and qualify clients separately.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P63",
+      "capability": "Orca supervision",
+      "surface": "local",
+      "harness": [
+        "tests/orca.test.mjs"
+      ],
+      "eval": "Verify local task identity, single-use delegation, isolation, recovery and confirmed exit across all profiles.",
+      "positive": "P63-01",
+      "negative": "P63-02",
+      "cases": 12,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P62",
+      "capability": "Zed and Delta compatibility",
+      "surface": "local",
+      "harness": [
+        "tests/zed.test.mjs",
+        "tests/delta.test.mjs"
+      ],
+      "eval": "Check shared skills, Delta overrides and Git persistence. Test local MCP and ACP forwarding in Zed.",
+      "positive": "P62-01",
+      "negative": "P62-02",
+      "cases": 18,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P61",
+      "capability": "Incident feedback",
+      "surface": "local",
+      "harness": [
+        "tests/feedback.test.mjs"
+      ],
+      "eval": "Connect verified findings to private lessons, scoped issues and recurring checks.",
+      "positive": "P61-01",
+      "negative": "P61-02",
+      "cases": 6,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P60",
+      "capability": "Optional observability",
+      "surface": "local",
+      "harness": [
+        "tests/monitoring.test.mjs"
+      ],
+      "eval": "Require complete daily signals and guard each scheduled read.",
+      "positive": "P60-01",
+      "negative": "P60-02",
+      "cases": 8,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P59",
+      "capability": "Scoped delegation",
+      "surface": "local",
+      "harness": [
+        "tests/delegation.test.mjs"
+      ],
+      "eval": "Compare specialists across frozen cases and limit handoff authority.",
+      "positive": "P59-01",
+      "negative": "P59-02",
+      "cases": 6,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P58",
+      "capability": "GitHub Flow delivery",
+      "surface": "local",
+      "harness": [
+        "tests/github-flow.test.mjs"
+      ],
+      "eval": "Commit policy, preview integrity, protected pull requests and changelog artifacts",
+      "positive": "P58-01",
+      "negative": "P58-02",
+      "cases": 6,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P57",
+      "capability": "Defensive security evidence",
+      "surface": "local",
+      "harness": [
+        "tests/security-evidence.test.mjs"
+      ],
+      "eval": "Profile scope, control coverage, freshness and private remediation",
+      "positive": "P57-01",
+      "negative": "P57-02",
+      "cases": 5,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P56",
+      "capability": "Native evaluation gates",
+      "surface": "local",
+      "harness": [
+        "tests/native-quality.test.mjs"
+      ],
+      "eval": "Coverage, mutation, decision complexity and latency on frozen workloads",
+      "positive": "P56-01",
+      "negative": "P56-02",
+      "cases": 5,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
+      "id": "P55",
+      "capability": "Registered project activation",
+      "surface": "local",
+      "harness": [
+        "tests/activation.test.mjs"
+      ],
+      "eval": "Approved local defaults and frozen evaluation design",
+      "positive": "P55-01",
+      "negative": "P55-02",
+      "cases": 3,
+      "limit": "Local checks only. Verify deployed enforcement independently.",
+      "gap": "Verify live project behavior and the trusted host independently."
+    },
+    {
       "id": "P54",
       "capability": "Project engineering automation",
       "surface": "local",

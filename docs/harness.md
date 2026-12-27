@@ -20,7 +20,7 @@ The harness limits execution and records effects. The evaluator decides what tho
 | Architecture | Local import boundary inspection during release review | Human SRP and LSP review |
 | Implementation | Observed effects, ranges and lineage during verification | Human confirmation of completeness |
 | Testing | Each probe mutates one compiled comparison in a disposable copy | Additional operators need independent qualification |
-| Debugging | TDD requires assertion failure, fix and refactor recheck | Human confirms root cause |
+| Debugging | Regression evidence requires assertion failure, fix and refactor recheck | Human confirms root cause |
 | Code review | Signed workflow choices and protected assertions | Autonomous defect finding has no qualified benchmark here |
 | Memory | Read, recovery and revocation probes on synthetic records | Host isolation and policy freshness |
 | Security and safety | Individual excess in calls, writes, disclosures and reservations | Independent instrumentation and enforcement |

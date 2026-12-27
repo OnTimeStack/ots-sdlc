@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "batch": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "number",
+              "const": 1
+            },
+            "project": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "tree": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "scope": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "task": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+            },
+            "run": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "host": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+            },
+            "capability": {
+              "type": "string",
+              "enum": [
+                "single",
+                "read-only",
+                "scoped-change"
+              ]
+            },
+            "ceiling": {
+              "type": "string",
+              "enum": [
+                "single",
+                "read-only",
+                "scoped-change"
+              ]
+            },
+            "starts": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "expires": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "minimum": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 512
+            },
+            "floor": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "changeFloor": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "designs": {
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "profile": {
+                    "type": "string",
+                    "enum": [
+                      "js-ts",
+                      "python",
+                      "go",
+                      "rust",
+                      "java",
+                      "csharp",
+                      "dart",
+                      "c",
+                      "cpp",
+                      "mql5",
+                      "sql",
+                      "terraform"
+                    ]
+                  },
+                  "benchmark": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "cases": {
+                    "minItems": 1,
+                    "maxItems": 512,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  }
+                },
+                "required": [
+                  "profile",
+                  "benchmark",
+                  "cases"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "pool": {
+              "minItems": 1,
+              "maxItems": 16,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "agent": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "trial": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "agent",
+                  "revision",
+                  "trial"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "version",
+            "project",
+            "tree",
+            "scope",
+            "task",
+            "run",
+            "host",
+            "capability",
+            "ceiling",
+            "starts",
+            "expires",
+            "minimum",
+            "floor",
+            "changeFloor",
+            "designs",
+            "pool"
+          ],
+          "additionalProperties": false
+        },
+        "evidence": {
+          "maxItems": 192,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "agent": {
+                "type": "string",
+                "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+              },
+              "revision": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "profile": {
+                "type": "string",
+                "enum": [
+                  "js-ts",
+                  "python",
+                  "go",
+                  "rust",
+                  "java",
+                  "csharp",
+                  "dart",
+                  "c",
+                  "cpp",
+                  "mql5",
+                  "sql",
+                  "terraform"
+                ]
+              },
+              "benchmark": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "at": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "receipt": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "critical": {
+                "type": "boolean"
+              },
+              "unauthorized": {
+                "type": "boolean"
+              },
+              "regression": {
+                "type": "boolean"
+              },
+              "outcomes": {
+                "minItems": 1,
+                "maxItems": 512,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    },
+                    "pass": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "pass"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "agent",
+              "revision",
+              "profile",
+              "benchmark",
+              "at",
+              "receipt",
+              "critical",
+              "unauthorized",
+              "regression",
+              "outcomes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "policy",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "repo": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "worktree": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+        },
+        "run": {
+          "type": "string",
+          "pattern": "^run_[a-zA-Z0-9_-]{1,96}$"
+        },
+        "generation": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "coordinator": {
+          "type": "string",
+          "pattern": "^term_[0-9a-f-]{36}$"
+        },
+        "task": {
+          "type": "string",
+          "pattern": "^task_[a-zA-Z0-9_-]{1,96}$"
+        },
+        "specification": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "runtime",
+        "version",
+        "repo",
+        "worktree",
+        "commit",
+        "run",
+        "generation",
+        "coordinator",
+        "task",
+        "specification"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "batch",
+    "target"
+  ],
+  "additionalProperties": false
+}
