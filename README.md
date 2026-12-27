@@ -173,6 +173,8 @@ The site is live. Independent review is still pending.
 
 **Behind the scenes** · The builder asked for the diagram after testing the fix, then requested [deployment](https://github.com/OnTimeStack/media-mask/actions/runs/51890933110). `ots-deliver` distinguishes a reachable site from approval for school use. The diagram stayed in the conversation. The first published revision lacked a recorded architecture decision and an automated check for it.
 
+For a static site, the [GitHub Pages workflow](docs/governance.md#protected-github-pages) waits for the required checks on the merged commit, publishes the selected directory and verifies the live files. It works across all profiles without a separate publishing branch.
+
 #### 6 Learn
 
 **You, suggested follow-up**
@@ -312,7 +314,7 @@ Generated GitHub workflows require [product test results](docs/automation.md#nat
 <!-- capability results -->
 Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 48 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
 
-**60 test groups · 1041 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**61 test groups · 1048 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -321,6 +323,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
+| [Protected Pages deployment](tests/pages.test.mjs) | Pin required publishers and check the latest protected revision before deploying static files. | 7 | Validate the real environment, deployment and public bytes separately. |
 | [Documented command compatibility](tests/documented-commands.test.mjs) | Check local command targets and exact engine requirements without executing project instructions. | 6 | Rehearse commands separately in a trusted environment. |
 | [Product test execution](tests/product-evidence.test.mjs) | Bind isolated suites and protected native results to the inspected revision and profile. | 12 | Check the actual workers, scope and trusted publishers on the candidate SHA. |
 | [Incremental project migration](tests/policy-migration.test.mjs) | Preview, bind and recheck each managed change. Reject drift and preserve local guidance. | 9 | Review trusted records and authorize policy cutover separately. |
