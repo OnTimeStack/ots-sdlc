@@ -6,6 +6,7 @@ import { readProjectFile } from "./project-files.js";
 // Public generator outputs at a276b62, 9544d5b, 833685c and f1a3cae.
 // Only a complete, exact set can identify an older template.
 const known = new Map([
+  ["fa7ce6d0bd7f050fca4f9bbd78c181e079829f028837424135a96a3b49e894b4", "rc13"],
   [
     "c0c3d345ea0a30bf3b3e49b3fe45e905ccd60bb4f9456c5a2a5c624085f9c137",
     "rc10-initial",

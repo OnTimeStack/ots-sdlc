@@ -657,7 +657,7 @@ it("P33-26 Given every official family, when assertions disappear, then local de
   rmSync(join(f.root, "public"), { recursive: true });
   for (const p of ["test.cjs", "video-test.cjs"]) rmSync(join(f.root, p));
   assert.deepEqual(Object.keys(samples).sort(), Object.keys(stacks).sort());
-  f.file("tester.ini","[Tester]\n");
+  f.file("tester.ini", "[Tester]\n");
   const paths = [];
   for (const [ext, model, test] of Object.values(samples)) {
     f.file("src/model." + ext, model);
@@ -732,4 +732,116 @@ it("P33-27 Given unrelated extensions, when inspecting an official project, then
   // Then
   assert.deepEqual(before, after);
   assert.deepEqual(f.run("devcontainer").runtimes, ["node", "python"]);
+});
+
+function splitProtection({
+  actor = false,
+  effective = true,
+  strict = true,
+  stale = false,
+  source = 15368,
+  joined = false,
+  duplicate = false,
+  savedPR = true,
+} = {}) {
+  const sha = "a".repeat(40);
+  const binding = {
+    type: "required_status_checks",
+    ruleset_id: 7,
+    parameters: {
+      strict_required_status_checks_policy: strict,
+      required_status_checks: [
+        { context: "OTS SDLC governance", integration_id: source },
+      ],
+    },
+  };
+  const pr = { type: "pull_request", ruleset_id: joined ? 7 : 9 };
+  const check = {
+    id: 17,
+    name: "OTS SDLC governance",
+    head_sha: sha,
+    status: "completed",
+    app: { id: 15368 },
+    conclusion: "success",
+  };
+  let read = false;
+  return (path, body) => {
+    assert.equal(body, undefined);
+    if (!path) return { default_branch: "main" };
+    if (path === "/branches/main") {
+      const head = read && stale ? "b".repeat(40) : sha;
+      read = true;
+      return { commit: { sha: head } };
+    }
+    if (path.startsWith("/actions/workflows/"))
+      return {
+        workflow_runs: [
+          {
+            id: 11,
+            head_branch: "main",
+            head_sha: sha,
+            event: "push",
+            conclusion: "success",
+          },
+        ],
+      };
+    if (path.startsWith("/actions/runs/")) return { jobs: [check] };
+    if (path.startsWith("/commits/"))
+      return {
+        check_runs: duplicate ? [check, { ...check, id: 18 }] : [check],
+      };
+    if (path.startsWith("/rulesets?"))
+      return [
+        { name: check.name, id: 7 },
+        { name: "Pull requests", id: 9 },
+      ];
+    if (path === "/rules/branches/main")
+      return effective ? [binding, pr] : [binding];
+    if (path === "/rulesets/7" || path === "/rulesets/9") {
+      const id = Number(path.split("/").pop());
+      return {
+        id,
+        enforcement: "active",
+        target: "branch",
+        bypass_actors: actor && id === 9 ? [{}] : [],
+        rules: [binding, ...(savedPR ? [pr] : [])].filter(
+          (r) => r.ruleset_id === id,
+        ),
+      };
+    }
+    throw Error("Unexpected endpoint");
+  };
+}
+it("P33-28 Given strict governance and PR rules, when checking combined or split enforcement, then accept both without writes", () => {
+  // Given
+  const fixtures = [true, false].map((joined) => splitProtection({ joined }));
+  // When
+  const results = fixtures.map((api) => protect(api, false));
+  // Then
+  assert.deepEqual(
+    results.map((r) => r.pass),
+    [true, true],
+  );
+});
+it("P33-29 Given incomplete or ambiguous split evidence, when verifying branch protection, then reject each missing invariant", () => {
+  // Given
+  const fixtures = [
+    { actor: true },
+    { effective: false },
+    { strict: false },
+    { stale: true },
+    { source: 123 },
+    { duplicate: true },
+    { savedPR: false },
+  ];
+  // When
+  const attempts = fixtures.map(
+    (options) => () => protect(splitProtection(options), false),
+  );
+  // Then
+  for (const attempt of attempts)
+    assert.throws(
+      attempt,
+      /protection-not-confirmed|review-existing-ruleset|actions-binding-required/,
+    );
 });

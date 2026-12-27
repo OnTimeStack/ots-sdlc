@@ -1,9 +1,10 @@
-name: Installed runtime compatibility
+name: Installation tests
 on: workflow_dispatch
 permissions:
   contents: read
 jobs:
   package:
+    name: Install and test the package on ${{ matrix.os }}
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -69,6 +70,7 @@ jobs:
           node --test tests/documentation.test.mjs tests/architecture.test.mjs tests/compatibility.test.mjs tests/presentation.test.mjs tests/package-integrity.test.mjs tests/dev-container.test.mjs
 
   parity:
+    name: Compare installed files across operating systems
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 2

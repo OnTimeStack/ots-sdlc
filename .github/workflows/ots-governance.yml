@@ -1,4 +1,4 @@
-name: OTS SDLC core checks
+name: Core tests
 on: [push, pull_request, merge_group, workflow_dispatch]
 permissions:
   contents: read

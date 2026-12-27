@@ -18,9 +18,32 @@ node "$OTS_HOME/scripts/github-flow.mjs" --open "$REVIEWED_PIN" < "$REQUEST"
 node "$OTS_HOME/scripts/github-flow.mjs" --status < "$REQUEST"
 ```
 
+## Governance modes
+
+Choose the evidence source with the owner. Set the repository Actions variable `OTS_GOVERNANCE_MODE` outside the PR. An unset variable preserves **Hardened**. An invalid value blocks inspection. The generated workflow keeps the required job name **OTS SDLC governance** in both modes.
+
+| Setting | Quality and security evidence | Use when |
+| --- | --- | --- |
+| `standard` | A separate read-only Actions job per profile measures the candidate against reviewed limits from the base. | The team controls its workflows and wants to run measurements on hosted workers. |
+| `hardened` | A dedicated App owned by the repository owner reports results on the exact commit. | An independent publishing identity is required. |
+
+Both modes require the same profile inventory, native tests, engineering records, protected PR flow and aggregate success. Standard trusts the protected workflow. Hardened also verifies who published each result. Protect changes to workflow files, adapters and limits independently of the proposed tree. A required check name alone cannot prevent a replacement workflow. Never switch modes to resolve a failing or unavailable check. Preserve existing rules during migration and verify the new gate on a reviewed branch before activation.
+
+### Standard measurements
+
+1. Review a self-contained measurement adapter and limits for each profile on a trusted baseline. Use `.github/ots-standard/PROFILE.mjs` and `.github/ots-standard/PROFILE.json` (for example `js-ts`). Implement the workload for the actual product. Do not copy synthetic results or guess thresholds. The generator installs the [measurement runner](../scripts/standard.mjs). Missing product adapters block the job.
+2. Select `standard`, clear conflicting publisher variables and preserve approved test floors. Use the PR or merge group base, or the preceding commit on a push. For a manual run set `OTS_STANDARD_BASE_SHA` to a reviewed predecessor. Use clean, separate checkouts. The runner rejects a substituted adapter or limits even if the candidate supplies a passing result.
+3. The adapter runs from the base with the candidate as its working directory. Read a JSON scope from standard input. Return one JSON object containing that exact scope, quality and security. Bind results to the repository, SHA, profile and fresh run identifier. Never accept commands or reports from the candidate. Run untrusted code only in an isolated worker. Keep findings private.
+4. The [contract tests](../tests/product-evidence.test.mjs) illustrate the payload. Limits include coverage and mutation floors (minimum population and basis points), complexity, sample count (20 or more), p95 in microseconds and minimum checked units per security control. Require successful baseline and restoration, no cycles, measured coverage and mutation hits and totals, complexity and all sample durations. Use statements for Go, scenarios for SQL, Terraform and MQL5, and lines elsewhere. Require passing secrets, dependencies, static analysis and behavior observations with zero findings. Bind the applicable ASVS list or the reviewed non-web rationale digest.
+5. For MQL5, a trusted supervisor must first verify the off-runner session. Set `OTS_MQL5_SUPERVISOR_KEY` to the supervisor's Ed25519 public PEM. Supply `OTS_MQL5_OBSERVATION` with profile `mql5`, sha, passed, receipt (lowercase SHA-256 digest) and signature (base64 over the UTF-8 JSON serialization of the array `["ots-mql5-v1",repository,sha,passed,receipt]` without spaces). The adapter must check the matching supervised measurements. Never send private keys, accounts or trading credentials to the worker.
+
+### Hardened publishing
+
+Each owner configures its own dedicated App. Restrict installation to selected repositories and the publisher workflow to protected refs. Only grant the necessary read access and check writing. The inspector verifies the App ID and both the account name and numeric owner ID against GitHub. The public package contains no shared App, credentials or installation. Never use the generic Actions publisher for this mode.
+
 ## Product CI
 
-Required governance aggregates two jobs. The first uses the base policy to inspect changes. The second runs untrusted product code on another disposable hosted worker without persistent checkout credentials or access to the inspection token. Each profile requires observed native success. Missing tools, an empty suite or missing external checks block the job. These defaults do not install every project toolchain or guarantee isolation from the internet. Use separately controlled runners for private packages, hardware, complex builds or restricted networks.
+The inspection job uses the base policy to inspect changes. A separate disposable hosted worker runs untrusted product tests without persistent checkout credentials or access to the inspection token. Each profile requires observed native success. Missing tools, an empty suite or missing external checks block the job. These defaults do not install every project toolchain or guarantee isolation from the internet. Use separately controlled runners for private packages, hardware, complex builds or restricted networks.
 
 | Profile | Default suite |
 | --- | --- |
@@ -41,7 +64,7 @@ Inspection collects test entries for each profile from the proposed tree. Each p
 
 Node receives explicit paths, including spec files that default discovery can miss. Other native runners use their own discovery. The minimum number of passes is the number of inventoried entries or a higher baseline set outside the PR in OTS_TEST_FLOORS, for example `{"python":12,"go":6}`. A missing inventory, unreadable result, detected skip or lower count blocks the aggregate. Counts cannot prove case identity or detect every omission. Keep independent functional checks for browser, media and integration scenarios. Use a dedicated publisher for custom discovery or tools unavailable on the hosted runner.
 
-Use the protected repository variable OTS_NATIVE_APPS to map a profile to a dedicated GitHub App ID for nonstandard suites. The app must publish a single successful check named `OTS native PROFILE` on the exact workflow SHA. The check output summary must be exactly `OTS tests passed: N` with the observed positive integer in place of N. The generic Actions app is ineligible. Retry after the external result arrives. An MQL5 observer must verify the supervised session independently. Never put trading accounts in the worker. Protect the workflow from replacement with independently controlled repository rules. The helper requires a PR and the aggregate check. Human review remains a separate policy decision.
+In Hardened mode use the protected repository variable OTS_NATIVE_APPS to map a profile to a dedicated GitHub App ID for nonstandard suites. The app must publish a single successful check named `OTS native PROFILE` on the exact workflow SHA. The check output summary must be exactly `OTS tests passed: N` with the observed positive integer in place of N. The generic Actions app is ineligible. Retry after the external result arrives. An MQL5 observer must verify the supervised session independently. Never put trading accounts in the worker. Protect the workflow from replacement with independently controlled repository rules. The helper requires a PR and the aggregate check. Human review remains a separate policy decision.
 
 ### Native drivers and quality checks
 
@@ -76,7 +99,7 @@ Use the operations mode `matrix` to compare measurements with a separately revie
 node dist/cli.js operations < examples/quality-matrix.json
 ```
 
-For remote enforcement, configure OTS_QUALITY_APP with a dedicated protected GitHub App ID. The inspection job requires one successful `OTS quality PROFILE` and one successful `OTS security PROFILE` result for every profile from that publisher on the exact workflow SHA, in addition to native tests. The app must verify the measurements independently before posting. Newly generated workflows block when the variable or any result is missing. Existing workflows require a reviewed migration. Arrange the publisher before making this check mandatory. A green check cannot establish independent security or release approval.
+For Hardened enforcement, configure OTS_QUALITY_APP with a dedicated protected GitHub App ID. The inspection job requires one successful `OTS quality PROFILE` and one successful `OTS security PROFILE` result for every profile from that publisher on the exact workflow SHA, in addition to native tests. The app must verify the measurements independently before posting. In this mode the workflow blocks when the variable or any result is missing. Existing workflows require a reviewed migration. Arrange the publisher before making this check mandatory. A green check cannot establish independent security or release approval.
 
 ### Security evidence
 

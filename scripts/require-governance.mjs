@@ -70,6 +70,7 @@ export function protect(api, apply) {
     throw Error("successful-job-required");
   const checks = api("/commits/" + sha + "/check-runs?per_page=100").check_runs;
   if (
+    checks.filter((c) => c.name === name).length !== 1 ||
     !checks.some(
       (c) =>
         c.name === name &&
@@ -92,21 +93,36 @@ export function protect(api, apply) {
     id = api("/rulesets", policy).id;
   }
   if (!Number.isSafeInteger(id) || id <= 0) throw Error("invalid-rule-id");
-  const saved = api("/rulesets/" + id);
+  // Only repository-owned rules that also apply to this branch can contribute.
+  const active = api("/rules/branches/" + encodeURIComponent(branch));
+  const verified = (ruleId, predicate) => {
+    if (
+      !Number.isSafeInteger(ruleId) ||
+      ruleId <= 0 ||
+      !active.some((r) => r.ruleset_id === ruleId && predicate(r))
+    )
+      return false;
+    const saved = ruleId === id ? primary : api("/rulesets/" + ruleId);
+    return (
+      saved.id === ruleId &&
+      saved.enforcement === "active" &&
+      saved.target === "branch" &&
+      Array.isArray(saved.bypass_actors) &&
+      saved.bypass_actors.length === 0 &&
+      saved.rules.some(predicate)
+    );
+  };
+  const primary = api("/rulesets/" + id);
+  const isPR = (rule) => rule.type === "pull_request";
   if (
-    saved.enforcement !== "active" ||
-    saved.target !== "branch" ||
-    saved.bypass_actors?.length !== 0 ||
-    !saved.rules.some(matches) ||
-    !saved.rules.some((r) => r.type === "pull_request")
+    !verified(id, matches) ||
+    !(
+      verified(id, isPR) ||
+      rules.some((r) => r.id !== id && verified(r.id, isPR))
+    )
   )
     throw Error("review-existing-ruleset");
-  const active = api("/rules/branches/" + encodeURIComponent(branch));
-  if (
-    !active.some((r) => r.ruleset_id === id && matches(r)) ||
-    !active.some((r) => r.ruleset_id === id && r.type === "pull_request") ||
-    api(ref).commit.sha !== sha
-  )
+  if (api(ref).commit.sha !== sha || api("").default_branch !== branch)
     throw Error("protection-not-confirmed");
   return { pass: true, branch, sha, check: name, ruleset: id, run: run.id };
 }

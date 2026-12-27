@@ -26,7 +26,7 @@ export function template() {
   ]);
   files.set(policy + "workflow.yml", workflow);
   const dist = resolve(import.meta.dirname, "..");
-  for (const script of ["delivery.mjs", "product-tests.mjs"])
+  for (const script of ["delivery.mjs", "product-tests.mjs", "standard.mjs"])
     files.set(
       policy + script,
       readFileSync(join(dist, "../scripts", script), "utf8"),

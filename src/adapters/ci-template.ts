@@ -1,4 +1,4 @@
-export const workflow = `name: OTS SDLC governance
+export const workflow = `name: Project governance
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
@@ -10,20 +10,29 @@ permissions:
   contents: read
 jobs:
   inspection:
-    name: Trusted inspection
+    name: Architecture and documentation
     permissions:
       contents: read
       checks: read
     outputs:
+      mode: \${{ steps.native.outputs.mode }}
       jobs: \${{ steps.native.outputs.jobs }}
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Validate the optional transition pins
+        env:
+          FROM: \${{ vars.OTS_POLICY_FROM_SHA }}
+          TO: \${{ vars.OTS_POLICY_TO_SHA }}
+        run: |
+          if [[ -n "$FROM$TO" ]]; then
+            [[ "$FROM" =~ ^[a-f0-9]{40}$ && "$TO" =~ ^[a-f0-9]{40}$ && "$FROM" != "$TO" && "$TO" != "$GITHUB_SHA" ]]
+          fi
       - name: Check out trusted policy
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: \${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
+          ref: \${{ vars.OTS_POLICY_FROM_SHA && vars.OTS_POLICY_FROM_SHA == (github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before) && vars.OTS_POLICY_TO_SHA || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
           path: policy
           persist-credentials: false
       - name: Check out proposed tree
@@ -43,10 +52,13 @@ jobs:
         id: inventory
         working-directory: candidate
         run: node ../policy/.github/ots-sdlc/adapters/ci-runner.js --inventory
-      - name: Verify security and quality for every profile and protected native results for custom or supervised profiles
+      - name: Validate the governance mode and protected test evidence
         id: native
         env:
           GH_TOKEN: \${{ github.token }}
+          OTS_GOVERNANCE_MODE: \${{ vars.OTS_GOVERNANCE_MODE }}
+          OTS_MQL5_SUPERVISOR_KEY: \${{ vars.OTS_MQL5_SUPERVISOR_KEY }}
+          OTS_MQL5_OBSERVATION: \${{ vars.OTS_MQL5_OBSERVATION }}
           OTS_QUALITY_APP: \${{ vars.OTS_QUALITY_APP }}
           OTS_TEST_INVENTORY: \${{ steps.inventory.outputs.inventory }}
           OTS_STANDALONE_PROFILES: \${{ vars.OTS_STANDALONE_PROFILES }}
@@ -77,7 +89,7 @@ jobs:
       - name: Check out trusted policy
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: \${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
+          ref: \${{ vars.OTS_POLICY_FROM_SHA && vars.OTS_POLICY_FROM_SHA == (github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before) && vars.OTS_POLICY_TO_SHA || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
           path: policy
           persist-credentials: false
       - name: Check out proposed tree
@@ -92,25 +104,69 @@ jobs:
       - name: Run project tests on a separate hosted worker
         working-directory: candidate
         env:
+          OTS_SUITE_PINS: \${{ vars.OTS_SUITE_PINS }}
           OTS_PRODUCT_JOB: \${{ toJSON(matrix) }}
         run: node ../policy/.github/ots-sdlc/product-tests.mjs
+  standard:
+    name: Quality and security (\${{ matrix.profile }})
+    needs: inspection
+    if: needs.inspection.outputs.mode == 'standard'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: \${{ fromJSON(needs.inspection.outputs.jobs) }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out reviewed measurement adapters
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: \${{ vars.OTS_POLICY_FROM_SHA && vars.OTS_POLICY_FROM_SHA == (github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before) && vars.OTS_POLICY_TO_SHA || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || vars.OTS_STANDARD_BASE_SHA }}
+          path: policy
+          persist-credentials: false
+      - name: Check out exact candidate
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: \${{ github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+          package-manager-cache: false
+      - name: Enforce base limits for this profile
+        env:
+          OTS_BASE_SHA: \${{ vars.OTS_POLICY_FROM_SHA && vars.OTS_POLICY_FROM_SHA == (github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before) && vars.OTS_POLICY_TO_SHA || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || vars.OTS_STANDARD_BASE_SHA }}
+          OTS_PRODUCT_JOB: \${{ toJSON(matrix) }}
+        run: node policy/.github/ots-sdlc/standard.mjs
   governance:
     name: \${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'OTS SDLC governance' || 'Non-default branch' }}
-    needs: [inspection, product]
+    needs: [inspection, product, standard]
     if: always() && (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - name: Require both independent job results
+      - name: Require all inspections and the selected evidence route
         env:
           INSPECTION: \${{ needs.inspection.result }}
+          MODE: \${{ needs.inspection.outputs.mode }}
+          STANDARD: \${{ needs.standard.result }}
           PRODUCT: \${{ needs.product.result }}
-        run: test "$INSPECTION" = success && test "$PRODUCT" = success
+        run: |
+          set -eu
+          test "$INSPECTION" = success
+          test "$PRODUCT" = success
+          case "$MODE/$STANDARD" in
+            standard/success|hardened/skipped) ;;
+            *) exit 1 ;;
+          esac
       - name: Check out trusted policy
         if: success() && github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: \${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
+          ref: \${{ vars.OTS_POLICY_FROM_SHA && vars.OTS_POLICY_FROM_SHA == (github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before) && vars.OTS_POLICY_TO_SHA || github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
           path: policy
           persist-credentials: false
       - name: Check out proposed tree
