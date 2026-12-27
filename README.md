@@ -24,7 +24,7 @@ A school wants to explain an incident to a parent without exposing other childre
 
 Use synthetic media. A missed face can remain visible. Keep student records out of chats and test fixtures.
 
-Steps 1–5 paraphrase eight exchanges from a real Codex session. Step 6 suggests a follow-up. The notes map decisions to OTS SDLC skills. The shared conversation does not establish which skills or MCP tools ran.
+Steps 1–5 adapt a real Codex conversation, grouping the work by stage. The notes show where each skill fits. The conversation does not confirm which skills or MCP tools ran. Step 6 suggests a follow-up.
 
 #### 1 Discover
 
@@ -50,20 +50,21 @@ staff member choose who may be visible and review the result.
 **You**
 
 ```text
-Build the photo version first. Keep it in the browser. Let me click
-to reveal a face or draw a blur over one the app missed. Run it
-locally so I can try it.
+What’s the smallest version we could try? Can we keep the photos
+on the school’s computer?
 ```
 
 **AI**
 
 ```text
-The local editor lets you toggle masks, undo edits and save a PNG.
-I tested the controls with simulated detections. We still need to
-see what the detector misses.
+Start with one photo in the browser. Blur every detected face.
+Staff should be able to reveal a face, hide it again and draw a
+mask over anything the detector missed.
+
+Let’s check the saved PNG before deciding whether to add video.
 ```
 
-**Behind the scenes** · `ots-plan` turns the first release into [observable checks](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/PLAN.md). Clicking twice must restore a mask. Drawing over a missed area must change the exported pixels. The builder could try the HTML editor before committing to video.
+**Behind the scenes** · `ots-plan` defines [what must work](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/PLAN.md) before coding. Clicking the same face twice must restore its mask. A hand-drawn mask must cover the selected area in the saved image. The photo must stay on the device.
 
 <details>
 <summary>What else could a school prototype before adopting it?</summary>
@@ -88,59 +89,60 @@ For paid work, [measure the agreed scope](docs/commerce.md) before asking for a 
 **You**
 
 ```text
-The blur works, but it covers things that aren't faces.
+Build the photo version. I’d like to try it on my computer.
 ```
 
 **AI**
 
 ```text
-I checked uncertain regions a second time and merged duplicates.
-The sample went from 22 masks to 19.
+The local editor is ready to try. Open a photo, click a face to
+reveal it, then click again to hide it. You can draw a mask, undo
+an edit and save the result as a PNG.
+
+I tested the controls with simulated detections. We still need
+to check what the detector picks up on its own.
 ```
 
-**You**
-
-```text
-That worked. Add video tracking, corrections, review and export.
-```
-
-**AI**
-
-```text
-You can hide or reveal a whole track and correct missed areas.
-The WebM download is silent unless you choose to keep audio.
-```
-
-**Behind the scenes** · `ots-implement` keeps the photo workflow testable while adding video. The [editor](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/public/editor.js) checks crops and renders masks. Video adds tracks that staff can correct over time. Counting masks on one photo cannot establish accuracy.
+**Behind the scenes** · `ots-implement` connects the [editor](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/public/editor.js) controls to the code that draws masks and exports the image. Supplying known face locations lets the builder test those controls even if the detector makes mistakes.
 
 #### 4 Review
 
 **You**
 
 ```text
-The video misses faces and covers other objects.
+The blur works, but it covers things that aren’t faces.
 ```
 
 **AI**
 
 ```text
-I switched video detection to YuNet and kept the photo detector.
+Let’s compare the saved PNG with the original. Are the faces
+you hid again and the areas you masked by hand still covered?
+
+For each extra mask, did the detector mistake an object for a
+face or find the same face twice?
 ```
+
+**Fix and recheck** · Back in implementation, the builder added a second check for uncertain regions and merged duplicate detections. The same photo went from 22 masks to 19. Each removed mask still needs inspection to rule out an exposed face.
+
+**A second cycle for video** · After trying the photo fix, the builder asked for video. The team extended the plan to cover moving faces, added editable tracks and made WebM exports silent by default. Reviewing the preview exposed a different problem.
 
 **You**
 
 ```text
-The mask is still in the wrong place.
+Even after changing the video detector, the mask is still in
+the wrong place. Why?
 ```
 
 **AI**
 
 ```text
-The preview showed the last scanned frame with the first frame's
-masks. I now use the displayed frame's timestamp for both.
+The preview shows the last frame we scanned, but the masks
+belong to the first frame. A correct mask can still leave a
+face visible if we draw it on the wrong frame.
 ```
 
-**Behind the scenes** · `ots-review` asks what else could explain the symptom. Even a correct detection can hide the wrong person on a different frame. The [video test](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/video-test.cjs) compares preview pixels and masks with the decoded frame, then checks the exported video separately.
+**Behind the scenes** · `ots-review` challenges the assumption that the detector caused the error. Switching to YuNet for video had left the mismatch in place. The fix used the displayed frame’s timestamp for both the image and its masks. The [regression test](https://github.com/OnTimeStack/media-mask/blob/4639852c02c1e3f68b130042bca0157d1a3783ae/video-test.cjs) checks the preview against the decoded frame and inspects the exported video separately.
 
 #### 5 Deliver
 
@@ -169,7 +171,7 @@ Put the app on GitHub Pages.
 The site is live. Independent review is still pending.
 ```
 
-**Behind the scenes** · The builder asked for the diagram after testing the fix, then requested [deployment](https://github.com/OnTimeStack/media-mask/actions/runs/51890933110). `ots-deliver` distinguishes a reachable site from approval for school use. The diagram stayed in the conversation. The repository has no recorded architecture decision or automated release check for that decision.
+**Behind the scenes** · The builder asked for the diagram after testing the fix, then requested [deployment](https://github.com/OnTimeStack/media-mask/actions/runs/51890933110). `ots-deliver` distinguishes a reachable site from approval for school use. The diagram stayed in the conversation. The first published revision lacked a recorded architecture decision and an automated check for it.
 
 #### 6 Learn
 
@@ -301,7 +303,7 @@ The [deterministic metric gate](docs/metric-gate.md) compares every scenario wit
 
 An [existing project audit](docs/governance.md#existing-project-audit) shows missing instructions, changed CI files and unverified tests for each detected profile, even without local registration. Check [documented commands](docs/governance.md#checking-documented-commands) for missing targets and incompatible engine requirements. [Upgrade in stages](docs/governance.md#incremental-migration) to preserve custom project rules.
 
-Generated GitHub workflows require [product test results](docs/automation.md#native-drivers-and-quality-checks) for every detected profile, check conventional commits and PR titles, save a [changelog and follow-up checklist](docs/automation.md#from-idea-to-pr) after merge and require [quality](docs/automation.md#measuring-native-quality) and [security](docs/automation.md#security-evidence) results from a protected publisher for every profile. Without a configured quality publisher the workflow blocks. [Monitoring](docs/automation.md#optional-monitoring) is optional. Choose code preparation only, existing infrastructure or new infrastructure per component. [Replay a daily check](docs/automation.md#daily-monitoring) locally to see how missing signals, errors and slow requests are handled.
+Generated GitHub workflows require [product test results](docs/automation.md#native-drivers-and-quality-checks) for every detected profile, check conventional commits and PR titles, save a [changelog and follow-up checklist](docs/automation.md#from-idea-to-pr) after merge and require [quality](docs/automation.md#measuring-native-quality) and [security](docs/automation.md#security-evidence) results for every profile. Choose a [governance mode](docs/automation.md#governance-modes). **Standard** runs reviewed measurements on GitHub Actions. **Hardened** also requires a dedicated publisher owned by your account. Missing evidence blocks both modes. [Monitoring](docs/automation.md#optional-monitoring) is optional. Choose code preparation only, existing infrastructure or new infrastructure per component. [Replay a daily check](docs/automation.md#daily-monitoring) locally to see how missing signals, errors and slow requests are handled.
 
 [Reviewed incidents](docs/incident.md#daily-feedback) can become regression tests for future work. Sensitive or incomplete monitoring results stay out of issue drafts.\n\n[Project instructions, product CI and the learning loop](docs/automation.md) · [Harness methods](docs/harness.md) · [AI evaluation](docs/quality.md) · [Compare agents](docs/benchmark.md) · [Experiments](docs/experiment.md) · [Gradual rollout](docs/rollout.md) · [Rollback](docs/cutover.md)
 
@@ -310,7 +312,7 @@ Generated GitHub workflows require [product test results](docs/automation.md#nat
 <!-- capability results -->
 Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 48 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
 
-**60 test groups · 1033 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**60 test groups · 1041 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -320,7 +322,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
 | [Documented command compatibility](tests/documented-commands.test.mjs) | Check local command targets and exact engine requirements without executing project instructions. | 6 | Rehearse commands separately in a trusted environment. |
-| [Product test execution](tests/product-evidence.test.mjs) | Bind isolated suites and protected native results to the inspected revision and profile. | 6 | Check the actual workers, scope and trusted publishers on the candidate SHA. |
+| [Product test execution](tests/product-evidence.test.mjs) | Bind isolated suites and protected native results to the inspected revision and profile. | 12 | Check the actual workers, scope and trusted publishers on the candidate SHA. |
 | [Incremental project migration](tests/policy-migration.test.mjs) | Preview, bind and recheck each managed change. Reject drift and preserve local guidance. | 9 | Review trusted records and authorize policy cutover separately. |
 | [Existing project audit](tests/project-audit.test.mjs) | Compare policy, agent guidance and product test configuration on each profile. | 4 | Verify test execution, builds and provider enforcement separately. |
 | [Model decision checks](tests/model-decisions.test.mjs) | Matched decisions, review controls and evidence isolation. | 11 | Offline scoring tests only. Run models and qualify clients separately. |
@@ -351,7 +353,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 | [Native adapters](tests/native.test.mjs) | Native build, test, coverage, mutation and metric receipts | 8 | Synthetic reports. Real collectors need host authentication |
 | [Engineering contract](tests/conformance.test.mjs) | Profile equivalence and authenticated applicability | 11 | Synthetic receipts only. No automatic approval |
 | [Capability inventory](tests/conformance.test.mjs) | Runner classification and guardrail evidence | 5 | Inventory only. No runtime qualification |
-| [Project governance](tests/governance.test.mjs) | Project registration, script dependencies and delivery evidence | 27 | Static checks and trusted local records. No release authority |
+| [Project governance](tests/governance.test.mjs) | Project registration, script dependencies and delivery evidence | 29 | Static checks and trusted local records. No release authority |
 | [Deterministic metrics](tests/metrics.test.mjs) | Per-case limits and baseline regressions | 16 | Frozen evidence only. No model or network |
 | [Documentation governance](tests/documentation.test.mjs) | Reader guidance, links and change coverage | 17 | Local structural checks only. Accuracy needs review |
 | [Architecture governance](tests/architecture.test.mjs) | Module evidence and owner decisions | 27 | Language-specific syntax and shared boundary checks. Run native tests separately |

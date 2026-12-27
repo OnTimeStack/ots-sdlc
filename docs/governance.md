@@ -82,6 +82,14 @@ Local and generated checks share the [official profiles](architecture.md#portabl
 
 ## Versioned GitHub checks
 
+Choose [Standard or Hardened](automation.md#governance-modes) before enabling enforcement. Standard adds a separate measurement job for each profile. Hardened retains the independent publisher requirement. Both use the same protected aggregate.
+
+The protection check accepts a separate pull request rule when both repository rules apply to the default branch, are active and have no bypass actors. The strict governance check must still belong to GitHub Actions. The verifier checks the exact run, job, branch and commit. Additional required checks remain mandatory on GitHub.
+
+For a one-time migration, review a separate policy commit based on the target branch. An owner can set OTS_POLICY_FROM_SHA to that exact branch tip and OTS_POLICY_TO_SHA to the reviewed policy commit. Both must be full commit IDs. The workflow uses the reviewed checkout only when the event base matches. Keep the real branch comparison and existing protections in place. Never point these variables at an unreviewed candidate. Remove both after the transition.
+
+A Standard project with a custom native test harness can set OTS_SUITE_PINS to a JSON map from profile to SHA-256 of the reviewed .github/ots-standard/PROFILE.suite.mjs file. The worker runs only the matching base file in the isolated product job. Its candidate copy must be identical. The adapter must check the inventory, run the complete suite and emit exactly one OTS tests passed count using the standalone format. The protected floor still applies. This route cannot replace supervised MQL5 execution or an independent publisher.
+
 Require governance for every new or changed project across stacks. Discovery only previews configuration. For a .github directory or direct github.com remote, delivery requires both versioned checks and proof of active protection. Missing source coverage stays unresolved. Worktrees, aliases and custom hosts may need explicit setup. Other providers need their own enforcement. A skills-only installation cannot install or enforce checks on its own.
 
 Use a trusted installation. Keep the accepted public decision in docs/architecture.json and the reviewed documentation snapshot in docs/documentation.json. Inspect paths before committing. Never copy private registration, local identifiers or receipts. Run the first command to report missing files and conflicts. Run the second only within authorized setup.

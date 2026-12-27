@@ -120,7 +120,7 @@
       "eval": "Bind isolated suites and protected native results to the inspected revision and profile.",
       "positive": "P67-01",
       "negative": "P67-02",
-      "cases": 6,
+      "cases": 12,
       "limit": "Check the actual workers, scope and trusted publishers on the candidate SHA.",
       "gap": "Check the actual workers, scope and trusted publishers on the candidate SHA."
     },
@@ -556,7 +556,7 @@
       "eval": "Project registration, script dependencies and delivery evidence",
       "positive": "P33-01",
       "negative": "P33-02",
-      "cases": 27,
+      "cases": 29,
       "limit": "Static checks and trusted local records. No release authority",
       "gap": "Execute native tests and observe provider enforcement."
     },

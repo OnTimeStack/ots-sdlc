@@ -62,7 +62,7 @@ it("P54-03 Given a failing native suite, when a product job runs, then withhold 
     assert.throws(bad);
     assert.throws(empty);
   }
-  assert.match(workflow, /needs: \[inspection, product\]/);
+  assert.match(workflow, /needs: \[inspection, product, standard\]/);
   assert(policy.rules.some((r) => r.type === "pull_request"));
   assert.doesNotMatch(workflow, /pull_request_target|secrets\./);
 });
@@ -443,6 +443,7 @@ it("P54-12 Given a generated MQL5 job, when testing the protected app binding, t
   const env = {
     GITHUB_OUTPUT: join(root, "out"),
     GITHUB_REPOSITORY: "test/demo",
+    GITHUB_REPOSITORY_OWNER_ID: "34",
     GITHUB_SHA: sha,
     OTS_TEST_INVENTORY: '{"mql5":["model_test.mq5"]}',
     OTS_NATIVE_APPS: '{"mql5":123}',
@@ -465,7 +466,7 @@ it("P54-12 Given a generated MQL5 job, when testing the protected app binding, t
           name: "OTS native mql5",
           output: { summary: "OTS tests passed: 4" },
           head_sha: sha,
-          app: { id: 123 },
+          app: { id: 123, owner: { id: 34, login: "test" } },
           status: "completed",
           conclusion: "success",
         },
@@ -492,7 +493,7 @@ it("P54-12 Given a generated MQL5 job, when testing the protected app binding, t
     invoke();
     assert.equal(
       readFileSync(env.GITHUB_OUTPUT, "utf8"),
-      "jobs=" +
+      "mode=hardened\njobs=" +
         JSON.stringify([
           {
             profile: "mql5",

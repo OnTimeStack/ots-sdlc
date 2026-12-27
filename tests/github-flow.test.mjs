@@ -240,7 +240,7 @@ function status(patch = {}) {
     if (path.startsWith("/commits/"))
       return { check_runs: [{ ...job, app: { id: 15368 } }] };
     if (path.startsWith("/rulesets?")) return [{ name: policy.name, id: 7 }];
-    if (path === "/rulesets/7") return { ...policy, ...patch.policy };
+    if (path === "/rulesets/7") return { ...policy, id: 7, ...patch.policy };
     if (path === "/rules/branches/main")
       return policy.rules.map((rule) => ({ ...rule, ruleset_id: 7 }));
     throw Error("Unexpected request");
@@ -275,13 +275,26 @@ it("P58-05 Given a protected PR, when verifying readiness, then require fresh wo
     0,
   );
 });
-it("P58-06 Given a generated workflow, when publishing merged artifacts, then isolate product code and pin the uploader after both jobs", () => {
+it("P58-06 Given a generated workflow, when publishing merged artifacts, then isolate product code and pin the uploader after all required jobs", () => {
   // Given
-  const gate = workflow.indexOf("Require both independent job results");
+  const aggregate = workflow.slice(workflow.indexOf("\n  governance:"));
+  const gate = aggregate.indexOf('case "$MODE/$STANDARD" in');
   // When
-  const artifact = workflow.indexOf("actions/upload-artifact@");
+  const artifact = aggregate.indexOf("actions/upload-artifact@");
   // Then
   assert(gate > 0 && artifact > gate);
+  assert.match(
+    aggregate.slice(0, gate),
+    /needs: \[inspection, product, standard\]/,
+  );
+  assert.match(
+    aggregate.slice(gate, artifact),
+    /standard\/success\|hardened\/skipped/,
+  );
+  assert.doesNotMatch(
+    workflow.slice(0, workflow.indexOf("\n  governance:")),
+    /actions\/upload-artifact@/,
+  );
   assert.match(workflow, /actions\/upload-artifact@[a-f0-9]{40}/);
   assert.match(workflow, /OTS_PR_TITLE:/);
   assert.match(workflow, /types: \[.*edited/);

@@ -1,11 +1,12 @@
 // Run only on a disposable, unprivileged worker. Never in the policy verifier.
-import { readFileSync, existsSync } from "node:fs";
+import { createHash, createPublicKey, verify } from "node:crypto";
+import { readFileSync, existsSync, realpathSync, lstatSync } from "node:fs";
 import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { spawnSync, execFileSync } from "node:child_process";
 // This small runner is copied into CI without the core or its dependencies.
-const supported = new Set([
+export const supported = new Set([
   "js-ts",
   "python",
   "go",
@@ -283,7 +284,16 @@ export function executionMatrix(
   profiles,
   inventory,
   sha,
-  { apps = {}, drivers = [], floors = {}, lookup },
+  {
+    apps = {},
+    drivers = [],
+    floors = {},
+    lookup,
+    mode: policy = "hardened",
+    supervised,
+    repository,
+    supervisorKey,
+  },
 ) {
   if (
     !validProfiles(profiles) ||
@@ -303,14 +313,57 @@ export function executionMatrix(
   )
     throw Error("Invalid product scope");
   const observations = new Map();
-  const external = publishedChecks(
-    profiles,
-    apps,
-    sha,
-    lookup,
-    "native",
-    observations,
-  );
+  if (
+    !["standard", "hardened"].includes(policy) ||
+    typeof sha !== "string" ||
+    !/^[a-f0-9]{40}$/.test(sha)
+  )
+    throw Error("Invalid governance scope");
+  const standard = policy === "standard";
+  const requiresSupervisor = standard && profiles.includes("mql5");
+  if (
+    standard &&
+    (!apps ||
+      typeof apps !== "object" ||
+      Array.isArray(apps) ||
+      Object.keys(apps).length)
+  )
+    throw Error("Conflicting publishers");
+  if (
+    requiresSupervisor
+      ? !supervised ||
+        supervised.profile !== "mql5" ||
+        supervised.sha !== sha ||
+        !positive(supervised.passed) ||
+        typeof supervised.receipt !== "string" ||
+        !/^[a-f0-9]{64}$/.test(supervised.receipt)
+      : supervised !== undefined
+  )
+    throw Error("Check the protected supervisor observation");
+  if (requiresSupervisor) {
+    const key = createPublicKey(supervisorKey);
+    const message = JSON.stringify([
+      "ots-mql5-v1",
+      repository,
+      sha,
+      supervised.passed,
+      supervised.receipt,
+    ]);
+    if (
+      !repository ||
+      key.asymmetricKeyType !== "ed25519" ||
+      !verify(
+        null,
+        Buffer.from(message),
+        key,
+        Buffer.from(supervised.signature, "base64"),
+      )
+    )
+      throw Error("Unverified supervision");
+  }
+  const external = standard
+    ? []
+    : publishedChecks(profiles, apps, sha, lookup, "native", observations);
   const native = profiles.filter(
     (p) => !external.includes(p) && !drivers.includes(p),
   );
@@ -320,18 +373,27 @@ export function executionMatrix(
     const files = inventory[profile];
     if (!safeEntries(files)) throw Error("Missing test inventory");
     const minimum = Math.max(files.length, floors[profile] ?? 1);
-    const mode = external.includes(profile)
-      ? "external"
-      : drivers.includes(profile)
-        ? "standalone"
-        : "native";
+    const mode =
+      requiresSupervisor && profile === "mql5"
+        ? "supervised"
+        : external.includes(profile)
+          ? "external"
+          : drivers.includes(profile)
+            ? "standalone"
+            : "native";
     const job = {
       profile,
       sha,
       minimum,
+      ...(standard ? { standard: true } : {}),
       mode,
       entries: mode === "native" && profile === "js-ts" ? files : [],
     };
+    if (mode === "supervised") {
+      if (supervised.passed < minimum) throw Error("Partial supervision");
+      job.passed = supervised.passed;
+      job.receipt = supervised.receipt;
+    }
     if (mode === "external") {
       if (drivers.includes(profile)) throw Error("Conflicting product drivers");
       job.passed = observations.get("OTS native " + profile);
@@ -354,7 +416,13 @@ export function runJob(job, sha, run = execute) {
     typeof sha !== "string" ||
     !/^[a-f0-9]{40}$/.test(sha) ||
     job.sha !== sha ||
-    !["external", "native", "standalone"].includes(mode) ||
+    !["external", "native", "standalone", "supervised"].includes(mode) ||
+    (mode === "supervised" &&
+      (job.standard !== true ||
+        profile !== "mql5" ||
+        typeof job.receipt !== "string" ||
+        !/^[a-f0-9]{64}$/.test(job.receipt))) ||
+    (mode === "external" && job.standard !== undefined) ||
     !Array.isArray(entries) ||
     (mode === "native" && profile === "js-ts"
       ? !safeEntries(entries) ||
@@ -364,7 +432,7 @@ export function runJob(job, sha, run = execute) {
   )
     throw Error("Invalid product job");
   const passed =
-    mode === "external"
+    mode === "external" || mode === "supervised"
       ? job.passed
       : nativeSuites(
           [profile],
@@ -374,6 +442,33 @@ export function runJob(job, sha, run = execute) {
         )[0];
   if (!positive(passed) || passed < minimum)
     throw Error("Product suite below minimum");
+  return { profile, sha, mode, minimum, passed };
+}
+// A browser or integration suite may need a harness instead of the native
+// file runner. Only a protected setting can select a reviewed base adapter.
+export function reviewedSuite(job, sha, pin, file, body, run = execute) {
+  const { profile, mode, entries, minimum } = job;
+  if (
+    !supported.has(profile) ||
+    profile === "mql5" ||
+    mode !== "native" ||
+    job.standard !== true ||
+    !/^[a-f0-9]{40}$/.test(sha) ||
+    job.sha !== sha ||
+    !positive(minimum) ||
+    !Array.isArray(entries) ||
+    (profile === "js-ts"
+      ? !safeEntries(entries) || entries.length > minimum
+      : entries.length !== 0) ||
+    typeof pin !== "string" ||
+    createHash("sha256").update(body).digest("hex") !== pin
+  )
+    throw Error("Untrusted suite configuration");
+  const result = run(process.execPath, file, JSON.stringify(job));
+  if (result.status !== 0 || result.signal || result.error)
+    throw Error("Product suite failed");
+  const passed = parseSummary(String(result.stdout));
+  if (passed < minimum) throw Error("Product suite below minimum");
   return { profile, sha, mode, minimum, passed };
 }
 export function execute(tool, ...args) {
@@ -464,6 +559,18 @@ function publishedChecks(
   }
   return selected;
 }
+// A deployment can only use its own installation, even if it knows another App ID.
+export function ownerPublisher(page, owner, id) {
+  if (
+    !/^[1-9]\d*$/.test(id) ||
+    !Number.isSafeInteger(Number(id)) ||
+    page?.check_runs?.length !== 1 ||
+    page.check_runs[0].app?.owner?.id !== Number(id) ||
+    page.check_runs[0].app.owner.login?.toLowerCase() !== owner.toLowerCase()
+  )
+    throw Error("Untrusted publisher owner");
+  return page;
+}
 if (import.meta.main) {
   try {
     const plan = JSON.parse(
@@ -492,57 +599,113 @@ if (import.meta.main) {
         GITHUB_OUTPUT: output,
       } = process.env;
       if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw Error();
+      const policy = process.env.OTS_GOVERNANCE_MODE || "hardened";
       const lookup = (name, id) =>
-        JSON.parse(
-          execFileSync(
-            "gh",
-            [
-              "api",
-              "--hostname",
-              "github.com",
-              "repos/" +
-                repo +
-                "/commits/" +
-                sha +
-                "/check-runs?" +
-                new URLSearchParams({
-                  check_name: name,
-                  app_id: String(id),
-                  filter: "all",
-                }),
-            ],
-            {
-              encoding: "utf8",
-              timeout: 30000,
-              stdio: ["ignore", "pipe", "pipe"],
-            },
+        ownerPublisher(
+          JSON.parse(
+            execFileSync(
+              "gh",
+              [
+                "api",
+                "--hostname",
+                "github.com",
+                "repos/" +
+                  repo +
+                  "/commits/" +
+                  sha +
+                  "/check-runs?" +
+                  new URLSearchParams({
+                    check_name: name,
+                    app_id: String(id),
+                    filter: "all",
+                  }),
+              ],
+              {
+                encoding: "utf8",
+                timeout: 30000,
+                stdio: ["ignore", "pipe", "pipe"],
+              },
+            ),
           ),
+          repo.split("/")[0],
+          process.env.GITHUB_REPOSITORY_OWNER_ID,
         );
+      const quality = process.env.OTS_QUALITY_APP;
+      if (policy === "standard" && quality)
+        throw Error("Conflicting quality publisher");
       const jobs = executionMatrix(
         profiles,
         JSON.parse(process.env.OTS_TEST_INVENTORY),
         sha,
         {
+          mode: policy,
+          repository: repo,
+          supervisorKey: process.env.OTS_MQL5_SUPERVISOR_KEY,
+          supervised: process.env.OTS_MQL5_OBSERVATION
+            ? JSON.parse(process.env.OTS_MQL5_OBSERVATION)
+            : undefined,
           apps: JSON.parse(apps || "{}"),
           drivers: JSON.parse(process.env.OTS_STANDALONE_PROFILES || "[]"),
           floors: JSON.parse(process.env.OTS_TEST_FLOORS || "{}"),
           lookup,
         },
       );
-      const quality = process.env.OTS_QUALITY_APP;
-      if (!quality || !/^[1-9][0-9]*$/.test(quality))
-        throw Error("Missing protected quality publisher");
-      qualityChecks(profiles, Number(quality), sha, lookup);
-      securityChecks(profiles, Number(quality), sha, lookup);
+      if (policy === "hardened") {
+        if (!quality || !/^[1-9][0-9]*$/.test(quality))
+          throw Error("Missing protected quality publisher");
+        qualityChecks(profiles, Number(quality), sha, lookup);
+        securityChecks(profiles, Number(quality), sha, lookup);
+      }
+      appendFileSync(output, "mode=" + policy + "\n");
       appendFileSync(output, "jobs=" + JSON.stringify(jobs) + "\n");
     } else {
       const job = JSON.parse(process.env.OTS_PRODUCT_JOB);
       if (!profiles.includes(job.profile)) throw Error();
-      console.log(JSON.stringify(runJob(job, process.env.GITHUB_SHA)));
+      const pins = JSON.parse(process.env.OTS_SUITE_PINS || "{}");
+      if (
+        !pins ||
+        Array.isArray(pins) ||
+        typeof pins !== "object" ||
+        Object.keys(pins).some((p) => !profiles.includes(p))
+      )
+        throw Error();
+      const sha = process.env.GITHUB_SHA;
+      if (Object.hasOwn(pins, job.profile)) {
+        const file = join(
+          import.meta.dirname,
+          "../ots-standard",
+          job.profile + ".suite.mjs",
+        );
+        const other = resolve(
+          ".github/ots-standard",
+          job.profile + ".suite.mjs",
+        );
+        for (const path of [file, other]) {
+          if (
+            realpathSync(path) !== path ||
+            !lstatSync(path).isFile() ||
+            lstatSync(path).size > 524288
+          )
+            throw Error();
+        }
+        if (
+          execFileSync("git", ["rev-parse", "HEAD"], {
+            encoding: "utf8",
+          }).trim() !== sha
+        )
+          throw Error();
+        const body = readFileSync(file);
+        if (!body.equals(readFileSync(other))) throw Error();
+        console.log(
+          JSON.stringify(
+            reviewedSuite(job, sha, pins[job.profile], file, body),
+          ),
+        );
+      } else console.log(JSON.stringify(runJob(job, sha)));
     }
   } catch {
     console.error(
-      "Native suite or protected security or quality results missing or failed. Check OTS_QUALITY_APP and the isolated worker.",
+      "Check governance mode, protected observations, publisher ownership and native test results.",
     );
     process.exitCode = 1;
   }
