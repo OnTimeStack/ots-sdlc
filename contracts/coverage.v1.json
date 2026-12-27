@@ -97,6 +97,20 @@
   ],
   "groups": [
     {
+      "id": "P69",
+      "capability": "Protected Pages deployment",
+      "surface": "local",
+      "harness": [
+        "tests/pages.test.mjs"
+      ],
+      "eval": "Pin required publishers and check the latest protected revision before deploying static files.",
+      "positive": "P69-01",
+      "negative": "P69-02",
+      "cases": 7,
+      "limit": "Validate the real environment, deployment and public bytes separately.",
+      "gap": "Validate the real environment, deployment and public bytes separately."
+    },
+    {
       "id": "P68",
       "capability": "Documented command compatibility",
       "surface": "project-static",

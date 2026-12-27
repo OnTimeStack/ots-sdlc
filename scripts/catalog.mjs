@@ -26,6 +26,14 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Protected Pages deployment",
+    "P69",
+    "Pin required publishers and check the latest protected revision before deploying static files.",
+    "P69-01",
+    "P69-02",
+    "Validate the real environment, deployment and public bytes separately.",
+  ],
+  [
     "Documented command compatibility",
     "P68",
     "Check local command targets and exact engine requirements without executing project instructions.",
@@ -626,6 +634,7 @@ export function catalog(ids) {
           P66: "policy-migration",
           P67: "product-evidence",
           P68: "documented-commands",
+          P69: "pages",
           P64: "model-decisions",
           P54: "engineering",
           P49: "campaign",

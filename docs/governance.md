@@ -130,3 +130,18 @@ node "$OTS_HOME/scripts/require-governance.mjs" --status "$REPOSITORY" | node "$
 ```
 
 If access, protection or an appropriate stack check is missing, keep delivery blocked. Local inspection has no authority to change a remote account. For non-GitHub hosts require equivalent provider evidence and report manual enforcement separately.
+
+## Protected GitHub Pages
+
+For a requested Pages site, use **Deploy website** across all profiles. It serves one reviewed, committed static directory on a protected main branch. Keep runtime services, source code, secrets and private data outside that directory. It must contain index.html and regular files with simple names. Only .nojekyll may be hidden. Review generated output, including vendor assets. A hash comparison cannot establish that the content is safe to publish.
+
+1. Verify the repository has a pull request rule and strict rulesets with app-bound required checks, including OTS SDLC governance from GitHub Actions. Review every required check and make sure it runs on pushes to main. A classic branch protection rule alone is insufficient. No particular private App is required.
+2. From the trusted OTS SDLC checkout, replace OWNER/REPO and public below. Preview the generated workflow. The generator reads JSON from stdin and writes YAML to stdout. It never edits the target or changes provider settings.
+
+```sh
+gh api 'repos/OWNER/REPO/rules/branches/main?per_page=100' | node scripts/pages.mjs public
+```
+
+3. Review and commit the output as .github/workflows/deploy-website.yml through a PR. Keep OTS_PAGES_ENABLED unset during migration. Confirm all checks on the merged revision. With owner authorization restrict the github-pages environment to the main branch, select GitHub Actions as the [publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), set the OTS_PAGES_ENABLED repository variable to true and run the workflow on main.
+4. Each subsequent main push waits for matching successful check runs. The queued deployment checks the branch tip, rules, names and publisher IDs again. Only the deployment job receives Pages and identity write permissions. The final read-only job downloads the public assets over HTTPS and verifies their hashes. A failed post-deploy check requires investigation and may require rollback. Keep the previous source until the first successful verification.
+5. If a check is missing, duplicated, stale, skipped or unsuccessful, investigate before retrying. The gate rejects ambiguous or paginated results. Review changed rules and regenerate the workflow in a PR. Rerun the full deployment on the current tip to create a fresh artifact. To pause, disable the workflow and stop any pending runs. Restore a known good tree through a protected revert PR. During migration the previous source can also be restored with owner authorization.

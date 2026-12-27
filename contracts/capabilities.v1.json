@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "e134479eb1c34c029afcc0a0222fa1b4c7f3784339ad3b257bac1c6c6cff1361",
+  "source": "6dde50db9fd946a5ad41f0f9c8250505c3cbebf2981a04b42318ca8acf1af4bf",
   "passed": [
     "P01-01",
     "P01-06",
@@ -1042,7 +1042,14 @@
     "P68-03",
     "P68-04",
     "P68-05",
-    "P68-06"
+    "P68-06",
+    "P69-01",
+    "P69-02",
+    "P69-03",
+    "P69-04",
+    "P69-05",
+    "P69-06",
+    "P69-07"
   ],
   "measured": {
     "structure": {
@@ -1079,6 +1086,37 @@
     }
   },
   "runners": [
+    {
+      "runner": "Protected Pages deployment",
+      "version": 1,
+      "input": "Pin required publishers and check the latest protected revision before deploying static files.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/pages.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P69-01",
+        "P69-02",
+        "P69-03",
+        "P69-04",
+        "P69-05",
+        "P69-06",
+        "P69-07"
+      ],
+      "positive": "P69-01",
+      "negative": "P69-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Validate the real environment, deployment and public bytes separately."
+    },
     {
       "runner": "Documented command compatibility",
       "version": 1,
