@@ -1,6 +1,16 @@
 # Changes and roadmap
 
-## 0.2.0-rc.12 (unreleased)
+## 0.2.0-rc.13 (unreleased)
+
+Audit existing projects against the current governance templates across all supported profiles. Separate missing or changed instructions from missing execution evidence.
+
+Preview and apply separately reviewed upgrades of agent guidance, Dev Containers and known governance templates. Preserve local changes, reject stale records and verify each stage before keeping the result.
+
+Require product test counts on each profile and revision in generated CI. Include Node specifications that default discovery can miss. Block incomplete suites and unmeasured native checks.
+
+Check local references in documented commands across all supported profiles. Report stale engine requirements in guides and referenced JavaScript verifiers without executing scripts.
+
+## 0.2.0-rc.12
 
 Clarify the audience and privacy constraints before proposing changes. Distinguish an unchanged test file from an unverified test run. Allow local reviewers to reconcile executed case IDs with their source files.
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "f068e14eb90b90b57d7e37a5ecaf7d72729dad5082757a8d2eed09a521a10515",
+  "source": "9b6b8a06d8a2e9bac4622de736902b122e960325a0f36f4fc40678a496f9df12",
   "passed": [
     "P01-01",
     "P01-06",
@@ -1009,7 +1009,32 @@
     "P64-08",
     "P64-09",
     "P64-10",
-    "P64-11"
+    "P64-11",
+    "P65-01",
+    "P65-02",
+    "P65-03",
+    "P65-04",
+    "P66-01",
+    "P66-02",
+    "P66-03",
+    "P66-04",
+    "P66-05",
+    "P66-06",
+    "P66-07",
+    "P66-08",
+    "P66-09",
+    "P67-01",
+    "P67-02",
+    "P67-03",
+    "P67-04",
+    "P67-05",
+    "P67-06",
+    "P68-01",
+    "P68-02",
+    "P68-03",
+    "P68-04",
+    "P68-05",
+    "P68-06"
   ],
   "measured": {
     "structure": {
@@ -1046,6 +1071,127 @@
     }
   },
   "runners": [
+    {
+      "runner": "Documented command compatibility",
+      "version": 1,
+      "input": "Check local command targets and exact engine requirements without executing project instructions.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/documented-commands.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P68-01",
+        "P68-02",
+        "P68-03",
+        "P68-04",
+        "P68-05",
+        "P68-06"
+      ],
+      "positive": "P68-01",
+      "negative": "P68-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Rehearse commands separately in a trusted environment."
+    },
+    {
+      "runner": "Product test execution",
+      "version": 1,
+      "input": "Bind isolated suites and protected native results to the inspected revision and profile.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/product-evidence.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P67-01",
+        "P67-02",
+        "P67-03",
+        "P67-04",
+        "P67-05",
+        "P67-06"
+      ],
+      "positive": "P67-01",
+      "negative": "P67-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Check the actual workers, scope and trusted publishers on the candidate SHA."
+    },
+    {
+      "runner": "Incremental project migration",
+      "version": 1,
+      "input": "Preview, bind and recheck each managed change. Reject drift and preserve local guidance.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/policy-migration.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P66-01",
+        "P66-02",
+        "P66-03",
+        "P66-04",
+        "P66-05",
+        "P66-06",
+        "P66-07",
+        "P66-08",
+        "P66-09"
+      ],
+      "positive": "P66-01",
+      "negative": "P66-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Review trusted records and authorize policy cutover separately."
+    },
+    {
+      "runner": "Existing project audit",
+      "version": 1,
+      "input": "Compare policy, agent guidance and product test configuration on each profile.",
+      "owner": "Core maintainers",
+      "surface": "macOS arm64 local test process",
+      "command": "npm run verify",
+      "output": "JSON with sorted passed IDs and total",
+      "evidencePaths": [
+        "tests/project-audit.test.mjs"
+      ],
+      "tools": [
+        "Node 24.21.0"
+      ],
+      "isolation": "Trusted offline fixtures in disposable directories",
+      "cost": "Local CPU only",
+      "cases": [
+        "P65-01",
+        "P65-02",
+        "P65-03",
+        "P65-04"
+      ],
+      "positive": "P65-01",
+      "negative": "P65-02",
+      "evidence": "Local deterministic tests",
+      "failure": "Nonzero exit, missing, skipped or duplicate case",
+      "limit": "Verify test execution, builds and provider enforcement separately."
+    },
     {
       "runner": "Model decision checks",
       "version": 1,

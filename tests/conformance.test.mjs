@@ -50,7 +50,16 @@ it("P37-05 Given simulated workflows, when reporting coverage, then distinguish 
     .map((g) => g.id)
     .sort();
   // Then
-  assert.deepEqual(gates, ["P27", "P28", "P29", "P33", "P43"]);
+  assert.deepEqual(gates, [
+    "P27",
+    "P28",
+    "P29",
+    "P33",
+    "P43",
+    "P65",
+    "P66",
+    "P68",
+  ]);
   assert.equal(report.authorized, false);
   assert.equal(report.controls.length, 8);
   assert.equal(report.profiles.length, 12);

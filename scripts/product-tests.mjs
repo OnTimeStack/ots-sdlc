@@ -19,6 +19,15 @@ const supported = new Set([
   "terraform",
   "mql5",
 ]);
+const standaloneEntry = {
+  c: "model_test.c",
+  cpp: "model_test.cpp",
+  python: "test_model.py",
+  dart: "model_test.dart",
+  java: "ModelTest.java",
+  csharp: "ModelTest.cs",
+  sql: "model_test.sql",
+};
 const standalone = {
   c: [
     ["clang", "-Wall", "-Werror", "model.c", "model_test.c", "-o", "ots-check"],
@@ -85,19 +94,59 @@ const incomplete = {
   c: /Not Run|Skipped|Disabled|No tests were found/i,
 };
 incomplete.cpp = incomplete.c;
-function goPassed(output) {
+function goCount(output) {
   const events = output
     .trim()
     .split(/\r?\n/)
     .map((line) => JSON.parse(line));
-  return (
-    !events.some((e) => ["skip", "fail"].includes(e.Action)) &&
-    events.some(
-      (e) => e.Action === "pass" && typeof e.Test === "string" && e.Test.length,
-    )
-  );
+  if (events.some((e) => ["skip", "fail"].includes(e.Action)))
+    throw Error("Incomplete Go test suite");
+  return new Set(
+    events
+      .filter(
+        (e) =>
+          e.Action === "pass" && typeof e.Test === "string" && e.Test.length,
+      )
+      .map((e) => JSON.stringify([e.Package, e.Test])),
+  ).size;
 }
-export function productTests(profiles, run = execute, drivers = []) {
+
+const counts = {
+  "js-ts": /^# pass (\d+)$/gm,
+  python: /\b(\d+) passed\b/g,
+  rust: /test result: ok\. (\d+) passed/g,
+  java: /Tests run: (\d+), Failures: 0, Errors: 0, Skipped: 0/g,
+  csharp: /Passed:\s+(\d+)\b/g,
+  dart: /^\d+:\d+(?::\d+)? \+(\d+): All tests passed!\s*$/gm,
+  c: /100% tests passed, 0 tests failed out of (\d+)\b/g,
+  sql: /Tests=(\d+)\b/g,
+  terraform: /Success! (\d+) passed, 0 failed\b/g,
+};
+counts.cpp = counts.c;
+function observed(profile, output) {
+  if (profile === "go") return goCount(output);
+  if (incomplete[profile]?.test(output)) throw Error("Incomplete test run");
+  const values = Array.from(output.matchAll(counts[profile]), (m) =>
+    Number(m[1]),
+  );
+  if (profile === "rust" || profile === "csharp")
+    return values.reduce((n, value) => n + value, 0);
+  // Maven prints per-class counts and then a total. Never add them together.
+  if (profile === "java") return values.at(-1);
+  return values.length === 1 ? values[0] : 0;
+}
+function positive(n) {
+  return Number.isSafeInteger(n) && n > 0 && n <= 999999999;
+}
+function parseSummary(text) {
+  const found =
+    typeof text === "string" &&
+    /^OTS tests passed: ([1-9]\d{0,8})\r?\n?$/.exec(text);
+  if (!found) throw Error("Positive test count required");
+  return Number(found[1]);
+}
+function nativeSuites(profiles, run, drivers, entries = []) {
+  const results = [];
   if (
     !validProfiles(profiles) ||
     !Array.isArray(drivers) ||
@@ -122,17 +171,20 @@ export function productTests(profiles, run = execute, drivers = []) {
     if (drivers.includes(p)) {
       let last;
       for (const [tool, ...args] of standalone[p]) last = steps(tool, ...args);
-      if (!/^OTS tests passed: [1-9]\d{0,8}\r?\n?$/.test(last))
-        throw Error("Standalone assertion summary required");
+      results.push(parseSummary(last));
       continue;
     }
-    let output, pattern;
+    let output;
     switch (p) {
       case "js-ts":
         if (existsSync("package-lock.json"))
           steps("npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund");
-        output = steps("node", "--test", "--test-reporter=tap");
-        pattern = /^# pass [1-9]\d*$/m;
+        output = steps(
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          ...entries.map((name) => "./" + name),
+        );
         const counts = [
           ...output.matchAll(
             /^# (tests|pass|fail|cancelled|skipped|todo) (\d+)$/gm,
@@ -148,24 +200,18 @@ export function productTests(profiles, run = execute, drivers = []) {
         break;
       case "python":
         output = steps("python3", "-m", "pytest", "-q");
-        pattern = /\b[1-9]\d* passed\b/;
         break;
       case "go":
         output = steps("go", "test", "-count=1", "-json", "./...");
-        if (!goPassed(output)) throw Error("Incomplete Go test suite");
-        pattern = /./;
         break;
       case "rust":
         output = steps("cargo", "test", "--locked");
-        pattern = /test result: ok\. [1-9]\d* passed/;
         break;
       case "java":
         output = steps("mvn", "-B", "--no-transfer-progress", "test");
-        pattern = /Tests run: [1-9]\d*, Failures: 0, Errors: 0, Skipped: 0/;
         break;
       case "csharp":
         output = steps("dotnet", "test", "--nologo");
-        pattern = /Passed:\s+[1-9]\d*/;
         break;
       case "dart":
         output = steps(
@@ -178,7 +224,6 @@ export function productTests(profiles, run = execute, drivers = []) {
           "expanded",
         );
         output = output.replace(/\x1b\[[0-9;]*m/g, "");
-        pattern = /^\d+:\d+(?::\d+)? \+[1-9]\d*: All tests passed!\s*$/m;
         break;
       case "c":
       case "cpp":
@@ -193,27 +238,143 @@ export function productTests(profiles, run = execute, drivers = []) {
             rmSync(build, { recursive: true, force: true });
           }
         }
-        pattern = /100% tests passed, 0 tests failed out of [1-9]\d*/;
         break;
       case "sql":
         output = steps("pg_prove", "--recurse", "tests");
-        pattern = /Tests=[1-9]\d*\b/;
         if (!/Result: PASS/.test(output)) throw Error("Incomplete SQL suite");
         break;
       case "terraform":
         steps("terraform", "init", "-backend=false", "-input=false");
         output = steps("terraform", "test", "-no-color");
-        pattern = /Success! [1-9]\d* passed, 0 failed/;
         break;
       case "mql5":
         throw Error("Independent supervised Strategy Tester evidence required");
       default:
         throw Error("Unrecognized profile");
     }
-    if (!pattern.test(output) || incomplete[p]?.test(output))
-      throw Error("No passing native test observed");
+    const passed = observed(p, output);
+    if (!positive(passed)) throw Error("No passing native test observed");
+    results.push(passed);
   }
-  return profiles.length;
+  return results;
+}
+export function productTests(profiles, run = execute, drivers = []) {
+  return nativeSuites(profiles, run, drivers).length;
+}
+
+function safeEntries(files) {
+  return (
+    Array.isArray(files) &&
+    files.length > 0 &&
+    files.length <= 512 &&
+    new Set(files).size === files.length &&
+    files.every(
+      (f) =>
+        typeof f === "string" &&
+        f.length <= 200 &&
+        /^[\w@][\w@.+-]*(?:\/[\w@][\w@.+-]*)*$/.test(f),
+    )
+  );
+}
+
+// Construct the matrix on the inspection worker. The candidate supplies data,
+// never a command, threshold, routing choice or check publisher.
+export function executionMatrix(
+  profiles,
+  inventory,
+  sha,
+  { apps = {}, drivers = [], floors = {}, lookup },
+) {
+  if (
+    !validProfiles(profiles) ||
+    !inventory ||
+    typeof inventory !== "object" ||
+    Array.isArray(inventory) ||
+    Object.keys(inventory).length !== profiles.length ||
+    !floors ||
+    typeof floors !== "object" ||
+    Array.isArray(floors) ||
+    Object.entries(floors).some(
+      ([p, n]) => !profiles.includes(p) || !positive(n),
+    ) ||
+    !Array.isArray(drivers) ||
+    new Set(drivers).size !== drivers.length ||
+    drivers.some((p) => !profiles.includes(p) || !Object.hasOwn(standalone, p))
+  )
+    throw Error("Invalid product scope");
+  const observations = new Map();
+  const external = publishedChecks(
+    profiles,
+    apps,
+    sha,
+    lookup,
+    "native",
+    observations,
+  );
+  const native = profiles.filter(
+    (p) => !external.includes(p) && !drivers.includes(p),
+  );
+  if (native.includes("c") && native.includes("cpp"))
+    throw Error("Separate C and C++ suites required");
+  return profiles.map((profile) => {
+    const files = inventory[profile];
+    if (!safeEntries(files)) throw Error("Missing test inventory");
+    const minimum = Math.max(files.length, floors[profile] ?? 1);
+    const mode = external.includes(profile)
+      ? "external"
+      : drivers.includes(profile)
+        ? "standalone"
+        : "native";
+    const job = {
+      profile,
+      sha,
+      minimum,
+      mode,
+      entries: mode === "native" && profile === "js-ts" ? files : [],
+    };
+    if (mode === "external") {
+      if (drivers.includes(profile)) throw Error("Conflicting product drivers");
+      job.passed = observations.get("OTS native " + profile);
+      if (job.passed < minimum) throw Error("Partial protected result");
+    }
+    if (
+      mode === "standalone" &&
+      (files.length !== 1 || files[0] !== standaloneEntry[profile])
+    )
+      throw Error("Standalone driver covers one entry");
+    return job;
+  });
+}
+
+export function runJob(job, sha, run = execute) {
+  const { profile, minimum, mode, entries } = job;
+  if (
+    !supported.has(profile) ||
+    !positive(minimum) ||
+    typeof sha !== "string" ||
+    !/^[a-f0-9]{40}$/.test(sha) ||
+    job.sha !== sha ||
+    !["external", "native", "standalone"].includes(mode) ||
+    !Array.isArray(entries) ||
+    (mode === "native" && profile === "js-ts"
+      ? !safeEntries(entries) ||
+        entries.some((f) => !/\.[cm]?[jt]sx?$/.test(f)) ||
+        entries.length > minimum
+      : entries.length !== 0)
+  )
+    throw Error("Invalid product job");
+  const passed =
+    mode === "external"
+      ? job.passed
+      : nativeSuites(
+          [profile],
+          run,
+          mode === "standalone" ? [profile] : [],
+          entries,
+        )[0];
+  if (!positive(passed) || passed < minimum)
+    throw Error("Product suite below minimum");
+  return { profile, sha, mode, minimum, passed };
 }
 export function execute(tool, ...args) {
   const { PATH, HOME, RUNNER_TEMP } = process.env;
@@ -253,7 +414,14 @@ function profileChecks(profiles, app, sha, lookup, kind) {
     kind,
   );
 }
-function publishedChecks(profiles, apps, sha, lookup, kind) {
+function publishedChecks(
+  profiles,
+  apps,
+  sha,
+  lookup,
+  kind,
+  observations = new Map(),
+) {
   if (
     !validProfiles(profiles) ||
     !apps ||
@@ -283,6 +451,8 @@ function publishedChecks(profiles, apps, sha, lookup, kind) {
     )
       throw Error();
     const [r] = page.check_runs;
+    if (kind === "native")
+      observations.set(name, parseSummary(r.output?.summary));
     if (
       r.app?.id !== id ||
       r.name !== name ||
@@ -348,37 +518,27 @@ if (import.meta.main) {
             },
           ),
         );
-      const external = externalChecks(
+      const jobs = executionMatrix(
         profiles,
-        JSON.parse(apps || "{}"),
+        JSON.parse(process.env.OTS_TEST_INVENTORY),
         sha,
-        lookup,
+        {
+          apps: JSON.parse(apps || "{}"),
+          drivers: JSON.parse(process.env.OTS_STANDALONE_PROFILES || "[]"),
+          floors: JSON.parse(process.env.OTS_TEST_FLOORS || "{}"),
+          lookup,
+        },
       );
       const quality = process.env.OTS_QUALITY_APP;
       if (!quality || !/^[1-9][0-9]*$/.test(quality))
         throw Error("Missing protected quality publisher");
       qualityChecks(profiles, Number(quality), sha, lookup);
       securityChecks(profiles, Number(quality), sha, lookup);
-      appendFileSync(output, "external=" + JSON.stringify(external) + "\n");
+      appendFileSync(output, "jobs=" + JSON.stringify(jobs) + "\n");
     } else {
-      const external = JSON.parse(process.env.OTS_OBSERVED_PROFILES);
-      if (
-        !Array.isArray(external) ||
-        external.length !== new Set(external).size ||
-        external.some((p) => !profiles.includes(p))
-      )
-        throw Error();
-      const local = profiles.filter((p) => !external.includes(p));
-      const drivers = JSON.parse(process.env.OTS_STANDALONE_PROFILES || "[]");
-      if (!Array.isArray(drivers) || drivers.some((p) => !local.includes(p)))
-        throw Error();
-      if (local.length) productTests(local, execute, drivers);
-      console.log(
-        "Local profiles",
-        local.length,
-        "independent checks",
-        external.length,
-      );
+      const job = JSON.parse(process.env.OTS_PRODUCT_JOB);
+      if (!profiles.includes(job.profile)) throw Error();
+      console.log(JSON.stringify(runJob(job, process.env.GITHUB_SHA)));
     }
   } catch {
     console.error(

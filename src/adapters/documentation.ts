@@ -1,3 +1,4 @@
+import { documentedCommands } from "./documented-commands.js";
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
 import { Marked, type Tokens } from "marked";
@@ -95,7 +96,8 @@ function parse(text: string) {
         }
       }
     }
-    if (t.type === "text" && !t.tokens) page.prose += " " + t.text;
+    if ((t.type === "text" && !t.tokens) || t.type === "codespan")
+      page.prose += " " + t.text;
     if (
       (t.type === "paragraph" ||
         (t.type === "list_item" &&
@@ -121,14 +123,16 @@ function parse(text: string) {
 }
 export function inspectDocumentation(): DocumentationEvidence {
   const members = new Set<string>();
-  const files = projectFiles((path) => !!kind(path), members);
+  const directories = new Set<string>();
+  const files = projectFiles((path) => !!kind(path), members, directories);
+  const sources = new Map<string, string>();
   const snapshot: DocSnapshot = { version: 1, files: [] };
   const pages = new Map<string, Page>();
   const parsed = new Map<string, ReturnType<typeof parse>>();
   const findings: DocFinding[] = [];
   let mediaInput = false,
     bytes = 0;
-  let scripts: Set<string> | undefined;
+  const scripts = new Map<string, string>();
   const bundle = bundleReader();
   for (const path of files) {
     if (kind(path) === "asset") {
@@ -156,13 +160,11 @@ export function inspectDocumentation(): DocumentationEvidence {
         )
         .digest("hex"),
     });
+    if (/\.[cm]?[jt]s$/.test(path)) sources.set(path, text);
     if (path === "package.json") {
       const pkg = JSON.parse(text);
-      scripts = new Set(
-        Object.entries(pkg.scripts ?? {})
-          .filter(([, v]) => typeof v === "string" && v.trim())
-          .map(([k]) => k),
-      );
+      for (const [k, v] of Object.entries(pkg.scripts ?? {}))
+        if (typeof v === "string" && v.trim()) scripts.set(k, v.trim());
     }
     if (type === "page" && /<input\b[^>]*\btype\s*=\s*["']?file\b/i.test(text))
       mediaInput = true;
@@ -173,14 +175,6 @@ export function inspectDocumentation(): DocumentationEvidence {
     }
   }
   for (const [path, { refs, page }] of parsed) {
-    if (scripts && (path === "README.md" || path.startsWith("docs/")))
-      for (const command of page.code) {
-        const name = command.match(
-          /^npm (?:run ([-\w:.]+)|(test|start))(?=\s|$)/,
-        );
-        if (name && !scripts.has((name[1] ?? name[2])!))
-          findings.push({ rule: "missing-npm-script", path });
-      }
     for (const { ref, navigation } of refs) {
       if (/^https?:\/\//i.test(ref)) {
         const url = new URL(ref);
@@ -225,5 +219,13 @@ export function inspectDocumentation(): DocumentationEvidence {
         findings.push({ rule: "missing-heading", path });
     }
   }
-  return { snapshot, pages, mediaInput, findings };
+  const commands = documentedCommands(
+    pages,
+    new Set([...members].filter((name) => !directories.has(name))),
+    directories,
+    sources,
+    scripts,
+    findings,
+  );
+  return { snapshot, pages, mediaInput, findings, commands };
 }

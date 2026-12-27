@@ -402,6 +402,7 @@ it("P54-11 Given a supervised native check, when the app, revision or dispositio
   const row = {
     app: { id: 987 },
     name: "OTS native mql5",
+    output: { summary: "OTS tests passed: 4" },
     head_sha: sha,
     status: "completed",
     conclusion: "success",
@@ -416,6 +417,7 @@ it("P54-11 Given a supervised native check, when the app, revision or dispositio
   // Then
   assert.deepEqual(verified, ["mql5"]);
   for (const patch of [
+    { output: null },
     { app: { id: 123 } },
     { head_sha: "1".repeat(40) },
     { status: "queued" },
@@ -442,6 +444,7 @@ it("P54-12 Given a generated MQL5 job, when testing the protected app binding, t
     GITHUB_OUTPUT: join(root, "out"),
     GITHUB_REPOSITORY: "test/demo",
     GITHUB_SHA: sha,
+    OTS_TEST_INVENTORY: '{"mql5":["model_test.mq5"]}',
     OTS_NATIVE_APPS: '{"mql5":123}',
     PATH: root,
   };
@@ -460,6 +463,7 @@ it("P54-12 Given a generated MQL5 job, when testing the protected app binding, t
       check_runs: [
         {
           name: "OTS native mql5",
+          output: { summary: "OTS tests passed: 4" },
           head_sha: sha,
           app: { id: 123 },
           status: "completed",
@@ -488,7 +492,18 @@ it("P54-12 Given a generated MQL5 job, when testing the protected app binding, t
     invoke();
     assert.equal(
       readFileSync(env.GITHUB_OUTPUT, "utf8"),
-      'external=["mql5"]\n',
+      "jobs=" +
+        JSON.stringify([
+          {
+            profile: "mql5",
+            sha,
+            minimum: 1,
+            mode: "external",
+            entries: [],
+            passed: 4,
+          },
+        ]) +
+        "\n",
     );
   }
 });

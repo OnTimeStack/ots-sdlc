@@ -26,6 +26,7 @@ A skill can guide a conversation without a local engine. A trusted host can call
 | Command | Host action |
 | --- | --- |
 | `ots-sdlc auto` | Inspect on creation and after initial files. Show missing registration, alternatives, recommendation and unresolved evidence. Exit zero means discovery ran. |
+| `ots-sdlc auto audit` | Read-only review of an existing checkout, including unregistered projects. Return nonzero for open delivery checks. |
 | `ots-sdlc auto draft` | Generate a private proposal from a complete supported graph. No write or automatic selection. |
 | `ots-sdlc auto prepare` | Require the checkout binding, a reviewed decision, a pattern rationale, current boundaries and asset pins. Apply the trusted local setup grant if present. Surface remaining delivery work separately. |
 | `ots-sdlc auto prepare --write` | Within authorized setup, create missing environment and engineering files from the registered decision. Preserve custom files and review delivery blockers. |
@@ -37,6 +38,33 @@ The host may assist with planning and remediation when a gate is closed. Exit 1 
 Preparation includes [agent instructions and engineering rules](automation.md). It writes missing `docs/architecture.json`, `docs/documentation.json` and `docs/engineering.json`. The first uses the approved graph and public labels. Keep private decision notes outside the checkout. The second contains file names and digests from the reviewed baseline. The third lists native collectors, obligations, conditions and remedies. Review all three before sharing. A changed record or incompatible environment requires reconciliation. The generated checklist supplies requirements, never evidence of a successful run.
 
 A missing guide on a matching registered tree starts a draft and requires a fresh documentation baseline. A missing acceptance plan starts a draft that still needs observable product scenarios and a link. Preserve existing specifications. The assistant must write real behavior tests, choose meaningful thresholds with the owner and supply accurate setup instructions. Generated records cannot substitute for these tasks.
+
+### Existing project audit
+
+Read the `audit` section of discovery, preparation and delivery. It names the running core version, compares the installed verifier and workflow with known generator output, checks all four instruction files and shows test presence and job configuration per profile. A matching template can span several releases. Unknown or mixed templates need review. A local dependency installation under the verifier is outside the versioned template. Inspect the actual Git tree separately.
+
+Use `ci.missing` and `ci.conflicts` for the exact managed paths. Missing records can leave the expected instructions unknown. A present architecture record still needs comparison with a separately reviewed decision. Reuse prior decisions within their scope. A static audit never proves product execution, container startup, deployment or approval. Verify branch rules against the provider independently.
+
+Check `audit.baseline` for changes to scenarios or bundled assets, including in unregistered projects. This compares against the project copy of the documentation record. A match proves consistency only. Compare both records to trusted versions before acting.
+
+### Incremental migration
+
+Run a trusted RC13 CLI outside the selected project, with the project root as the working directory. Use a clean disposable checkout. Keep a separate backup. Preserve the original checkout, existing hooks and unrelated workflows. Local migration requires no enrollment.
+
+1. Run `ots-sdlc auto audit`. Reconcile any changed acceptance plan or bundled assets first. Review the accepted architecture and documentation snapshot independently. Never refresh a reference just to clear a failure.
+2. Preview `ots-sdlc migrate instructions`. It prepares the engineering checklist and the four agent files. Compare the selected profiles, planned paths, digests and any blockers. Resolve custom guidance with the owner.
+3. After applying and inspecting that stage, preview `ots-sdlc migrate environment`. This creates a missing supported Dev Container. It preserves existing configuration and never runs a build.
+4. Preview `ots-sdlc migrate ci` last. It can create an absent policy or update an exact known bundle. Partial installations, extra verifier files or local modifications require separate reconciliation. The workflow is written last.
+
+For each stage set STAGE to the name above and PLAN to the preview digest for that checkout. The trusted host supplies ADR_SHA256 and DOCS_SHA256 from the exact bytes of independently reviewed public architecture and documentation records respectively. Never derive those values from an untrusted candidate. The CLI checks equality and cannot authenticate the reviewer. Obtain permission for the exact stage before running the following command.
+
+```sh
+ots-sdlc migrate "$STAGE" --apply "$PLAN" "$ADR_SHA256" "$DOCS_SHA256"
+```
+
+Recheck the diff, repeat the preview and require an empty change list. Repeat the audit. Each plan binds the checkout, profiles, inspected project snapshot, local policy and intended changes. It excludes unrelated files and does not authorize publication. A failed postcondition triggers rollback. On interruption or `recovery-required`, stop, preserve any hidden `.ots-original-` backups and reconcile against the clean source. Keep other writers out of this checkout.
+
+A protected base may reject even a correct verifier replacement. Keep that check active. Rehearse against a separately reviewed copy of the new policy, then arrange a separately authorized provider transition before merging any pinned file changes. Never run the proposed verifier as its own trusted base. Require independent product jobs and fresh provider evidence on the resulting revision.
 
 ### Host-managed registration
 
@@ -66,10 +94,18 @@ ots-sdlc ci --write
 The generator preserves existing files and adds a read-only workflow and a small copy of the core inspectors under .github/ots-sdlc with a locked dependency set. It does not register a project, run npm, install hooks, publish or enable branch protection. Review the generated diff. Require the governance job in repository rules and protect the workflow, verifier and decision records through separate review. A candidate-controlled workflow alone cannot enforce those settings.
 
 - Pull requests use the base SHA and the proposed merge tree. Default-branch pushes compare with the previous commit. A missing trusted base blocks comparison. For initial adoption publish the reviewed records, project and .github/ots-sdlc directory first. Add the matching workflow in a second push so the previous commit already contains its verifier. For a policy migration, review separately and run a manual check on the reviewed default branch. This validates the current baseline only.
-- The inspection job installs only the base verifier dependencies with lifecycle scripts disabled. It reads candidate files as data. It checks the accepted module graph, bundle hashes, documentation changes since the base, plan, browser diagram, Dev Container, per-family test assertions and documented commands. The separate product job executes native tests or requires protected external results. The aggregate check requires both jobs, including protected [quality](automation.md#measuring-native-quality) and [security](automation.md#security-evidence) results for each profile. Keep existing functional pipelines.
+- The inspection job installs only the base verifier dependencies with lifecycle scripts disabled. It reads candidate files as data. It checks the accepted module graph, bundle hashes, documentation changes since the base, plan, browser diagram, Dev Container, per-family test assertions and documented commands. Each [product job](automation.md#native-drivers-and-quality-checks) executes one profile or verifies its protected result. The aggregate check requires inspection and every product job, including protected [quality](automation.md#measuring-native-quality) and [security](automation.md#security-evidence) results for each profile. Keep existing functional pipelines.
 - Working-tree language adapters can use the exported languageAssets classifier with trusted Git blob identities. It verifies bounded media and bundled dependencies before separating them from prose. Unknown source, changed assets and unsafe inputs require investigation. This does not approve artifact changes or supply language detection on Linux.
 
 The generated verifier also compares the number of recognized assertions per test file and the contents and multiplicity of scenarios per acceptance document with the trusted base. A reduction requires review. A byte-identical move to a new path within the same family can retain credit once. Consolidating or rewriting tests can trigger this safeguard. Matching counts cannot prove the same behavior is still covered. Use the [mutation matrix](conformance.md) and native tests to challenge those cases. Existing installed copies need a reviewed verifier update before these comparisons take effect.
+
+### Checking documented commands
+
+Run `ots-sdlc documentation` or use the documentation section of `ots-sdlc auto audit`. The same inspection runs in generated CI. The verifier reads shell examples in the README and Markdown under docs as data. It compares literal project paths against the checkout and follows simple package scripts. It checks Node test entries, Python test paths, Go package directories, Cargo manifests, Maven and Gradle inputs, .NET projects, Dart and Flutter test files, C and C++ test directories, SQL inputs, Terraform test directories and MQL5 configuration paths. Keep credentials and machine-specific configuration outside Git. Use environment variables for those paths.
+
+A missing target, an escaping relative path or an incompatible exact OTS SDLC requirement needs correction. Check the guide and any referenced JavaScript verifier that directly asserts the package name and version. Review version ranges and indirect requirements separately. A mismatch with the inspecting engine does not prove the older engine is broken.
+
+`commands.references` counts matched references. `commands.unverified` counts examples or script steps without a resolved target or with dynamic syntax. These counts can overlap. Generated outputs, substitutions, pipelines and arbitrary tools need a separate rehearsal. Execution always remains unverified by this inspection. Never run a command just because it appears in a guide.
 
 ### Required status check
 

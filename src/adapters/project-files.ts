@@ -51,6 +51,7 @@ function bytes(path: string, limit: number) {
 export function projectFiles(
   select: (path: string) => boolean,
   members?: Set<string>,
+  directories?: Set<string>,
 ) {
   const paths: string[] = [];
   let total = 0;
@@ -70,6 +71,7 @@ export function projectFiles(
         const path = dir ? dir + "/" + e.name : e.name;
         if (e.isSymbolicLink()) blocked();
         if (e.isDirectory() || e.isFile()) members?.add(path);
+        if (e.isDirectory()) directories?.add(path);
         if (e.isDirectory()) walk(path, depth + 1);
         else if (select(path)) {
           if (

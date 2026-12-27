@@ -1,3 +1,5 @@
+import { adapterVersion } from "../domain/host-protocol.js";
+import { projectAudit, localBaseline } from "./project-audit.js";
 import { artifacts } from "./artifacts.js";
 import { environment } from "./dev-container.js";
 import { governanceCI } from "./governance-ci.js";
@@ -42,7 +44,7 @@ function hash(value: unknown) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
 // Discovery never writes trust state or reads a decision from the candidate tree.
-function lookup(checkout: string) {
+export function lookup(checkout: string) {
   const dir = join(homedir(), ".local/share/ots-sdlc/governance");
   const file = join(dir, checkout + ".json");
   if (dir.startsWith(process.cwd() + sep) || dir === process.cwd())
@@ -157,7 +159,7 @@ export async function govern(
     phase === "prepare" &&
     r &&
     !blockers.length &&
-    !(provisionCI && ci.conflicts.length) &&
+    !(provisionCI && (ci.conflicts.length || ci.unexpected)) &&
     !artifacts(r.architecture, r.documentation, a.families, false, false)
       .conflicts.length &&
     !lstatSync("README.md", { throwIfNoEntry: false }) &&
@@ -204,7 +206,7 @@ export async function govern(
       )
     : null;
   if (records?.conflicts.length) preparationBlockers.push("artifact-conflict");
-  if (provisionCI && ci.conflicts.length)
+  if (provisionCI && (ci.conflicts.length || ci.unexpected))
     preparationBlockers.push("ci-conflict");
   const profile = environment(canWrite && !preparationBlockers.length);
   if (provision && !profile.pass)
@@ -240,7 +242,13 @@ export async function govern(
     preparationBlockers.push("versioned-ci-required");
   if (records?.conflicts.length || records?.missing.length)
     blockers.push("engineering-artifacts-required");
+  const baseline = localBaseline(evidence.snapshot);
+  if (!r && baseline.scenarios === "different")
+    blockers.push("evaluation-design-drift");
+  if (!r && baseline.assets === "different")
+    blockers.push("bundle-review-required");
   const candidate = hash([
+    adapterVersion,
     profile,
     checkout,
     records?.conflicts,
@@ -281,22 +289,24 @@ export async function govern(
   return {
     route: "governance",
     skill:
-      phase === "inspect" || !r
-        ? "ots-discover"
-        : architecture.verdict !== "pass" || !docs.coverage?.specifications
-          ? "ots-plan"
-          : phase === "prepare" ||
-              blockers.some(
-                (b) =>
-                  ![
-                    "current-verification-required",
-                    "required-check-unverified",
-                  ].includes(b),
-              )
-            ? "ots-implement"
-            : blockers.includes("current-verification-required")
-              ? "ots-review"
-              : "ots-deliver",
+      phase === "audit"
+        ? "ots-review"
+        : phase === "inspect" || !r
+          ? "ots-discover"
+          : architecture.verdict !== "pass" || !docs.coverage?.specifications
+            ? "ots-plan"
+            : phase === "prepare" ||
+                blockers.some(
+                  (b) =>
+                    ![
+                      "current-verification-required",
+                      "required-check-unverified",
+                    ].includes(b),
+                )
+              ? "ots-implement"
+              : blockers.includes("current-verification-required")
+                ? "ots-review"
+                : "ots-deliver",
     phase,
     checkout,
     candidate,
@@ -318,6 +328,20 @@ export async function govern(
     blockers: active,
     deliveryBlockers: blockers,
     devcontainer: profile,
+    audit: projectAudit(
+      ci,
+      a.families,
+      a.missingTests,
+      !a.gaps.length,
+      !!r,
+      profile.status,
+      !github
+        ? "not-detected"
+        : blockers.includes("required-check-unverified")
+          ? "unverified"
+          : "reported",
+      baseline,
+    ),
     artifacts: records,
     ci: { ...ci, required: github },
     architecture,
@@ -338,7 +362,7 @@ export async function govern(
       phase === "prepare" && pass
         ? "Implement only the authorized scope and resolve the remaining delivery checks."
         : !r
-          ? "Review the scope and options. Ask the owner to choose or explicitly delegate. Prepare a private registration."
+          ? "Check for a prior owner decision before requesting a choice. Offer private registration only with consent."
           : pass
             ? "Verify release authority separately."
             : "Resolve blockers and verify this revision again.",

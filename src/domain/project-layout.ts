@@ -2,6 +2,8 @@
 export const staticAsset = /^(?:public|static)\/vendor\//;
 export const appPage = /^(?:(?:public|static)\/)?[^/]+\.x?html?$/i;
 export const directTest = /^(?:[\w.-]+-)?(?:test|spec)\.[cm]?[jt]sx?$/i;
+export const nodeTestEntry =
+  /(?:^|\/)(?:test\/.+|(?:[\w.-]+[-.])?(?:test|spec)|test-[\w.-]+)\.[cm]?[jt]sx?$/i;
 export const testPath = /\.(test|spec)\.[^.]+$|(^|\/)(__tests__|tests?)\//i;
 export const nativeTest =
   /(?:^|\/)(?:tests?|specs?|__tests__|integration_test)\/|(?:^|\/)(?:test_|spec_)[^/]+$|(?:_test|_spec|\.tests?|\.spec|Tests?|Spec|IT)\.[^.]+$|\.tftest\.hcl$/;

@@ -102,7 +102,7 @@ Use the printed fragment only in that temporary profile. It includes absolute pa
 
 Delta and Zed use the same five [project skills](https://delta.dev/docs/agents/skills) across every supported stack. Delta can use the guidance without a marketplace plugin. Keep the core, tests and CI in the project workflow. A skill alone cannot enforce policy.
 
-Start in a reviewed local checkout **before** connecting it to Delta. Keep private context outside the checkout. Review sync, permissions, dependencies, project scripts and linked files with the owner before attaching a project. Get separate approval for any upload, runner or remote service. These commands never open Delta, sync, stage, commit or start scripts. Set OTS_HOME to the trusted RC12 package directory.
+Start in a reviewed local checkout **before** connecting it to Delta. Keep private context outside the checkout. Review sync, permissions, dependencies, project scripts and linked files with the owner before attaching a project. Get separate approval for any upload, runner or remote service. These commands never open Delta, sync, stage, commit or start scripts. Set OTS_HOME to the trusted RC13 package directory.
 
     node "$OTS_HOME/scripts/delta.mjs" plan
     node "$OTS_HOME/scripts/delta.mjs" install

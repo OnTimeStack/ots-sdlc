@@ -3,10 +3,16 @@ import { architectureSchema } from "../domain/architecture.js";
 import { engineeringRecord } from "../domain/conformance.js";
 import { isDeepStrictEqual } from "node:util";
 // Executed from the base checkout. The candidate is data only.
-import { readFileSync, lstatSync, readdirSync, realpathSync } from "node:fs";
+import {
+  appendFileSync,
+  readFileSync,
+  lstatSync,
+  readdirSync,
+  realpathSync,
+} from "node:fs";
 import { join, resolve, sep } from "node:path";
 import { parseIntegerMessage } from "./strict-json.js";
-import { familyOf } from "../domain/project-layout.js";
+import { familyOf, nodeTestEntry } from "../domain/project-layout.js";
 import { environment } from "./dev-container.js";
 import { inspectArchitecture } from "./architecture.js";
 import { inspectDocumentation } from "./documentation.js";
@@ -184,7 +190,29 @@ async function gate() {
     blockers.push("documentation");
   if (!graph.signals.tests || graph.missingTests.length)
     blockers.push("missing-tests");
+  if (!blockers.length && process.argv[2] === "--inventory") {
+    const entries = Object.entries(graph.assertions);
+    const inventory = Object.fromEntries(
+      graph.families.map((profile) => [
+        profile,
+        entries
+          .filter(
+            ([path, n]) =>
+              familyOf(path) === profile &&
+              (n > 0 || (profile === "js-ts" && nodeTestEntry.test(path))),
+          )
+          .map(([path]) => path)
+          .sort(),
+      ]),
+    );
+    appendFileSync(
+      process.env.GITHUB_OUTPUT!,
+      "inventory=" + JSON.stringify(inventory) + "\n",
+    );
+  }
   return {
+    scope: "static-inspection",
+    execution: "unverified",
     pass: !blockers.length,
     blockers,
     portableModules: graph.portable.length,

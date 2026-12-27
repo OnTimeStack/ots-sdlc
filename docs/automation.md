@@ -37,7 +37,11 @@ Required governance aggregates two jobs. The first uses the base policy to inspe
 | Terraform | Terraform tests on a disposable worker with no cloud credentials |
 | MQL5 | External supervised result only |
 
-Use the protected repository variable OTS_NATIVE_APPS to map a profile to a dedicated GitHub App ID for nonstandard suites. The app must publish a single successful check named `OTS native PROFILE` on the exact workflow SHA. The generic Actions app is ineligible. Retry after the external result arrives. An MQL5 observer must verify the supervised session independently. Never put trading accounts in the worker. Protect the workflow from replacement with independently controlled repository rules. The helper requires a PR and the aggregate check. Human review remains a separate policy decision.
+Inspection collects test entries for each profile from the proposed tree. Each profile gets its own job on a separate hosted worker. Budget for one job per profile in addition to inspection and aggregation. A structural pass alone never counts as a test run. The product process inherits a limited environment without the check reader token.
+
+Node receives explicit paths, including spec files that default discovery can miss. Other native runners use their own discovery. The minimum number of passes is the number of inventoried entries or a higher baseline set outside the PR in OTS_TEST_FLOORS, for example `{"python":12,"go":6}`. A missing inventory, unreadable result, detected skip or lower count blocks the aggregate. Counts cannot prove case identity or detect every omission. Keep independent functional checks for browser, media and integration scenarios. Use a dedicated publisher for custom discovery or tools unavailable on the hosted runner.
+
+Use the protected repository variable OTS_NATIVE_APPS to map a profile to a dedicated GitHub App ID for nonstandard suites. The app must publish a single successful check named `OTS native PROFILE` on the exact workflow SHA. The check output summary must be exactly `OTS tests passed: N` with the observed positive integer in place of N. The generic Actions app is ineligible. Retry after the external result arrives. An MQL5 observer must verify the supervised session independently. Never put trading accounts in the worker. Protect the workflow from replacement with independently controlled repository rules. The helper requires a PR and the aggregate check. Human review remains a separate policy decision.
 
 ### Native drivers and quality checks
 
@@ -52,10 +56,10 @@ The default runners require actual suite output and reject failure, empty output
 | Dart | Execute model_test.dart with the Dart SDK |
 | SQL | Load model.sql then model_test.sql in one in-memory SQLite session |
 
-In the SQL sample directory, run the following command. It opens an in-memory database and stops at the first error.
+Set SQL_SAMPLE_DIR to the generated SQL sample directory before running the command. It opens an in-memory database and stops at the first error.
 
 ```sh
-sqlite3 -batch -bail :memory: -cmd '.read model.sql' < model_test.sql
+(cd "$SQL_SAMPLE_DIR" && sqlite3 -batch -bail :memory: -cmd '.read model.sql' < model_test.sql)
 ```
 
 The first statement creates the original one-column table for the exercise. The migration adds two views. Existing clients can still write by position or by name and read the original column list. The read-only `seat_status` view marks every existing seat as active. To revert the expansion, drop `decisions` before `seat_status`. The test driver uses its own transaction and reports success only after restoring its input.
