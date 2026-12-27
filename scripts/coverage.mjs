@@ -8,6 +8,22 @@ import { stacks } from "../dist/domain/project-layout.js";
 // The catalog describes tests of the core. Classification is an independent review
 // of where their evidence is consumed, never a receipt for a customer project.
 const scopes = {
+  P68: [
+    "project-static",
+    "Rehearse commands separately in a trusted environment.",
+  ],
+  P67: [
+    "local",
+    "Check the actual workers, scope and trusted publishers on the candidate SHA.",
+  ],
+  P66: [
+    "project-static",
+    "Review trusted records and authorize policy cutover separately.",
+  ],
+  P65: [
+    "project-static",
+    "Verify test execution, builds and provider enforcement separately.",
+  ],
   P64: [
     "local",
     "Verify live project behavior and the trusted host independently.",

@@ -176,6 +176,36 @@ async function main() {
     } else return false;
     return true;
   }
+  if (process.argv[2] === "migrate") {
+    const [stage, mode, ...grant] = process.argv.slice(3);
+    if (
+      (stage !== "instructions" && stage !== "environment" && stage !== "ci") ||
+      (mode !== undefined &&
+        (mode !== "--apply" ||
+          grant.length !== 3 ||
+          grant.some((p) => !/^[0-9a-f]{64}$/.test(p))))
+    )
+      return false;
+    try {
+      const { migrate } = await import("./adapters/policy-migration.js");
+      const result = await migrate(stage, grant);
+      console.log(JSON.stringify(result));
+      if (result.blockers.length) process.exitCode = 1;
+    } catch {
+      console.log(
+        JSON.stringify({
+          status: "blocked",
+          plan: null,
+          blockers: ["unsafe-or-incomplete-migration"],
+          authorized: false,
+          externalAction: false,
+          releaseReady: false,
+        }),
+      );
+      process.exitCode = 2;
+    }
+    return true;
+  }
   if (process.argv[2] === "ci") {
     const mode = process.argv[3];
     if (process.argv.length > 4 || (mode !== undefined && mode !== "--write"))
@@ -189,8 +219,19 @@ async function main() {
         graph.families,
         mode === "--write" && !graph.gaps.length,
       );
-      console.log(JSON.stringify(report));
-      if (!report.pass) process.exitCode = 1;
+      if (graph.gaps.length) {
+        console.log(
+          JSON.stringify({
+            ...report,
+            pass: false,
+            reason: "incomplete-architecture",
+          }),
+        );
+        process.exitCode = 2;
+      } else {
+        console.log(JSON.stringify(report));
+        if (!report.pass) process.exitCode = 1;
+      }
     } catch {
       console.log(
         JSON.stringify({
@@ -216,7 +257,7 @@ async function main() {
       process.argv[4] === "--github";
     if (
       (process.argv.length > 4 && !proof && !provision) ||
-      !["inspect", "prepare", "finish", "draft"].includes(phase)
+      !["inspect", "prepare", "finish", "draft", "audit"].includes(phase)
     )
       return false;
     try {

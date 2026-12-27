@@ -97,6 +97,62 @@
   ],
   "groups": [
     {
+      "id": "P68",
+      "capability": "Documented command compatibility",
+      "surface": "project-static",
+      "harness": [
+        "tests/documented-commands.test.mjs"
+      ],
+      "eval": "Check local command targets and exact engine requirements without executing project instructions.",
+      "positive": "P68-01",
+      "negative": "P68-02",
+      "cases": 6,
+      "limit": "Rehearse commands separately in a trusted environment.",
+      "gap": "Rehearse commands separately in a trusted environment."
+    },
+    {
+      "id": "P67",
+      "capability": "Product test execution",
+      "surface": "local",
+      "harness": [
+        "tests/product-evidence.test.mjs"
+      ],
+      "eval": "Bind isolated suites and protected native results to the inspected revision and profile.",
+      "positive": "P67-01",
+      "negative": "P67-02",
+      "cases": 6,
+      "limit": "Check the actual workers, scope and trusted publishers on the candidate SHA.",
+      "gap": "Check the actual workers, scope and trusted publishers on the candidate SHA."
+    },
+    {
+      "id": "P66",
+      "capability": "Incremental project migration",
+      "surface": "project-static",
+      "harness": [
+        "tests/policy-migration.test.mjs"
+      ],
+      "eval": "Preview, bind and recheck each managed change. Reject drift and preserve local guidance.",
+      "positive": "P66-01",
+      "negative": "P66-02",
+      "cases": 9,
+      "limit": "Review trusted records and authorize policy cutover separately.",
+      "gap": "Review trusted records and authorize policy cutover separately."
+    },
+    {
+      "id": "P65",
+      "capability": "Existing project audit",
+      "surface": "project-static",
+      "harness": [
+        "tests/project-audit.test.mjs"
+      ],
+      "eval": "Compare policy, agent guidance and product test configuration on each profile.",
+      "positive": "P65-01",
+      "negative": "P65-02",
+      "cases": 4,
+      "limit": "Verify test execution, builds and provider enforcement separately.",
+      "gap": "Verify test execution, builds and provider enforcement separately."
+    },
+    {
       "id": "P64",
       "capability": "Model decision checks",
       "surface": "local",

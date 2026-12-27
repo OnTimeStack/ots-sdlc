@@ -10,7 +10,9 @@ const source = fingerprint();
 const diagnostics = [];
 const events = run({
   files: globSync("tests/*.test.mjs").sort(),
-  concurrency: 1,
+  // Bound parallelism across files. Each suite keeps its own process and fixtures.
+  isolation: "process",
+  concurrency: 2,
 });
 const passed = [];
 const files = new Map();

@@ -15,7 +15,7 @@ jobs:
       contents: read
       checks: read
     outputs:
-      external: \${{ steps.native.outputs.external }}
+      jobs: \${{ steps.native.outputs.jobs }}
     if: github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -40,13 +40,17 @@ jobs:
         working-directory: policy/.github/ots-sdlc
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Verify candidate without running its code
+        id: inventory
         working-directory: candidate
-        run: node ../policy/.github/ots-sdlc/adapters/ci-runner.js
+        run: node ../policy/.github/ots-sdlc/adapters/ci-runner.js --inventory
       - name: Verify security and quality for every profile and protected native results for custom or supervised profiles
         id: native
         env:
           GH_TOKEN: \${{ github.token }}
           OTS_QUALITY_APP: \${{ vars.OTS_QUALITY_APP }}
+          OTS_TEST_INVENTORY: \${{ steps.inventory.outputs.inventory }}
+          OTS_STANDALONE_PROFILES: \${{ vars.OTS_STANDALONE_PROFILES }}
+          OTS_TEST_FLOORS: \${{ vars.OTS_TEST_FLOORS }}
           OTS_NATIVE_APPS: \${{ vars.OTS_NATIVE_APPS }}
         run: node policy/.github/ots-sdlc/product-tests.mjs --inspect
       - name: Validate PR commits and generate changelog
@@ -59,8 +63,12 @@ jobs:
           OTS_AUTHOR_IDS: \${{ vars.OTS_AUTHOR_IDS }}
         run: node ../policy/.github/ots-sdlc/delivery.mjs "$BASE" "$HEAD_COMMIT" --summary
   product:
-    name: Native product tests
+    name: Native product tests (\${{ matrix.profile }})
     needs: inspection
+    strategy:
+      fail-fast: false
+      matrix:
+        include: \${{ fromJSON(needs.inspection.outputs.jobs) }}
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -84,8 +92,7 @@ jobs:
       - name: Run project tests on a separate hosted worker
         working-directory: candidate
         env:
-          OTS_STANDALONE_PROFILES: \${{ vars.OTS_STANDALONE_PROFILES }}
-          OTS_OBSERVED_PROFILES: \${{ needs.inspection.outputs.external }}
+          OTS_PRODUCT_JOB: \${{ toJSON(matrix) }}
         run: node ../policy/.github/ots-sdlc/product-tests.mjs
   governance:
     name: \${{ (github.event_name == 'pull_request' || github.event_name == 'merge_group' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && 'OTS SDLC governance' || 'Non-default branch' }}

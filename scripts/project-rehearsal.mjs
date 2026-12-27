@@ -91,6 +91,7 @@ export async function withProject(profile, visit, setup) {
           .join("\n") +
         "\n## Manual browser checks\nCheck keyboard navigation where applicable.\n";
       add("PLAN.md", plan);
+      if (profile === "mql5") add("tester.ini", "[Tester]\n");
       add(
         "README.md",
         spec.files["README.md"] +
@@ -185,6 +186,7 @@ export async function withProject(profile, visit, setup) {
           }),
         );
       return await visit({
+        runCLI: (root, ...args) => run(root, cli, ...args),
         target,
         architecture: (root) => run(root, cli, "architecture"),
         documentation: () => run(target, cli, "documentation"),

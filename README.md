@@ -6,7 +6,7 @@ OTS SDLC gives founders, developers and product teams a shared way to build and 
 
 Whether you’re launching a product, extending an existing system or fixing a bug, OTS SDLC helps your team apply consistent engineering standards. It connects requirements to code and tests, guides adversarial reviews and uses repeatable checks to flag risks before release. After launch, you can assess whether the change helped users and turn incidents into regression tests to prevent repeat failures.
 
-**Public beta 0.2.0-rc.12 (unpublished candidate)** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
+**Public beta 0.2.0-rc.13 (unpublished candidate)** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
 
 ## Workflow
 
@@ -299,7 +299,9 @@ The [deterministic metric gate](docs/metric-gate.md) compares every scenario wit
 
 [Agent selection](docs/automation.md#scoped-delegation) compares the same cases across all affected profiles. A specialist starts read-only. Delegation requires a capable host and separate permission. The optional [Orca adapter](docs/orca.md) checks the assigned task and isolated checkout, prevents duplicate starts and tracks uncertain outcomes.
 
-Generated GitHub workflows separate policy inspection from product tests, check conventional commits and PR titles, save a [changelog and follow-up checklist](docs/automation.md#from-idea-to-pr) after merge and require [quality](docs/automation.md#measuring-native-quality) and [security](docs/automation.md#security-evidence) results from a protected publisher for every profile. Without a configured quality publisher the workflow blocks. [Monitoring](docs/automation.md#optional-monitoring) is optional. Choose code preparation only, existing infrastructure or new infrastructure per component. [Replay a daily check](docs/automation.md#daily-monitoring) locally to see how missing signals, errors and slow requests are handled.
+An [existing project audit](docs/governance.md#existing-project-audit) shows missing instructions, changed CI files and unverified tests for each detected profile, even without local registration. Check [documented commands](docs/governance.md#checking-documented-commands) for missing targets and incompatible engine requirements. [Upgrade in stages](docs/governance.md#incremental-migration) to preserve custom project rules.
+
+Generated GitHub workflows require [product test results](docs/automation.md#native-drivers-and-quality-checks) for every detected profile, check conventional commits and PR titles, save a [changelog and follow-up checklist](docs/automation.md#from-idea-to-pr) after merge and require [quality](docs/automation.md#measuring-native-quality) and [security](docs/automation.md#security-evidence) results from a protected publisher for every profile. Without a configured quality publisher the workflow blocks. [Monitoring](docs/automation.md#optional-monitoring) is optional. Choose code preparation only, existing infrastructure or new infrastructure per component. [Replay a daily check](docs/automation.md#daily-monitoring) locally to see how missing signals, errors and slow requests are handled.
 
 [Reviewed incidents](docs/incident.md#daily-feedback) can become regression tests for future work. Sensitive or incomplete monitoring results stay out of issue drafts.\n\n[Project instructions, product CI and the learning loop](docs/automation.md) · [Harness methods](docs/harness.md) · [AI evaluation](docs/quality.md) · [Compare agents](docs/benchmark.md) · [Experiments](docs/experiment.md) · [Gradual rollout](docs/rollout.md) · [Rollback](docs/cutover.md)
 
@@ -308,7 +310,7 @@ Generated GitHub workflows separate policy inspection from product tests, check 
 <!-- capability results -->
 Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 48 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
 
-**56 test groups · 1008 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**60 test groups · 1033 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -317,6 +319,10 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
+| [Documented command compatibility](tests/documented-commands.test.mjs) | Check local command targets and exact engine requirements without executing project instructions. | 6 | Rehearse commands separately in a trusted environment. |
+| [Product test execution](tests/product-evidence.test.mjs) | Bind isolated suites and protected native results to the inspected revision and profile. | 6 | Check the actual workers, scope and trusted publishers on the candidate SHA. |
+| [Incremental project migration](tests/policy-migration.test.mjs) | Preview, bind and recheck each managed change. Reject drift and preserve local guidance. | 9 | Review trusted records and authorize policy cutover separately. |
+| [Existing project audit](tests/project-audit.test.mjs) | Compare policy, agent guidance and product test configuration on each profile. | 4 | Verify test execution, builds and provider enforcement separately. |
 | [Model decision checks](tests/model-decisions.test.mjs) | Matched decisions, review controls and evidence isolation. | 11 | Offline scoring tests only. Run models and qualify clients separately. |
 | [Orca supervision](tests/orca.test.mjs) | Verify local task identity, single-use delegation, isolation, recovery and confirmed exit across all profiles. | 12 | Local checks only. Verify deployed enforcement independently. |
 | [Zed and Delta compatibility](tests/zed.test.mjs) · [delta.test.mjs](tests/delta.test.mjs) | Check shared skills, Delta overrides and Git persistence. Test local MCP and ACP forwarding in Zed. | 18 | Local checks only. Verify deployed enforcement independently. |

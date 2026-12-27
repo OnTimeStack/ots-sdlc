@@ -1,3 +1,4 @@
+import { inspectPolicy, managedText } from "./policy-inventory.js";
 import { instructions } from "../domain/instructions.js";
 import { engineeringRecord } from "../domain/conformance.js";
 import { readProjectFile } from "./project-files.js";
@@ -17,7 +18,7 @@ import { manifest, workflow, lock } from "./ci-template.js";
 const policy = ".github/ots-sdlc/";
 const workflowPath = ".github/workflows/ots-governance.yml";
 const json = (x: unknown) => JSON.stringify(x, null, 2) + "\n";
-function template() {
+export function template() {
   const files = new Map([
     [workflowPath, workflow],
     [policy + "package.json", json(manifest)],
@@ -42,6 +43,8 @@ function template() {
     "adapters/architecture",
     "adapters/browser-scripts",
     "adapters/documentation",
+    "adapters/documented-commands",
+    "domain/version",
     "adapters/project-files",
     "domain/project-layout",
     "domain/instructions",
@@ -70,32 +73,35 @@ export function governanceCI(
   conflicts: string[];
   written: number;
   authorized: false;
+  unexpected: boolean;
+  template: string;
+  policyDigest: string;
+  guidance: boolean;
 } {
   const files = template();
-  files.set("docs/engineering.json", json(engineeringRecord(profiles)));
+  const {
+    observed,
+    unexpected,
+    template: revision,
+    digest,
+  } = inspectPolicy(files);
   const missing: string[] = [],
     conflicts: string[] = [];
-  for (const [path, data] of files) {
-    let parent = ".";
-    for (const part of dirname(path).split("/")) {
-      parent = join(parent, part);
-      const entry = lstatSync(parent, { throwIfNoEntry: false });
-      if (
-        entry &&
-        (!entry.isDirectory() || realpathSync(parent) !== resolve(parent))
-      )
-        throw Error();
-    }
-    const s = lstatSync(path, { throwIfNoEntry: false });
-    if (!s) missing.push(path);
-    else if (
-      !s.isFile() ||
-      s.nlink !== 1 ||
-      s.size !== Buffer.byteLength(data) ||
-      readFileSync(path, "utf8") !== data
-    )
+  const compare = (path: string, body: string, actual: string | undefined) => {
+    if (actual === undefined) missing.push(path);
+    else if (actual !== body) conflicts.push(path);
+  };
+  for (const [path, body] of files) compare(path, body, observed.get(path));
+  function projectFile(path: string, body: string) {
+    files.set(path, body);
+    try {
+      compare(path, body, managedText(path));
+    } catch {
       conflicts.push(path);
+    }
   }
+  projectFile("docs/engineering.json", json(engineeringRecord(profiles)));
+  let guidance = false;
   for (const [name, schema] of [
     ["architecture", architectureSchema],
     ["documentation", documentationSchema],
@@ -112,12 +118,12 @@ export function governanceCI(
       if ("status" in record) {
         if (record.status !== "accepted" || record.decision === "undecided")
           conflicts.push(path);
-        else if (profiles.length)
+        else if (profiles.length) {
           for (const [key, body] of instructions(record, profiles)) {
-            files.set(key, body);
-            if (!lstatSync(key, { throwIfNoEntry: false })) missing.push(key);
-            else if (readProjectFile(key) !== body) conflicts.push(key);
+            projectFile(key, body);
           }
+          guidance = true;
+        }
       }
     } catch {
       conflicts.push(path);
@@ -125,6 +131,7 @@ export function governanceCI(
   }
   if (
     write &&
+    !unexpected &&
     !conflicts.length &&
     missing.length &&
     profiles.length > 0 &&
@@ -139,9 +146,13 @@ export function governanceCI(
     }
     return { ...governanceCI(profiles), written: missing.length };
   }
-  const pass = !missing.length && !conflicts.length;
+  const pass = guidance && !unexpected && !missing.length && !conflicts.length;
   return {
     pass,
+    unexpected,
+    template: revision,
+    policyDigest: digest,
+    guidance,
     workflow: workflowPath,
     missing,
     conflicts,

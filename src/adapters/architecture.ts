@@ -15,7 +15,7 @@ import {
   staticAsset,
   appPage,
   testPath,
-  directTest,
+  nodeTestEntry,
 } from "../domain/project-layout.js";
 import ts from "typescript";
 import { isBuiltin } from "node:module";
@@ -47,7 +47,7 @@ const extensions = [
   ".tsx",
 ];
 const testing = (p: string) =>
-  testPath.test(p) || directTest.test(p) || nativeTest.test(p);
+  testPath.test(p) || nodeTestEntry.test(p) || nativeTest.test(p);
 const signals = new Map<string, Effect>([
   ["document", "dom"],
   ["window", "dom"],

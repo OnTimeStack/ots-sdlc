@@ -657,6 +657,7 @@ it("P33-26 Given every official family, when assertions disappear, then local de
   rmSync(join(f.root, "public"), { recursive: true });
   for (const p of ["test.cjs", "video-test.cjs"]) rmSync(join(f.root, p));
   assert.deepEqual(Object.keys(samples).sort(), Object.keys(stacks).sort());
+  f.file("tester.ini","[Tester]\n");
   const paths = [];
   for (const [ext, model, test] of Object.values(samples)) {
     f.file("src/model." + ext, model);

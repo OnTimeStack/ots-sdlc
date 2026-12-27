@@ -9,6 +9,7 @@ import {
   staticAsset,
   appPage,
   testPath,
+  nodeTestEntry,
   directTest,
 } from "./project-layout.js";
 import { z } from "zod";
@@ -48,7 +49,9 @@ export function kind(
   if (appPage.test(path)) return "page";
   if (buildFile.test(path)) return "manifest";
   if (familyOf(path) || presentation.test(path))
-    return nativeTest.test(path) || testPath.test(path) || directTest.test(path)
+    return nativeTest.test(path) ||
+      testPath.test(path) ||
+      nodeTestEntry.test(path)
       ? "test"
       : "source";
 }
@@ -70,6 +73,11 @@ export type DocumentationEvidence = {
   pages: Map<string, Page>;
   mediaInput: boolean;
   findings: DocFinding[];
+  commands?: {
+    references: number;
+    unverified: number;
+    execution: "unverified";
+  };
 };
 const root = "README.md";
 const aggregate = /^make (?:test|check)\b/;
@@ -267,6 +275,7 @@ export function auditDocumentation(
     authorized: false,
     scope: "documentation-structure",
     findings,
+    commands: evidence.commands,
     changed,
     pending,
     coverage: {
