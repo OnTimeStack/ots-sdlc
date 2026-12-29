@@ -584,7 +584,7 @@ export async function greenfield(
         jobs.every((j) => j.context === p.context),
         "stale advice",
       );
-      await supervise(grant, dir, live, phase, jobs);
+      await supervise(grant, dir, live, phase, jobs, state.key.sessionID);
     }
     state.build = {
       start: live.candidate,
@@ -867,7 +867,7 @@ export async function greenfield(
           "missing current review",
         );
         const jobs = latest.keys.map((k) => state.jobs[k]);
-        await supervise(grant, dir, live, "review", jobs);
+        await supervise(grant, dir, live, "review", jobs, state.key.sessionID);
         const reports = jobs.map((j) => ({
           agent: j.agent,
           text: j.receipt.text,

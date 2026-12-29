@@ -104,7 +104,7 @@ export async function specialists(
       const choice = await portfolioChoice(
         { models, model, policy, agent, sessionID },
         profile,
-        { lifecycle: true, execute: true, controller },
+        { lifecycle: true, execute: true, controller, assignment: id },
       );
       check(
         choice?.selected && Number.isFinite(choice.quality),
@@ -170,6 +170,8 @@ export async function specialists(
       tickets.set(child.id, ticket);
       append("assigned", {
         id,
+        stage,
+        revision: live.candidate,
         sessionID: child.id,
         agent,
         selected,
@@ -257,6 +259,7 @@ export async function specialists(
       live,
       "pre-integration",
       results.map((r) => r.job),
+      state.key.sessionID,
     );
     append("independent-observation", prerequisite);
     results.push(
@@ -269,31 +272,27 @@ export async function specialists(
       ),
     );
   }
-  if (
-    grant.projects?.some(
-      (p) =>
-        p.directory === ctx.location.directory && p.localDevelopment === true,
-    )
-  ) {
-    const observation = await supervise(
-      grant,
-      ctx.location.directory,
-      live,
-      stage,
-      results.map((r) => r.job),
-    );
-    append("independent-observation", observation);
-    if (["discovery", "planning", "review"].includes(stage)) {
-      state.phases ??= {};
-      state.phases[stage] = {
-        observation,
-        keys: results.map((r) =>
-          Object.keys(state.jobs).find((k) => state.jobs[k] === r.job),
-        ),
-        context: digest(text),
-      };
-      append("phase-complete", { phase: stage, revision: live.candidate });
-    }
+  // The independent re-read also covers diagnostic sessions on existing
+  // projects, including the integration reviewer and any repair proposal.
+  const observation = await supervise(
+    grant,
+    ctx.location.directory,
+    live,
+    stage,
+    results.map((r) => r.job),
+    state.key.sessionID,
+  );
+  append("independent-observation", observation);
+  if (["discovery", "planning", "review"].includes(stage)) {
+    state.phases ??= {};
+    state.phases[stage] = {
+      observation,
+      keys: results.map((r) =>
+        Object.keys(state.jobs).find((k) => state.jobs[k] === r.job),
+      ),
+      context: digest(text),
+    };
+    append("phase-complete", { phase: stage, revision: live.candidate });
   }
   return results.map(({ agent, text }) => ({ agent, text }));
 }

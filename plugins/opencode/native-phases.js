@@ -32,6 +32,16 @@ export function openProject(config, project) {
   }
   return inspection(config, dir);
 }
+// Existing projects may preview an idea in a synthetic conversation. This
+// route has no implementation transition, including after a walkthrough.
+export function advisoryStage(state, text, changed, live) {
+  const stage = classify(text, state.stage, changed);
+  if (stage !== "planning" && stage !== "prototype") return stage;
+  if (live.supervised || live.registered !== false || !state.turns?.at(-1)?.answer)
+    return "planning";
+  if (state.stage !== "planning" && state.stage !== "prototype") return "planning";
+  return decisions(text, state.stage).tryPrototype ? "prototype" : "planning";
+}
 export function nextLocal(state, text) {
   const prev = state.stage;
   if (!prev) return "discovery";

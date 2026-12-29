@@ -125,6 +125,20 @@
   ],
   "groups": [
     {
+      "id": "P70",
+      "capability": "Blind operational autonomy",
+      "surface": "local",
+      "harness": [
+        "tests/autonomy.test.mjs"
+      ],
+      "eval": "Bind isolated attempts, native observations, negative controls and current specialist evidence.",
+      "positive": "P70-01",
+      "negative": "P70-02",
+      "cases": 43,
+      "limit": "Obtain independent live client observations in all three work types.",
+      "gap": "Obtain independent live client observations in all three work types."
+    },
+    {
       "id": "P69",
       "capability": "Protected Pages deployment",
       "surface": "local",
@@ -243,7 +257,7 @@
       "eval": "Check project skills, Git persistence, local MCP, native specialist routing, cost controls and retired installers.",
       "positive": "P62-12",
       "negative": "P62-13",
-      "cases": 179,
+      "cases": 182,
       "limit": "Local checks only. Verify deployed enforcement independently.",
       "gap": "Verify live project behavior and the trusted host independently."
     },

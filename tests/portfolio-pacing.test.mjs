@@ -129,3 +129,33 @@ it("P62-79 Given missing or invalid controller windows, when pacing a specialist
   assert.equal(invalid.funding, "existing");
   assert.deepEqual(claims, []);
 });
+
+it("P62-191 Given a successful native subscription reservation, when recording its selection, then expose only the exact claim for reconciliation", async () => {
+  // Given
+  const { choose } = trial();
+  let claim;
+  const controller = async (_, req) => {
+    if (req.action === "inspect")
+      return {
+        openai: {
+          at: Date.now() / 1000,
+          available: true,
+          models: ["alpha"],
+          points: 5,
+          windows: [{ minutes: 10080, used: 1, reserved: 0 }],
+        },
+      };
+    claim = req.claim;
+    return { reserved: true, claim };
+  };
+  // When
+  const preview = await choose("ots-discovery-product", {
+    controller,
+    execute: false,
+  });
+  const actual = await choose("ots-discovery-product", { controller });
+  // Then
+  assert.equal(preview.subscriptionClaim, undefined);
+  assert.match(claim, /^[0-9a-f]{64}$/);
+  assert.equal(actual.subscriptionClaim, claim);
+});

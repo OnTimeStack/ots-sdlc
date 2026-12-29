@@ -253,7 +253,7 @@ export function classify(text, previous, changed) {
   // A direction may initiate analysis only. It is never a write grant.
   if (
     previous === "discovery" &&
-    /^(?:I choose |I prefer |Proceed with |Go with |Let.s go with |Escolho |Prefiro |Siga com |Vamos (?:de|com) |Pode seguir com |Aceito |Adote |(?:A )?Opção |Elijo |Prefiero |Opción |(?:Yes|Sim|Sí)[, ]).+/iu.test(
+    /^(?:I choose |I prefer |Proceed with |Go with |Let.s go with |Escolho |Prefiro |Siga com |Segue com |Vamos (?:de|com) |Pode seguir com |Aceito |Adote |(?:A )?Opção |Elijo |Prefiero |Opción |(?:Yes|Sim|Sí)[, ]).+/iu.test(
       text.trim().normalize("NFC"),
     ) &&
     !/[?]/.test(text)
