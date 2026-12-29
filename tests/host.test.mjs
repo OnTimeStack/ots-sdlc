@@ -22,6 +22,10 @@ import {
   combine,
   mcpSession,
 } from "../dist/index.js";
+import {
+  directorySupervisionPolicy,
+  supervisionPolicy,
+} from "../dist/domain/instructions.js";
 import { materialize, views } from "../scripts/plugins.mjs";
 const cleanup = [];
 afterEach(() => {
@@ -339,8 +343,14 @@ describe("host cases from 1", () => {
     // Then
     const standalone = result[hosts.indexOf("claude")];
     assert.doesNotMatch(standalone, /ots_review/);
-    for (const skill of result) {
-      assert.ok(skill.startsWith(standalone));
+    assert.ok(standalone.includes(directorySupervisionPolicy));
+    const integrated = standalone.replace(
+      directorySupervisionPolicy,
+      supervisionPolicy,
+    );
+    for (const [index, skill] of result.entries()) {
+      const expected = hosts[index] === "claude" ? standalone : integrated;
+      assert.ok(skill.startsWith(expected));
       assert.match(skill, /Challenge each invariant/);
     }
     assert.match(

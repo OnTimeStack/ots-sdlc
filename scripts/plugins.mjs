@@ -14,6 +14,7 @@ import { dirname, resolve, join, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { adapterVersion as version, hosts } from "../dist/index.js";
 import {
+  directorySupervisionPolicy,
   interfacePolicy,
   specialistPolicy,
   supervisionPolicy,
@@ -73,7 +74,7 @@ export function skillFiles(standalone = false) {
       "\n\nSingle-agent defaults apply only to coding. Within grants and budgets, have a trusted host automatically dispatch a distinct read-only agent per role in isolated contexts. " +
       specialistPolicy +
       " Before advancing, require externally authenticated execution receipts for each role, task, phase and revision. Requests and queue entries cannot prove execution. If the host is absent or unqualified or proof is incomplete, offer guidance only and block delivery.\n\n" +
-      supervisionPolicy +
+      (standalone ? directorySupervisionPolicy : supervisionPolicy) +
       interfacePolicy +
       "\n\n" +
       (["discover", "plan", "implement"].includes(id)
@@ -85,7 +86,7 @@ export function skillFiles(standalone = false) {
       (id === "implement" || id === "review" || id === "deliver"
         ? "After every implementation and correction, automatically run verification and ots-review before delivery. Request all eleven independent reviews through an authorized host. Enforce grants, isolation and budgets before delegation. Recheck changed revisions. Withhold delivery when specialist evidence is missing, stale or not independently verified. A human skip never waives technical review. "
         : "") +
-      body +
+      (standalone ? body.replace(" scripts/pages.mjs", "") : body) +
       "\n\n" +
       boundary +
       (id === "review"

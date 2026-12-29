@@ -6,6 +6,10 @@ import { tmpdir } from "node:os";
 import { checkClaudeText, listing } from "../scripts/marketplace.mjs";
 import { views, checkDirectory } from "../scripts/plugins.mjs";
 import { hosts, executionClients } from "../dist/index.js";
+import {
+  directorySupervisionPolicy,
+  supervisionPolicy,
+} from "../dist/domain/instructions.js";
 
 describe("Marketplace packaging", () => {
   it("P26-01 Given four listing variants, when comparing each role, then all skills match the shared source", () => {
@@ -23,8 +27,11 @@ describe("Marketplace packaging", () => {
       for (const host of hosts) {
         const path = "plugins/" + host + suffix;
         assert.equal(files[path], current[path]);
-        assert.equal(files[path].slice(0, original.length), original);
-        const extra = files[path].slice(original.length).trim();
+        const comparable = files[path]
+          .replace(supervisionPolicy, directorySupervisionPolicy)
+          .replace(" scripts/pages.mjs", "");
+        assert.equal(comparable.slice(0, original.length), original);
+        const extra = comparable.slice(original.length).trim();
         if (host === "claude" || role === "plan") assert.equal(extra, "");
         else {
           if (role === "discover" || role === "implement")
@@ -178,6 +185,10 @@ describe("Claude directory policy", () => {
         "https://example.org",
         "[support](https://example.org)",
         "www.example.org",
+        "example.org",
+        "specialists.review",
+        "specialists.implementationReady",
+        "scripts/supervisor.mjs",
         "npm install example",
         "SessionStart",
         "$TOKEN",
@@ -200,7 +211,8 @@ describe("Claude directory policy", () => {
   });
   it("P26-09 Given no folder binding, when invoking any skill, then a prompt suffices and the user chooses any project scope", () => {
     // Given
-    const profiles = [listing("fixture"), views("manual"), views("directory")];
+    const manual = views("manual");
+    const profiles = [listing("fixture"), manual, views("directory")];
     // When
     for (const profile of profiles) {
       const skills = Object.entries(profile).filter(([k]) =>
@@ -233,7 +245,7 @@ describe("Claude directory policy", () => {
           );
         }
       }
-      for (const [, text] of skills) {
+      for (const [path, text] of skills) {
         assert.match(text, /No folder binding is required/);
         assert.match(text, /project the user selects/);
         assert.match(text, /Never search parent or sibling folders/);
@@ -261,18 +273,39 @@ describe("Claude directory policy", () => {
           text,
           /absent or unqualified.*guidance only.*block delivery/,
         );
-        assert.match(
-          text,
-          /operator runs.*scripts\/supervisor\.mjs.*outside the checkout.*all five editors/,
-        );
-        assert.match(
-          text,
-          /auto prepare.*specialists\.implementationReady.*true.*before coding/,
-        );
-        assert.match(
-          text,
-          /auto finish.*specialists\.review.*verified.*before delivery/,
-        );
+        if (profile !== manual && path.startsWith("plugins/claude/")) {
+          assert.match(
+            text,
+            /operator runs.*outside the checkout.*all five editors/,
+          );
+          assert.match(
+            text,
+            /Require confirmed specialist readiness before coding/,
+          );
+          assert.match(
+            text,
+            /Require verified specialist review and all other gates to pass before delivery/,
+          );
+          assert.doesNotMatch(
+            text,
+            /scripts\/|auto prepare|auto finish|specialists\./,
+          );
+        } else {
+          if (path.endsWith("/ots-deliver/SKILL.md"))
+            assert.match(text, /trusted core scripts\/pages\.mjs/);
+          assert.match(
+            text,
+            /operator runs.*scripts\/supervisor\.mjs.*outside the checkout.*all five editors/,
+          );
+          assert.match(
+            text,
+            /auto prepare.*specialists\.implementationReady.*true.*before coding/,
+          );
+          assert.match(
+            text,
+            /auto finish.*specialists\.review.*verified.*before delivery/,
+          );
+        }
         assert.match(
           text,
           /Wait for current.*Never start duplicate agents or attest your own work/,

@@ -37,7 +37,7 @@ export const launch = {
 export function checkClaudeText(files) {
   const prefix = "plugins/claude/";
   const flagged =
-    /(?:[a-z][a-z0-9+.-]*:\/\/|\bwww\.|\]\(|\x60{3}|~{3}|\b(?:npm|npx|pnpm|yarn|curl|wget|SessionStart|CLAUDE\.md)\b|--allowedTools|\$(?:\{|[A-Z_])|&#(?:x[0-9a-f]+|\d+);)/i;
+    /(?:[a-z][a-z0-9+.-]*:\/\/|\bwww\.|\b[a-z0-9][a-z0-9-]*\.[a-z]{2,}\b|\]\(|\x60{3}|~{3}|\b(?:npm|npx|pnpm|yarn|curl|wget|SessionStart|CLAUDE\.md)\b|--allowedTools|\$(?:\{|[A-Z_])|&#(?:x[0-9a-f]+|\d+);)/i;
   for (const [path, value] of Object.entries(files)) {
     if (!path.startsWith(prefix) || path === prefix + ".claude-plugin/icon.png")
       continue;

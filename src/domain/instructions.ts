@@ -5,9 +5,21 @@ import { stacks } from "./project-layout.js";
 export const specialistPolicy =
   "For features, run product, technology, engineering, ux, design-system, accessibility and i18n in discovery and again in planning. For review, run architecture, documentation, agent guidance, security, QA, platform, ux, design-system, accessibility and i18n. Run integration only after all ten reports. Even for non-UI work, require each role to assess scope, identify affected consumers and justify any inapplicable checks. Never skip a role.";
 
-export const supervisionPolicy =
-  "For governed work, the operator runs the trusted private watcher scripts/supervisor.mjs outside the checkout. It handles specialist dispatch for all five editors. Wait for current supervised evidence and recheck the trusted CLI report. Never start duplicate agents or attest your own work. In auto prepare, require specialists.implementationReady to be true before coding. In auto finish, require specialists.review to be verified and all other gates to pass before delivery. Read these fields under governance when wrapped. Stop on missing, blocked, unavailable or expired proof. Without a supervisor, limit work to advisory guidance and local diagnostics. Never pass prompts, source or secrets to the CLI.\n\n" +
-      "Use only eligible, evaluated models available within the current client and budget. Recheck project, task and revision before resuming. Treat local memory as context only. Keep optional audit capture off unless explicitly enabled. Never expose private history or treat it as approval. Verify ten distinct current reviews before starting integration.\n\n";
+function supervision(standalone: boolean) {
+  return (
+    "For governed work, the operator runs the trusted private watcher" +
+    (standalone ? "" : " scripts/supervisor.mjs") +
+    " outside the checkout. It handles specialist dispatch for all five editors. Wait for current supervised evidence and recheck the trusted CLI report. Never start duplicate agents or attest your own work. " +
+    (standalone
+      ? "Require confirmed specialist readiness before coding. Require verified specialist review and all other gates to pass before delivery."
+      : "In auto prepare, require specialists.implementationReady to be true before coding. In auto finish, require specialists.review to be verified and all other gates to pass before delivery. Read these fields under governance when wrapped.") +
+    " Stop on missing, blocked, unavailable or expired proof. Without a supervisor, limit work to advisory guidance and local diagnostics. Never pass prompts, source or secrets to the CLI.\n\n" +
+    "Use only eligible, evaluated models available within the current client and budget. Recheck project, task and revision before resuming. Treat local memory as context only. Keep optional audit capture off unless explicitly enabled. Never expose private history or treat it as approval. Verify ten distinct current reviews before starting integration.\n\n"
+  );
+}
+
+export const supervisionPolicy = supervision(false);
+export const directorySupervisionPolicy = supervision(true);
 
 export const interfacePolicy =
   [
