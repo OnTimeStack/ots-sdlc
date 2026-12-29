@@ -3,7 +3,7 @@ import { turnOrder } from "./host-transport.mjs";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, lstatSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { hosts, liveBatchSchema } from "../dist/index.js";
+import { executionClients as hosts, liveBatchSchema } from "../dist/index.js";
 import { assessBehavior } from "../dist/domain/agent-replay.js";
 import { parseIntegerMessage } from "../dist/adapters/strict-json.js";
 import { fixture, fixtureProfiles } from "./fixtures.mjs";

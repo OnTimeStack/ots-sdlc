@@ -1,8 +1,16 @@
 #!/usr/bin/env node
 import { releaseNotes } from "./delivery.mjs";
 import { createHash, createPublicKey, verify } from "node:crypto";
-import { readSync } from "node:fs";
+import { existsSync, readSync } from "node:fs";
 import { execFileSync } from "node:child_process";
+// The published package ships JavaScript. The GitHub Action runs from source.
+const compiled = new URL(
+  "../dist/adapters/specialist-proof.js",
+  import.meta.url,
+);
+const { verifySpecialists } = await import(
+  existsSync(compiled) ? compiled.href : "../src/adapters/specialist-proof.ts"
+);
 const oid = /^[a-f0-9]{40}$/;
 const inventory = ".ots-artifacts.json";
 function requireEvidence(ok) {
@@ -49,12 +57,25 @@ function manifest(raw, task) {
     );
   return data;
 }
-export function verifyRange({ cwd, base, head, repository, publicKey }) {
+export function verifyRange({
+  cwd,
+  base,
+  head,
+  repository,
+  publicKey,
+  specialistKey,
+  specialistProofs,
+}) {
   requireEvidence(
     typeof repository === "string" &&
       /^[1-9][0-9]{0,19}$/.test(repository) &&
       [base, head].every((s) => typeof s === "string" && oid.test(s)) &&
-      head !== base,
+      head !== base &&
+      typeof specialistKey === "string" &&
+      specialistKey !== publicKey &&
+      specialistProofs &&
+      typeof specialistProofs === "object" &&
+      !Array.isArray(specialistProofs),
   );
   const key = createPublicKey({
     key: Buffer.from(publicKey, "base64"),
@@ -189,7 +210,29 @@ export function verifyRange({ cwd, base, head, repository, publicKey }) {
     }
     cursor = parent;
   }
-  requireEvidence(!pending && tasks.size > 0);
+  requireEvidence(
+    !pending &&
+      tasks.size > 0 &&
+      Object.keys(specialistProofs).length === tasks.size,
+  );
+  const used = new Set();
+  for (const task of tasks) {
+    requireEvidence(Object.hasOwn(specialistProofs, task));
+    const proof = { ...specialistProofs[task] };
+    requireEvidence(
+      verifySpecialists(
+        specialistKey,
+        proof,
+        { scope: "range", repository, revision: head, base, task },
+        "review",
+      ) === true,
+    );
+    for (const row of JSON.parse(proof.payload).rows)
+      for (const digest of [row.context, row.output, row.receipt]) {
+        requireEvidence(!used.has(digest));
+        used.add(digest);
+      }
+  }
   return { status: "passed", tasks: tasks.size, signedReviews, signedSkips };
 }
 export function reportRange(input) {
@@ -245,5 +288,7 @@ if (
       base,
       head,
       publicKey: process.env.OTS_REVIEW_PUBLIC_KEY,
+      specialistKey: process.env.OTS_SPECIALIST_KEY,
+      specialistProofs: JSON.parse(process.env.OTS_SPECIALIST_PROOFS),
     };
   });

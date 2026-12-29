@@ -1,0 +1,1023 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "string",
+          "const": "non-ui"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^[ -~]+$"
+        },
+        "inventory": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "candidate": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "surface",
+        "reason",
+        "inventory",
+        "candidate"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "string",
+          "const": "ui"
+        },
+        "candidate": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "website": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "non-web"
+                },
+                "inventory": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 400,
+                  "pattern": "^[ -~]+$"
+                }
+              },
+              "required": [
+                "kind",
+                "inventory",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "website"
+                },
+                "inventory": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "policy": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "pages": {
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "locale": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "visibility": {
+                        "type": "string",
+                        "enum": [
+                          "indexable",
+                          "excluded",
+                          "private",
+                          "local"
+                        ]
+                      },
+                      "target": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      },
+                      "checks": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                        },
+                        "additionalProperties": {
+                          "type": "object",
+                          "properties": {
+                            "result": {
+                              "type": "string",
+                              "const": "pass"
+                            },
+                            "artifact": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            }
+                          },
+                          "required": [
+                            "result",
+                            "artifact"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "runs": {
+                        "minItems": 6,
+                        "maxItems": 6,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "artifact": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "target": {
+                              "type": "string",
+                              "pattern": "^[a-f0-9]{64}$"
+                            },
+                            "version": {
+                              "type": "string",
+                              "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][a-zA-Z0-9.-]+)?$"
+                            },
+                            "profile": {
+                              "type": "string",
+                              "enum": [
+                                "mobile",
+                                "desktop"
+                              ]
+                            },
+                            "performance": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "accessibility": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "bestPractices": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            },
+                            "seo": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 100
+                            }
+                          },
+                          "required": [
+                            "artifact",
+                            "target",
+                            "version",
+                            "profile",
+                            "performance",
+                            "accessibility",
+                            "bestPractices",
+                            "seo"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "group",
+                      "locale",
+                      "visibility",
+                      "target",
+                      "checks",
+                      "runs"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "inventory",
+                "policy",
+                "pages"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "acceptance": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "checks": {
+          "type": "object",
+          "properties": {
+            "journey": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "nielsen": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "loading": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "empty": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "error": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "success": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "recovery": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "touch": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "responsive": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "overlap": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "overflow": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "peeking": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "containerFit": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "safeAreas": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "virtualKeyboard": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "inputSwitch": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "stateContinuity": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "connectivity": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "performance": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "visual": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "tokens": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "typography": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "spacing": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "components": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "lightMode": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "darkMode": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "displayDensity": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "keyboard": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "focus": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "semantics": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "screenReader": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "method": {
+                  "type": "string",
+                  "const": "screen-reader-session"
+                },
+                "reader": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 100
+                },
+                "platform": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 100
+                }
+              },
+              "required": [
+                "result",
+                "artifact",
+                "method",
+                "reader",
+                "platform"
+              ],
+              "additionalProperties": false
+            },
+            "contrast": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "zoomReflow": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "reducedMotion": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "gestureAlternative": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "locale": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "fallback": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "formats": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "textExpansion": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            },
+            "direction": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "type": "string",
+                  "const": "pass"
+                },
+                "artifact": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "result",
+                "artifact"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "journey",
+            "nielsen",
+            "loading",
+            "empty",
+            "error",
+            "success",
+            "recovery",
+            "touch",
+            "responsive",
+            "overlap",
+            "overflow",
+            "peeking",
+            "containerFit",
+            "safeAreas",
+            "virtualKeyboard",
+            "inputSwitch",
+            "stateContinuity",
+            "connectivity",
+            "performance",
+            "visual",
+            "tokens",
+            "typography",
+            "spacing",
+            "components",
+            "lightMode",
+            "darkMode",
+            "displayDensity",
+            "keyboard",
+            "focus",
+            "semantics",
+            "screenReader",
+            "contrast",
+            "zoomReflow",
+            "reducedMotion",
+            "gestureAlternative",
+            "locale",
+            "fallback",
+            "formats",
+            "textExpansion",
+            "direction"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "surface",
+        "candidate",
+        "website",
+        "acceptance",
+        "checks"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

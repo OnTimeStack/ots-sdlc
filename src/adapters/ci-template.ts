@@ -52,6 +52,13 @@ jobs:
         id: inventory
         working-directory: candidate
         run: node ../policy/.github/ots-sdlc/adapters/ci-runner.js --inventory
+      - name: Require independently observed specialists on the exact revision
+        env:
+          OTS_SPECIALIST_KEY: \${{ vars.OTS_SPECIALIST_KEY }}
+          OTS_SPECIALIST_BINDING: \${{ vars.OTS_SPECIALIST_BINDING }}
+          OTS_SPECIALIST_PROOF: \${{ vars.OTS_SPECIALIST_PROOF }}
+          OTS_BASE: \${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before || github.sha }}
+        run: node policy/.github/ots-sdlc/adapters/specialist-proof.js
       - name: Validate the governance mode and protected test evidence
         id: native
         env:

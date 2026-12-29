@@ -6,7 +6,7 @@ OTS SDLC gives founders, developers and product teams a shared way to build and 
 
 Whether you’re launching a product, extending an existing system or fixing a bug, OTS SDLC helps your team apply consistent engineering standards. It connects requirements to code and tests, guides adversarial reviews and uses repeatable checks to flag risks before release. After launch, you can assess whether the change helped users and turn incidents into regression tests to prevent repeat failures.
 
-**Public beta 0.2.0-rc.13 (unpublished candidate)** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
+**Public beta 0.3.0 (unpublished candidate pending independent qualification)** · [MIT](LICENSE) · [Workflow](#workflow) · [School example](#a-face-blurring-app-for-schools) · [Stack](#stack-and-engineering-coverage) · [Architecture](#architecture-and-design-patterns) · [Harnesses and evals](#harnesses-and-evals)
 
 ## Workflow
 
@@ -301,7 +301,9 @@ The [deterministic metric gate](docs/metric-gate.md) compares every scenario wit
 
 [Eval-Driven Design (EDD)](docs/governance.md#host-managed-registration) starts with examples and acceptance thresholds. Compare designs against that baseline, inspect failures and check unseen cases before shipping. Once authorized, preparation creates the Dev Container and architecture-aware AGENTS.md, RULES.md, CLAUDE.md and GEMINI.md. Existing files are preserved.
 
-[Agent selection](docs/automation.md#scoped-delegation) compares the same cases across all affected profiles. A specialist starts read-only. Delegation requires a capable host and separate permission. The optional [Orca adapter](docs/orca.md) checks the assigned task and isolated checkout, prevents duplicate starts and tracks uncertain outcomes.
+[Specialist execution](docs/governance.md#specialist-execution-evidence) can use the [local supervisor](docs/supervisor.md) with on-device AI sessions on compatible Macs. [UX/UI](docs/ux-ui.md) adds four specialist perspectives to every phase. [Website quality](docs/website.md) covers SEO, AEO, GEO, exposure and local Lighthouse audits per page and locale. The [trusted collector](docs/collector.md) automatically checks static previews with Lighthouse and the Orca screen reader after native verification. Registered preparation checks seven discovery and seven planning results, including a scoped experience plan. Delivery requires ten independent reviews and a final integration review tied to the current revision, even with a human skip. Skills and read-only MCP routes can explain missing proof. They cannot grant approval.
+
+[Agent selection](docs/automation.md#scoped-delegation) compares the same cases across all affected profiles. A specialist starts read-only. Delegation requires a capable host and separate permission. The [private supervisor](docs/supervisor.md) checks the assigned task and isolated checkout, prevents duplicate starts and tracks uncertain outcomes.
 
 An [existing project audit](docs/governance.md#existing-project-audit) shows missing instructions, changed CI files and unverified tests for each detected profile, even without local registration. Check [documented commands](docs/governance.md#checking-documented-commands) for missing targets and incompatible engine requirements. [Upgrade in stages](docs/governance.md#incremental-migration) to preserve custom project rules.
 
@@ -312,9 +314,9 @@ Generated GitHub workflows require [product test results](docs/automation.md#nat
 ## Test inventory
 
 <!-- capability results -->
-Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 48 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
+Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 60 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
 
-**61 test groups · 1048 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**61 test groups · 1292 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -329,8 +331,8 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 | [Incremental project migration](tests/policy-migration.test.mjs) | Preview, bind and recheck each managed change. Reject drift and preserve local guidance. | 9 | Review trusted records and authorize policy cutover separately. |
 | [Existing project audit](tests/project-audit.test.mjs) | Compare policy, agent guidance and product test configuration on each profile. | 4 | Verify test execution, builds and provider enforcement separately. |
 | [Model decision checks](tests/model-decisions.test.mjs) | Matched decisions, review controls and evidence isolation. | 11 | Offline scoring tests only. Run models and qualify clients separately. |
-| [Orca supervision](tests/orca.test.mjs) | Verify local task identity, single-use delegation, isolation, recovery and confirmed exit across all profiles. | 12 | Local checks only. Verify deployed enforcement independently. |
-| [Zed and Delta compatibility](tests/zed.test.mjs) · [delta.test.mjs](tests/delta.test.mjs) | Check shared skills, Delta overrides and Git persistence. Test local MCP and ACP forwarding in Zed. | 18 | Local checks only. Verify deployed enforcement independently. |
+| [Retired orchestration commands](tests/orca.test.mjs) | Reject obsolete CLI and library entry points. | 2 | Local checks only. Verify deployed enforcement independently. |
+| [OpenCode compatibility](tests/opencode.test.mjs) · [zed.test.mjs](tests/zed.test.mjs) · [delta.test.mjs](tests/delta.test.mjs) · [portfolio-pacing.test.mjs](tests/portfolio-pacing.test.mjs) · [regions.test.mjs](tests/regions.test.mjs) · [native-budget.test.mjs](tests/native-budget.test.mjs) · [native-checks.test.mjs](tests/native-checks.test.mjs) · [native-workflow.test.mjs](tests/native-workflow.test.mjs) · [client-contract.test.mjs](tests/client-contract.test.mjs) · [native-materialize.test.mjs](tests/native-materialize.test.mjs) · [native-observer.test.mjs](tests/native-observer.test.mjs) · [native-phases.test.mjs](tests/native-phases.test.mjs) | Check project skills, Git persistence, local MCP, native specialist routing, cost controls and retired installers. | 179 | Local checks only. Verify deployed enforcement independently. |
 | [Incident feedback](tests/feedback.test.mjs) | Connect verified findings to private lessons, scoped issues and recurring checks. | 6 | Local checks only. Verify deployed enforcement independently. |
 | [Optional observability](tests/monitoring.test.mjs) | Require complete daily signals and guard each scheduled read. | 8 | Local checks only. Verify deployed enforcement independently. |
 | [Scoped delegation](tests/delegation.test.mjs) | Compare specialists across frozen cases and limit handoff authority. | 6 | Local checks only. Verify deployed enforcement independently. |
@@ -356,7 +358,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 | [Native adapters](tests/native.test.mjs) | Native build, test, coverage, mutation and metric receipts | 8 | Synthetic reports. Real collectors need host authentication |
 | [Engineering contract](tests/conformance.test.mjs) | Profile equivalence and authenticated applicability | 11 | Synthetic receipts only. No automatic approval |
 | [Capability inventory](tests/conformance.test.mjs) | Runner classification and guardrail evidence | 5 | Inventory only. No runtime qualification |
-| [Project governance](tests/governance.test.mjs) | Project registration, script dependencies and delivery evidence | 29 | Static checks and trusted local records. No release authority |
+| [Project governance](tests/governance.test.mjs) | Project registration, script dependencies and delivery evidence | 61 | Static checks and trusted local records. No release authority |
 | [Deterministic metrics](tests/metrics.test.mjs) | Per-case limits and baseline regressions | 16 | Frozen evidence only. No model or network |
 | [Documentation governance](tests/documentation.test.mjs) | Reader guidance, links and change coverage | 17 | Local structural checks only. Accuracy needs review |
 | [Architecture governance](tests/architecture.test.mjs) | Module evidence and owner decisions | 27 | Language-specific syntax and shared boundary checks. Run native tests separately |
@@ -376,13 +378,13 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 | [Experiments](tests/experiment.test.mjs) | Isolated synthetic comparisons | 45 | Fresh production evidence required |
 | [Sizing, proposals and budgets](tests/commerce.test.mjs) | Reviewed scope and simulated usage | 54 | No live spending authority |
 | [Distribution checks](tests/release.test.mjs) | Scoped receipts | 31 | Offline rehearsal only |
-| [Host adapters](tests/host.test.mjs) · [workflow.test.mjs](tests/workflow.test.mjs) | Bound events | 35 | Simulated hosts only |
+| [Host adapters](tests/host.test.mjs) · [workflow.test.mjs](tests/workflow.test.mjs) | Bound events | 36 | Simulated hosts only |
 | [Discovery and proposals](tests/discovery.test.mjs) | Approved scope | 39 | Unpriced local drafts only |
-| [Adversarial review](tests/review.test.mjs) | Frozen observations | 28 | Trusted independent context required |
+| [Adversarial review](tests/review.test.mjs) | Frozen observations | 30 | Trusted independent context required |
 | [Effects and comparison](tests/core.test.mjs) | Observed actions | 7 | Independent observer required |
 | [Input and telemetry](tests/core.test.mjs) · [inventory.test.mjs](tests/inventory.test.mjs) | Bounded JSON | 10 | Fixed projection only |
-| [Private memory](tests/context.test.mjs) | Scoped fixtures | 34 | Simulated authority |
-| [Workflow and Git](tests/workflow.test.mjs) | Versioned plan | 34 | Two simulated hosts |
+| [Private memory](tests/context.test.mjs) | Scoped fixtures | 39 | Simulated authority |
+| [Workflow and Git](tests/workflow.test.mjs) | Versioned plan | 87 | Two simulated hosts |
 | [Harness and evals](tests/harness.test.mjs) | Bound evidence | 46 | No production estimate |
 
 | Local host | Node | Python | Flutter |
@@ -410,6 +412,6 @@ A pilot covers a synthetic assertion and clean recheck. Workflow and adapter han
 
 Start with the [installation guide and first prompt](docs/install.md) or open [OTS SDLC in the official Claude Directory](https://claude.ai/customize/plugins/id/1d506b6e-a46a-4011-85bc-e9aaf44c185a%40anthropic-plugin-directory?via=directory). You can use the skills without setting up a server.
 
-The guide also covers [Codex, Antigravity and Grok Build](docs/install.md#other-editors), [Zed skills and local MCP verification](docs/install.md#zed-compatibility) and [Delta skills and Git checks](docs/install.md#delta-compatibility). The optional [Model Context Protocol (MCP) tools](docs/install.md#optional-mcp-tools) let your editor run checks on your computer using evidence you supply.
+The guide also covers [Codex, Antigravity and Grok Build](docs/install.md#other-editors) and [OpenCode plugin, specialist model selection and local MCP verification](docs/install.md#opencode-compatibility). The optional [Model Context Protocol (MCP) tools](docs/install.md#optional-mcp-tools) let your editor run checks on your computer using evidence you supply.
 
 [Offline tour](docs/start.md#run-locally) · [Help](docs/start.md#troubleshooting) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Releases](docs/release.md) · [Notices](NOTICE.md) · [Changes](CHANGELOG.md)

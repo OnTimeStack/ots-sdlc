@@ -3,7 +3,7 @@
 import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
-import { hosts } from "../dist/index.js";
+import { executionClients as hosts } from "../dist/index.js";
 import { digest } from "../dist/domain/workflow.js";
 import { checkDirectory } from "./plugins.mjs";
 import { bundle, listing } from "./marketplace.mjs";
@@ -30,7 +30,7 @@ export function transport(host, phase, workspace, plugin, thread) {
   if (thread !== null) uuid.parse(thread);
   const write = writable.has(phase);
   const base = { host, phase, workspace, thread, write };
-  if (host === "antigravity")
+  if (["antigravity", "opencode"].includes(host))
     return {
       ...base,
       surface: "editor",
@@ -119,6 +119,7 @@ const ready = z.strictObject({
   isolated: z.literal(true),
   includedOnly: z.literal(true),
   observerReady: z.literal(true),
+  nativeRuntimeVerified: z.literal(true).optional(),
   disposablePluginProfile: z.literal(true).optional(),
   expires: z.int().positive(),
 });
@@ -142,7 +143,7 @@ export async function connectTransports(root, ports, source, practice = true) {
       "finish",
       "allowance",
       "close",
-      host === "antigravity" ? "editor" : "cli",
+      ["antigravity", "opencode"].includes(host) ? "editor" : "cli",
     ];
     if (
       port?.practice !== practice ||
@@ -160,7 +161,8 @@ export async function connectTransports(root, ports, source, practice = true) {
         r.host === host &&
         r.source === source &&
         r.expires > Date.now() &&
-        (host !== "codex" || r.disposablePluginProfile === true)
+        (!["codex", "opencode"].includes(host) || r.disposablePluginProfile === true) &&
+        (host !== "opencode" || r.nativeRuntimeVerified === true)
       );
     };
     const driver = Object.freeze({

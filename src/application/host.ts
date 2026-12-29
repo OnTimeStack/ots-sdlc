@@ -24,6 +24,7 @@ export function invoke(tool: Tool, args: unknown) {
         version: adapterVersion,
         tools: Object.keys(publicTools),
         privateContext: false,
+        specialistEvidence: "external-verifier-required",
         automatic: false,
         authorized: false,
       };

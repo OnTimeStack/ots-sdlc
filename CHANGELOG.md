@@ -1,5 +1,24 @@
 # Changes and roadmap
 
+## 0.3.0 (pending independent qualification)
+
+- Add local SQLite continuity and optional, bounded audit capture. Keep diagnostic history separate from authorization.
+- Support native OpenCode sessions, controlled model routing and budget renewal. Preserve operator supervision for registered work.
+- Require five clients across twelve qualification profiles. Check all ten independent reviews before integration. Directory skills alone cannot establish autonomous operation.
+
+- Retire the Orca orchestrator, Zed and Delta. Add OpenCode project skills and local MCP settings for both CLI generations. Collect Lighthouse and Orca evidence automatically for supervised static website previews. Renew older website grants.
+- Require website scope in new specialist proofs. Bind SEO, AEO, GEO, exposure checks and mobile and desktop Lighthouse evidence to each website change. Regenerate existing preparation and review records together.
+- Add an independent local supervisor, on-device specialist sessions, protected dispatch records and automatic staged review across clients.
+
+
+Require [UX/UI criteria](docs/ux-ui.md) and evidence for every affected journey. The new 25-execution contract invalidates earlier specialist envelopes. Upgrade the host, workers and skill templates together.
+
+Refine each feature before specification with independent product, technology, engineering, UX, design system, accessibility and internationalization critiques. Require a current choice or explicit delegation. At planning, challenge the MVP and require evidence that a prototype was offered and either declined or validated. Hosts running feature workflows must implement the refinement port.
+
+Require signed execution evidence for registered preparation, checkout delivery, generated governance and every signed task range. Recheck the evidence before delivery effects and completion. Legacy receipts alone no longer satisfy these checks.
+
+Request eleven scoped reviews after implementation. Require independent evidence from each specialist on the current signed workflow revision, including when human review is waived. Hosts using the review port must now supply specialist receipts and verify them. Add an offline local verification loop with no implicit enrollment.
+
 ## 0.2.0-rc.13 (unreleased)
 
 Audit existing projects against the current governance templates across all supported profiles. Separate missing or changed instructions from missing execution evidence.
@@ -17,12 +36,6 @@ Clarify the audience and privacy constraints before proposing changes. Distingui
 Check observed skill activation, architecture authority, measured boundary outcomes and test presence at each protected campaign stage. Stop before the next reservation on a mismatch.
 
 Add offline model decision checks for every profile and plugin. Reject shared reservations, ambiguous isolation and repeated attempts after an uncertain dispatch.
-
-Add optional local Orca supervision with checked task and worktree identities, single-use grants and recovery after uncertain dispatch or stop.
-
-Add Zed project skills, a local MCP settings fragment and an offline check for ACP forwarding. Exercise the installed editor with a local ACP test peer and synthetic MCP data.
-
-Share project skills with Delta and check rule precedence, nested overrides and committed files before use in a new checkout.
 
 Connect daily findings to private incident review, authorized GitHub issues and reviewed regression plans.
 

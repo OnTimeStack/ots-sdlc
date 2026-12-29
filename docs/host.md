@@ -58,7 +58,7 @@ codex plugin remove ots-sdlc@ots-local --json
 List again to verify removal. Discard the temporary profile and its marketplace. For [Antigravity CLI](https://antigravity.google/docs/plugins/) use a clean disposable profile and a freshly generated directory edition. Validate the ZIP in the directory containing the archive, then install its extracted contents from the matching local generator.
 
 ```sh
-agy plugin validate ./ots-sdlc-0.2.0-rc.13-antigravity-directory.zip --strict --json
+agy plugin validate ./ots-sdlc-0.3.0-antigravity-directory.zip --strict --json
 agy plugin install "$market/plugins/antigravity"
 agy plugin list --json
 agy plugin uninstall ots-sdlc
@@ -77,7 +77,7 @@ References include [Claude Code](https://code.claude.com/docs/en/plugins-referen
 
 ## P19 · Local plugin profiles
 
-The installed package exposes `ots-sdlc-plugins`. Keep one private installation per version. The shared runtime generates all four profiles with the same skills. The manual edition resolves paths on the consumer machine. Never redistribute those resolved paths. The directory edition has no executable integration.
+The installed package exposes `ots-sdlc-plugins`. Keep one private installation per version. The shared runtime generates four directory profiles and a fifth set of project skills for OpenCode. OpenCode loads its native plugin separately from the installed core. The manual edition resolves paths on the consumer machine. Never redistribute those resolved paths. The directory edition has no executable integration.
 
 Given an installed package, when generating a fresh manual catalog and running the diagnostic, then the package verifies each expected file and probes the trusted local MCP entry point. Given an altered command, unexpected file, symlink or version mismatch, when checking the profile, then the diagnostic fails without executing the configured command.
 
@@ -86,7 +86,7 @@ Use a fresh private parent outside version control. From a directory containing 
 ```sh
 root="$(mktemp -d)"
 root="$(cd "$root" && pwd -P)"
-npm install --prefix "$root/runtime" --offline --ignore-scripts --no-audit --no-fund ./ots-sdlc-0.2.0-rc.13.tgz
+npm install --prefix "$root/runtime" --offline --ignore-scripts --no-audit --no-fund ./ots-sdlc-0.3.0.tgz
 plugins="$root/runtime/node_modules/.bin/ots-sdlc-plugins"
 "$plugins" manual "$root/market"
 "$plugins" check manual "$root/market"

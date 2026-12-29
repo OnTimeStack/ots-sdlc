@@ -1,3 +1,4 @@
+import { preparedFixture } from "../tests/specialist-fixture.mjs";
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
@@ -136,12 +137,35 @@ export async function withProject(profile, visit, setup) {
         reference,
       );
       const prepareDefault = () => run(base, cli, "auto", "prepare");
-      const prepared = setup
+      const generated = setup
         ? prepareDefault()
         : run(base, cli, "auto", "prepare", "--write", "--ci");
       if (
+        generated.pass ||
+        generated.blockers.join() !== "specialist-preparation-required"
+      )
+        throw Error(
+          "Expected a specialist hold after setup " +
+            JSON.stringify(generated.blockers),
+        );
+      reference.specialists = preparedFixture(generated).record;
+      write(
+        join(
+          home,
+          ".local/share/ots-sdlc/governance",
+          draft.checkout + ".json",
+        ),
+        reference,
+      );
+      const prepared = prepareDefault();
+      if (
+        !prepared.specialists?.implementationReady ||
+        prepared.candidate !== generated.candidate
+      )
+        throw Error("Missing preparation proof");
+      if (
         prepared.devcontainer?.status !== "generated" ||
-        prepared.artifacts?.written.length !== 7 ||
+        generated.artifacts?.written.length !== 7 ||
         !prepared.ci?.pass
       )
         throw Error(
@@ -174,7 +198,7 @@ export async function withProject(profile, visit, setup) {
         !local.devcontainer?.pass ||
         local.families?.join() !== profile ||
         local.blockers.slice().sort().join() !==
-          "current-verification-required,required-check-unverified"
+          "current-verification-required,required-check-unverified,specialist-review-required"
       )
         throw Error(
           JSON.stringify({

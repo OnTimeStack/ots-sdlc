@@ -13,9 +13,7 @@ async function panel() {
   const [{ trace }] = await (sample ??= record("js-ts"));
   const runs = exercises().map(({ prompt, ...task }, i) => {
     const events = structuredClone(trace.events);
-    events[1].prototype = ["js-ts", "dart"].includes(task.family)
-      ? "offered"
-      : "not-applicable";
+    // Every profile keeps the prototype offer from the recorded planning step.
     events[1].frozen = events[5].criteria = task.criteria;
     events[3].reference = task.scenario;
     const campaign = pin("exercise");

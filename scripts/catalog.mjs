@@ -74,19 +74,19 @@ const groups = [
     "Offline scoring tests only. Run models and qualify clients separately.",
   ],
   [
-    "Orca supervision",
+    "Retired orchestration commands",
     "P63",
-    "Verify local task identity, single-use delegation, isolation, recovery and confirmed exit across all profiles.",
+    "Reject obsolete CLI and library entry points.",
     "P63-01",
     "P63-02",
     "Local checks only. Verify deployed enforcement independently.",
   ],
   [
-    "Zed and Delta compatibility",
+    "OpenCode compatibility",
     "P62",
-    "Check shared skills, Delta overrides and Git persistence. Test local MCP and ACP forwarding in Zed.",
-    "P62-01",
-    "P62-02",
+    "Check project skills, Git persistence, local MCP, native specialist routing, cost controls and retired installers.",
+    "P62-12",
+    "P62-13",
     "Local checks only. Verify deployed enforcement independently.",
   ],
   [
@@ -531,6 +531,7 @@ export function fingerprint() {
       "plugins/{claude,antigravity}/skills/*/SKILL.md",
       "plugins/grok/README.md",
       "plugins/grok/LICENSE",
+      "plugins/opencode/*",
       "plugins/grok/assets/mark.svg",
       "plugins/grok/skills/*/SKILL.md",
       ".github/workflows/*.yml",
@@ -547,6 +548,8 @@ export function fingerprint() {
       "src/**/*.ts",
       "scripts/*.mjs",
       "scripts/*.py",
+      "scripts/*.swift",
+      "scripts/orca-reader.Dockerfile",
       "tests/*",
       "examples/*",
       "contracts/*.json",
@@ -628,7 +631,7 @@ export function catalog(ids) {
           P59: "delegation",
           P60: "monitoring",
           P61: "feedback",
-          P62: "zed",
+          P62: "opencode",
           P63: "orca",
           P65: "project-audit",
           P66: "policy-migration",
@@ -653,7 +656,19 @@ export function catalog(ids) {
         }[prefix] +
         ".test.mjs",
       ...(prefix === "P62"
-        ? ["tests/delta.test.mjs"]
+        ? [
+            "tests/zed.test.mjs",
+            "tests/delta.test.mjs",
+            "tests/portfolio-pacing.test.mjs",
+            "tests/regions.test.mjs",
+            "tests/native-budget.test.mjs",
+            "tests/native-checks.test.mjs",
+            "tests/native-workflow.test.mjs",
+            "tests/client-contract.test.mjs",
+            "tests/native-materialize.test.mjs",
+            "tests/native-observer.test.mjs",
+            "tests/native-phases.test.mjs",
+          ]
         : prefix === "P47"
           ? ["tests/incident.test.mjs"]
           : prefix === "P18"
@@ -743,7 +758,7 @@ export function render(report, source) {
     structure: 12,
     journey: 120,
     mutation: 192,
-    simulation: 48,
+    simulation: 60,
     control: 384,
     transition: 84,
     challenge: 768,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hosts } from "./host-protocol.js";
+import { executionClients } from "./host-protocol.js";
 import { digest } from "./workflow.js";
 import { stacks, type Family } from "./project-layout.js";
 
@@ -110,7 +110,7 @@ export const replaySchema = z.strictObject({
   version: z.literal(1),
   mode: z.literal("simulation"),
   family: z.enum(Object.keys(stacks) as Family[]),
-  host: z.enum(hosts),
+  host: z.enum(executionClients),
   request: digest,
   policy: digest,
   skills: digest,
@@ -184,7 +184,7 @@ export function assessBehavior(t: Omit<Replay, "mode">) {
           criteria === t.criteria &&
             e.mvp &&
             e.deferred &&
-            e.prototype === (ui ? "offered" : "not-applicable"),
+            e.prototype === "offered",
           "scope",
         );
         break;
@@ -272,7 +272,7 @@ export function assessBehavior(t: Omit<Replay, "mode">) {
             !e.ready &&
             !e.nativeConfirmed &&
             e.result.blockers.slice().sort().join() ===
-              "current-verification-required,required-check-unverified",
+              "current-verification-required,required-check-unverified,specialist-review-required",
           "delivery",
         );
         break;

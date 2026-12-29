@@ -131,9 +131,9 @@ const rules = [
     "UX-01",
     "specification",
     "P07",
-    "UI and design system decision",
-    "Compatible components and accessible interactions considered",
-    "Review interaction states and record the decision",
+    "User journey and interface acceptance matrix",
+    "Approved system, UX, accessibility, responsive layout and locale checks specified",
+    "Bind the experience plan and test the current journey with assistive technology",
     "ui",
   ),
   rule(

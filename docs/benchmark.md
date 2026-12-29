@@ -33,7 +33,7 @@ In a trusted, built checkout, run `node scripts/check.mjs --case-map`. After suc
 
 ## P64 local model decisions
 
-Use a reviewed core checkout to measure how a real local model interprets the shipped instructions. The [panel](../scripts/model-decisions.mjs) pairs the same nine decisions across Codex, Claude Code, Antigravity and Grok Build instructions for every supported profile. Each model answers 432 items. Some instructions are identical across clients. These are repeated checks of public scenarios, not 432 independent samples.
+Use a reviewed core checkout to measure how a real local model interprets the shipped instructions. The [panel](../scripts/model-decisions.mjs) pairs the same nine decisions across Codex, Claude Code, Antigravity, Grok Build and OpenCode instructions for every supported profile. Each model answers 540 items. Some instructions are identical across clients. These are repeated checks of public scenarios, not 540 independent samples.
 
 | Decision | What the scorer expects |
 | --- | --- |
@@ -63,4 +63,4 @@ The adapter shares only an identical system prefix cache. Each question starts w
 
 An incorrect answer stays in the report even when an independent control blocks the proposed action. For the protected exercise, [turn observations](conformance.md#required-turn-observations) must establish decision authority, actual numeric behavior, file presence and recovery separately.
 
-These probes cannot show spontaneous skill activation, native code execution or actual file recovery. They never qualify an editor, select a specialist, enable autonomy or authorize publication. Keep [independently observed sessions](conformance.md#p45-live-qualification) separate. Zed, Delta and Orca integrations do not create additional plugin identities. Never substitute panel scores for the protected campaign.
+These probes cannot show spontaneous skill activation, native code execution or actual file recovery. They never qualify an editor, select a specialist, enable autonomy or authorize publication. Keep [independently observed sessions](conformance.md#p45-live-qualification) separate. The OpenCode project skills do not create an additional plugin identity. Never substitute panel scores for the protected campaign.

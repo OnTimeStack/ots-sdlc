@@ -19,5 +19,7 @@ reportRange(() => {
     head: pr.head.sha,
     repository: env.GITHUB_REPOSITORY_ID,
     publicKey: env["INPUT_PUBLIC-KEY"],
+    specialistKey: env["INPUT_SPECIALIST-KEY"],
+    specialistProofs: JSON.parse(env["INPUT_SPECIALIST-PROOFS"]),
   };
 });

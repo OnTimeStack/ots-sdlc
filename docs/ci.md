@@ -26,6 +26,8 @@ Given a valid signed pair, when checked locally or by the action, then both repo
 
 ## Consumer setup
 
+Each task in a signed range also needs an independent [specialist proof](governance.md#specialist-execution-evidence), including signed skips. Set OTS_SPECIALIST_KEY to a separately pinned supervisor public key. OTS_SPECIALIST_PROOFS is a JSON object keyed by the exact task IDs with a signed review envelope for each task. Bind scope to `range`, repository to the decimal ID, base and revision to the full range endpoints and task to the matching ID. Keep the private signing key outside the runner.
+
 Use Node 24.21 or later in the Node 24 line and Git with a complete history. The package provides `ots-sdlc-ci`. In a trusted checkout with the public key in OTS_REVIEW_PUBLIC_KEY, supply the decimal repository ID and two full Git SHA-1 commit IDs.
 
 ```sh
@@ -52,7 +54,11 @@ jobs:
       - uses: OWNER/REPOSITORY@REVIEWED_ACTION_SHA
         with:
           public-key: ${{ vars.OTS_REVIEW_PUBLIC_KEY }}
+          specialist-key: ${{ vars.OTS_SPECIALIST_KEY }}
+          specialist-proofs: ${{ vars.OTS_SPECIALIST_PROOFS }}
 ```
+
+The repository variable in this example holds one exact reviewed range. Concurrent changes require independently protected inputs per range. Never aggregate unrelated proofs or reuse the proof of a different head.
 
 ## Signing protocol
 
@@ -66,7 +72,7 @@ Each linear task pair ends its commit messages with a single OTS-Review trailer.
 
 The protocol is ots-review-v1 or ots-skip-v1. The inventory digest is lowercase SHA-256 of the exact .ots-artifacts.json bytes or an empty string for absence. The baseline must contain docs/TASK-ID.json with version 1, task, scope and contract. Use compact JSON or two-space JSON serialization. Scope contains exact repository-relative paths. The contract and all declared unit contracts must be nonempty regular files. Implementation changes are limited to regular files. Symlinks and submodules fail verification. Both signatures must bind the same inventory. The verifier checks up to 50 distinct pairs and bounds each Git response to 12 MB. Exit 1 means unverified. Keep output free of task text.
 
-A passing verdict establishes signed history and path membership only. It cannot prove that a signer inspected the baseline, that a key belongs to a human or that inventory entries match physical files. The local tests use ephemeral keys. They grant no release authority.
+A passing verdict establishes signed history, path membership and authenticated supervisor evidence for every task, including human review skips. Each task requires distinct context, receipt and report digests across the range. It cannot prove that a signer inspected the baseline, that a key belongs to a human or that inventory entries match physical files. The local tests use ephemeral keys. They grant no release authority.
 
 ## P18 · Consumer key enrollment
 

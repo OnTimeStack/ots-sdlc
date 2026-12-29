@@ -1,5 +1,9 @@
+import { confirmExperience } from "../domain/experience.js";
 import {
   reviewSchema,
+  specialistEvidence,
+  specialistPlan,
+  type SpecialistEvidence,
   findings,
   type ReviewInput,
   type Probe,
@@ -36,7 +40,7 @@ export function review(input: unknown, attest?: ReviewAuthority) {
   const role = !s.reviewer
     ? "unavailable"
     : !trusted ||
-        s.author === s.reviewer.id ||
+        s.author.toLowerCase() === s.reviewer.id.toLowerCase() ||
         s.context === s.reviewer.context ||
         s.reviewer.exposed
       ? "self"
@@ -140,8 +144,23 @@ export type ReviewBinding = {
   author: string;
 };
 export type ReviewPort = {
+  // Only enqueue opaque work after the transaction. Acknowledgment never replaces evidence.
+  enqueue?: (job: {
+    role: string;
+    context: string;
+    task: string;
+    revision: string;
+    pin: string;
+    inputs?: string;
+    access: "read-only";
+  }) => boolean;
   snapshot: (binding: ReviewBinding) => unknown;
   attest: ReviewAuthority;
+  specialists: (
+    binding: ReviewBinding,
+    stage: "verification" | "review",
+  ) => unknown;
+  attestSpecialist: (row: SpecialistEvidence) => boolean;
 };
 export function beforeDelivery(
   binding: ReviewBinding,
@@ -159,11 +178,72 @@ export function beforeDelivery(
     s.pin !== binding.pin
   )
     throw Error("Stale review");
-  const result = review(s, port.attest);
+  const result = review(s, port.attest.bind(port));
   if (
     result.technical !== "pass" ||
+    signer.toLowerCase() === binding.author.toLowerCase() ||
     (!skip && (result.role !== "independent" || signer !== s.reviewer?.id))
   )
     throw Error("Review held");
-  return s;
+  const specialists = attestedSpecialists(binding, port, s);
+  if (
+    specialists.some(
+      (row) => row.reviewer.toLowerCase() === signer.toLowerCase(),
+    )
+  )
+    throw Error("Specialist signer conflict");
+  return { ...s, specialists };
+}
+
+// Verify every specialist output before integration and the complete set before delivery.
+export function attestedSpecialists(
+  binding: ReviewBinding,
+  port: ReviewPort | undefined,
+  snapshot?: ReviewInput,
+) {
+  if (!port) throw Error("Missing review");
+  const specialists = specialistEvidence
+    .length(specialistPlan.length - (snapshot ? 0 : 1))
+    .parse(
+      port.specialists({ ...binding }, snapshot ? "review" : "verification"),
+    );
+  const reviewers = new Set([binding.author.toLowerCase()]);
+  const seen = new Set<string>();
+  if (snapshot) seen.add(snapshot.context);
+  if (snapshot?.reviewer) {
+    reviewers.add(snapshot.reviewer.id.toLowerCase());
+    seen.add(snapshot.reviewer.context);
+    seen.add(snapshot.reviewer.receipt);
+  }
+  let lastCompletion = 0;
+  for (const [index, row] of specialists.entries()) {
+    if (row.role === "ux") {
+      if (!row.experience) throw Error("Missing experience evidence");
+      confirmExperience(
+        row.experience.plan,
+        binding.revision,
+        row.experience.report,
+      );
+    } else if (row.experience) throw Error("Unexpected experience evidence");
+    const reviewer = row.reviewer.toLowerCase();
+    if (
+      row.role !== specialistPlan[index]?.role ||
+      row.revision !== binding.revision ||
+      row.pin !== binding.pin ||
+      row.task !== binding.task ||
+      row.author !== binding.author ||
+      reviewers.has(reviewer) ||
+      row.end <= row.start ||
+      (row.role === "integration" && row.start <= lastCompletion) ||
+      port.attestSpecialist(structuredClone(row)) !== true
+    )
+      throw Error("Specialist review held");
+    reviewers.add(reviewer);
+    lastCompletion = Math.max(lastCompletion, row.end);
+    for (const digest of [row.context, row.receipt, row.output]) {
+      if (seen.has(digest)) throw Error("Duplicate specialist evidence");
+      seen.add(digest);
+    }
+  }
+  return specialists;
 }

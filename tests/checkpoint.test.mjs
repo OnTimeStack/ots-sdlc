@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import {
   adapterVersion,
-  hosts,
+  executionClients as hosts,
   checkpoint,
   planConformance,
   connectLifecycle,
@@ -140,7 +140,7 @@ it("P48-06 Given complete artifacts without observed activation, when attempting
   assert.equal(result.status, "UNKNOWN");
 });
 
-it("P48-07 Given four protected launchers, when starting without discovery evidence, then load discovery and retain the hold until a fresh observation", () => {
+it("P48-07 Given five protected launchers, when starting without discovery evidence, then load discovery and retain the hold until a fresh observation", () => {
   // Given
   const data = packet("discovery");
   for (const host of hosts) {

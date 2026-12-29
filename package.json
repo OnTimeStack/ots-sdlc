@@ -1,6 +1,6 @@
 {
   "name": "ots-sdlc",
-  "version": "0.2.0-rc.13",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Offline decisions for software delivery",
@@ -28,16 +28,24 @@
     "src/domain/publication.ts",
     "src/domain/operations.ts",
     "plugins/claude/README.md",
+    "plugins/opencode",
     "tests/*.mjs",
     "tests/*.py",
     "tests/*.json",
     "scripts/*.mjs",
     "scripts/*.py",
+    "scripts/*.swift",
+    "scripts/orca-reader.Dockerfile",
     "action.yml",
     "SECURITY.md",
     "PRIVACY.md",
     "CONTRIBUTING.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "!dist/adapters/orca*.js",
+    "!dist/adapters/orca*.d.ts",
+    "!contracts/orca.v1.json",
+    "!examples/orca.json",
+    "!docs/orca.md"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",

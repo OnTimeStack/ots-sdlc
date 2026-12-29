@@ -136,9 +136,9 @@ npm run build
 node scripts/agent-replay.mjs
 ```
 
-Append a profile such as `js-ts` for a focused replay. Each of the twelve public requests starts without a skill name. A scripted worker supplies the questions, MVP, prototype offer for UI work and delegated choice. The fixture supplies implementation and tests. Routing, artifact generation and the trusted CI verifier run locally. The recorder removes a real test file in a disposable candidate, checks the failure, restores the file and verifies the same tree again. It expects delivery to remain blocked without current native and remote evidence. The learning record is temporary.
+Append a profile such as `js-ts` for a focused replay. Each of the twelve public requests starts without a skill name. A scripted worker supplies the questions, MVP, prototype offer for every profile and delegated choice. The fixture supplies implementation and tests. Routing, artifact generation and the trusted CI verifier run locally. The recorder removes a real test file in a disposable candidate, checks the failure, restores the file and verifies the same tree again. It expects delivery to remain blocked without current native and remote evidence. The learning record is temporary.
 
-Each journey is scored against four sets of generated plugin instructions. That gives 48 configuration checks from twelve journeys. These checks cannot establish that a live editor selects the right skill, that a model produces the implementation, or that a container builds. Side effects are scenario inputs, not network monitoring.
+Each journey is scored against five sets of generated plugin instructions. That gives 60 configuration checks from twelve journeys. These checks cannot establish that a live editor selects the right skill, that a model produces the implementation, or that a container builds. Side effects are scenario inputs, not network monitoring.
 
 Output includes the profile, host, digest and verdict. Keep the reference digest from a trusted recorder separate from the trace. A digest cannot authenticate its own source. The script exports `record(family)` and `replay(trace, family, host, trustedPin)`. Missing or stale bindings return `UNKNOWN`. A trusted observation that violates the script returns `FAIL`. Only `PASS` satisfies the rehearsal. No verdict grants permission to release.
 
@@ -235,7 +235,7 @@ Use a new sandbox per run with one neutral language marker. Keep other workspace
 
 - Given any supported profile, when a host requests an engineering transition, then derive the required stages from that transition and route to the earliest unresolved skill. Treat missing, stale or unauthenticated evidence as a hold. Never grant write or release authority.
 - Given a trusted base, when the engineering record or its profile coverage is missing or weakened, then fail the generated check. Generate missing records only on an approved write and preserve conflicts.
-- Given the four hosts and every supported profile, when a protected operator starts a campaign, then isolate each case, reserve before dispatch, collect independent observations, check the installed skills and source, and stop on failures. Reject reused or partial evidence. Never qualify an offline rehearsal as live.
+- Given the five hosts and every supported profile, when a protected operator starts a campaign, then isolate each case, reserve before dispatch, collect independent observations, check the installed skills and source, and stop on failures. Reject reused or partial evidence. Never qualify an offline rehearsal as live.
 
 Implement the host boundary and CI checks first. Challenge skipped discovery, profile drift and missing records before adding the campaign controller. Exercise the controller offline with synthetic observers and fault injection. Provider sessions and release approval remain separate.
 
@@ -251,7 +251,7 @@ Directory plugins alone cannot intercept arbitrary edits. Without a trusted laun
 
 The trusted operator imports `campaign` from [the controller](../scripts/campaign.mjs). Run the offline regression from the reviewed core checkout with `npm run build && node --test tests/campaign.test.mjs`. Practice is the default and returns a count without a live batch. A real campaign needs a protected adapter for each host. Never load an adapter from an evaluated project. This controller does not install editor hooks, provide OS isolation or log in to an editor.
 
-Supply an owner-only absolute storage root outside Git, a unique SHA-256 campaign ID, a pinned source fingerprint, one edition and drivers keyed by the four host identifiers. Set practice to false only for independently observed sessions. Each driver must declare the same practice mode and expose the following interface.
+Supply an owner-only absolute storage root outside Git, a unique SHA-256 campaign ID, a pinned source fingerprint, one edition and drivers keyed by the five host identifiers. Set practice to false only for independently observed sessions. Each driver must declare the same practice mode and expose the following interface.
 
 | Port | Operator responsibility |
 | --- | --- |
@@ -282,7 +282,7 @@ A protected observer must attest the exact image build, native sequence and both
 
 ## P51 host integration
 
-Use `connectTransports(root, ports, source, practice)` from [host transport](../scripts/host-transport.mjs) with the absolute marketplace kit root and an independent operator. Pass its four drivers to the campaign controller using the directory edition. Both default to practice. The adapter checks the complete rebuilt package, including the Codex runtime. The earlier skill inspection alone cannot establish package integrity.
+Use `connectTransports(root, ports, source, practice)` from [host transport](../scripts/host-transport.mjs) with the absolute marketplace kit root and an independent operator. Pass its five drivers to the campaign controller using the directory edition. Both default to practice. OpenCode and Antigravity require protected editor sessions. For OpenCode the kit contains project skills. The operator must also verify the native runtime and its active configuration separately. Require disposablePluginProfile and nativeRuntimeVerified from the independent operator for OpenCode. Never infer runtime activation from the skill files. The adapter checks the complete rebuilt package, including the Codex runtime. The earlier skill inspection alone cannot establish package integrity.
 
 The operator provides one port per host. Preflight returns the pinned source, host, expiry in epoch milliseconds and verified flags authenticated, isolated, includedOnly and observerReady. Use a private ledger. The consume operation must atomically redeem the current reservation once for the supplied binding. Never use a host supplied by the evaluated checkout.
 

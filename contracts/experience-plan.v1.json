@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "string",
+          "const": "non-ui"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^[ -~]+$"
+        },
+        "inventory": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "surface",
+        "reason",
+        "inventory"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "surface": {
+          "type": "string",
+          "const": "ui"
+        },
+        "website": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "non-web"
+                },
+                "inventory": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 12,
+                  "maxLength": 400,
+                  "pattern": "^[ -~]+$"
+                }
+              },
+              "required": [
+                "kind",
+                "inventory",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "website"
+                },
+                "inventory": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "policy": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "^\\d+\\.\\d+\\.\\d+(?:[-+][a-zA-Z0-9.-]+)?$"
+                },
+                "budgets": {
+                  "type": "object",
+                  "properties": {
+                    "performance": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "accessibility": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "bestPractices": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    },
+                    "seo": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    }
+                  },
+                  "required": [
+                    "performance",
+                    "accessibility",
+                    "bestPractices",
+                    "seo"
+                  ],
+                  "additionalProperties": false
+                },
+                "pages": {
+                  "minItems": 1,
+                  "maxItems": 100,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "group": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "locale": {
+                        "type": "string",
+                        "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,95}$"
+                      },
+                      "visibility": {
+                        "type": "string",
+                        "enum": [
+                          "indexable",
+                          "excluded",
+                          "private",
+                          "local"
+                        ]
+                      },
+                      "target": {
+                        "type": "string",
+                        "pattern": "^[a-f0-9]{64}$"
+                      }
+                    },
+                    "required": [
+                      "group",
+                      "locale",
+                      "visibility",
+                      "target"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "inventory",
+                "policy",
+                "version",
+                "budgets",
+                "pages"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "journey": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^[ -~]+$"
+        },
+        "system": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^[ -~]+$"
+        },
+        "adaptation": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^[ -~]+$"
+        },
+        "accessibility": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^[ -~]+$"
+        },
+        "locales": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 400,
+          "pattern": "^[ -~]+$"
+        },
+        "acceptance": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "surface",
+        "website",
+        "journey",
+        "system",
+        "adaptation",
+        "accessibility",
+        "locales",
+        "acceptance"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

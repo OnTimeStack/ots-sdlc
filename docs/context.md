@@ -34,3 +34,5 @@ Write a new source with a strictly increasing revision, advance the policy epoch
 The SQLite index stores IDs, digests, revisions and control metadata. Version 1 upgrades to version 2 with durable tombstones. A manager's `backup()` contains private membership metadata only. Store the separately reviewed source securely. Never restore the SQLite file over newer security state. `restore(snapshot)` accepts the same approved tenant, revision and digest and narrows membership to still eligible, indexed IDs. It cannot promote changes. After losing the index, obtain a fresh authority with all revocations, review and promote the matching source first, then apply the snapshot. To roll back content, reissue reviewed bytes under a new revision and epoch.
 
 There is no background synchronization. Revalidation and cleanup run on access. Revocation cannot recall earlier responses, remote copies, external backups or another program's caches. Invalidate those separately and discard contaminated sessions before restarting.
+
+For optional scoped decision reuse and diagnostic windows, see [local continuity](continuity.md).

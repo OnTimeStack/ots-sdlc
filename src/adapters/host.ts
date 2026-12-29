@@ -1,3 +1,4 @@
+import { stages } from "../domain/workflow.js";
 import { parseIntegerMessage } from "./projection.js";
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
@@ -116,7 +117,8 @@ const call = z.strictObject({
   params: z.record(z.string(), z.unknown()).optional(),
 });
 const limit = 65536;
-export function mcpSession() {
+type LocalStatus = { current(): boolean; resume(): unknown; audit?(): unknown };
+export function mcpSession(local?: LocalStatus) {
   let phase = "new";
   return function handle(line: string) {
     const error = (code: number, id: string | number | null = null) => ({
@@ -155,18 +157,74 @@ export function mcpSession() {
     if (phase !== "ready") return error(-32600, id);
     if (method === "tools/list")
       return ok({
-        tools: Object.entries(publicTools).map(([name, schema]) => ({
-          name,
-          description: descriptions[name as Tool],
-          inputSchema: z.toJSONSchema(schema),
-          annotations: {
-            readOnlyHint: true,
-            openWorldHint: false,
-            destructiveHint: false,
-          },
-        })),
+        tools: [
+          ...(local
+            ? [
+                {
+                  name: "ots_continuity",
+                  description:
+                    "Read the bound workflow stage and capture status only.",
+                  inputSchema: z.toJSONSchema(z.strictObject({})),
+                  annotations: {
+                    readOnlyHint: true,
+                    openWorldHint: false,
+                    destructiveHint: false,
+                  },
+                },
+              ]
+            : []),
+          ...Object.entries(publicTools).map(([name, schema]) => ({
+            name,
+            description: descriptions[name as Tool],
+            inputSchema: z.toJSONSchema(schema),
+            annotations: {
+              readOnlyHint: true,
+              openWorldHint: false,
+              destructiveHint: false,
+            },
+          })),
+        ],
       });
     if (method !== "tools/call") return error(-32601, id);
+    if (local && params.name === "ots_continuity") {
+      try {
+        z.strictObject({}).parse(
+          params.arguments === undefined ? {} : params.arguments,
+        );
+        if (local.current() !== true) throw Error();
+        const view = z
+          .object({
+            stage: z.enum(stages),
+            next: z.enum(["wait", "reconcile", "claim"]),
+            sequence: z.int().positive(),
+            authorized: z.literal(false),
+          })
+          .parse(local.resume());
+        const audit = local.audit
+          ? z
+              .object({
+                state: z.enum([
+                  "off",
+                  "active",
+                  "stopped",
+                  "expired",
+                  "capacity",
+                  "gap",
+                ]),
+                events: z.int().nonnegative(),
+                warning: z.boolean(),
+              })
+              .parse(local.audit())
+          : undefined;
+        if (local.current() !== true) throw Error();
+        return ok({
+          content: [{ type: "text", text: JSON.stringify({ ...view, audit }) }],
+          isError: false,
+        });
+      } catch {
+        return error(-32602, id);
+      }
+    }
     if (
       typeof params.name !== "string" ||
       !Object.hasOwn(publicTools, params.name)

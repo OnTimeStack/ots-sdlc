@@ -283,6 +283,9 @@ export function permitsEffect(p: Plan, stage: Stage, e: Effect) {
         g.criterion === e.criterion,
     );
   return (
+    (p.mode !== "feature" ||
+      (stage !== "discovery" && stage !== "specification") ||
+      e.action === "read") &&
     (p.profile !== "advisory" || e.action === "read") &&
     allows(e.path) &&
     (e.action === "move"

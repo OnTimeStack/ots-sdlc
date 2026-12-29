@@ -33,7 +33,8 @@
         "claude",
         "codex",
         "antigravity",
-        "grok"
+        "grok",
+        "opencode"
       ]
     },
     "request": {

@@ -152,7 +152,7 @@ Use absolute tool paths. The full rehearsal intentionally exits 2 while native e
 
 ## Scoped delegation
 
-Keep one agent unless the host provides isolation, revocation and an atomic queue. For local worker supervision see the [Orca integration](orca.md). A host such as an editor or an external orchestrator implements the same interface. Never infer delegation support from the product name or an installed plugin.
+Keep one agent unless the host provides isolation, revocation and an atomic queue. For local worker supervision see the [private supervisor](supervisor.md). A host such as an editor or an external orchestrator implements the same interface. Never infer delegation support from the product name or an installed plugin.
 
 1. Freeze the project, tree, task, scope, run, actual host capability, owner ceiling, specialist revisions, evaluation window and [case inventory](../contracts/delegation.v1.json). Use a separately reviewed benchmark per profile. Freeze thresholds in basis points. Compare only identical cases within each profile. Evaluate critical failures and regressions independently.
 2. Use delegationPreview with a trusted Unix clock. Rank by the lowest per-profile pass rate. A critical failure, unauthorized action or regression removes the specialist. A tie, unmatched population, stale run or missing profile keeps the work with one agent. A scoped change also requires a separate successful read-only trial for that revision and scope, the higher floor and both ceilings. Never grant merge, release or infrastructure rights.

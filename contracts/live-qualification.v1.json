@@ -47,7 +47,8 @@
               "claude",
               "codex",
               "antigravity",
-              "grok"
+              "grok",
+              "opencode"
             ]
           },
           "request": {
@@ -669,7 +670,7 @@
           },
           "versionInstalled": {
             "type": "string",
-            "const": "0.2.0-rc.13"
+            "const": "0.3.0"
           },
           "session": {
             "type": "string",

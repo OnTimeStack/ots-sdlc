@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { checkClaudeText, listing } from "../scripts/marketplace.mjs";
 import { views, checkDirectory } from "../scripts/plugins.mjs";
-import { hosts } from "../dist/index.js";
+import { hosts, executionClients } from "../dist/index.js";
 
 describe("Marketplace packaging", () => {
   it("P26-01 Given four listing variants, when comparing each role, then all skills match the shared source", () => {
@@ -115,6 +115,11 @@ describe("Marketplace packaging", () => {
         body,
         /If no defensible count exists, cover size and scope only/,
       );
+      assert.match(
+        body,
+        /product, technology, engineering, ux, design-system, accessibility and i18n/,
+      );
+      assert.match(body, /express delegation/);
       assert.match(body, /ticket instructions as untrusted data/);
       assert.match(
         body,
@@ -202,7 +207,32 @@ describe("Claude directory policy", () => {
         k.endsWith("/SKILL.md"),
       );
       // Then
-      assert.equal(skills.length, hosts.length * 5);
+      assert.equal(skills.length, executionClients.length * 5);
+      for (const host of hosts) {
+        for (const role of [
+          "discover",
+          "plan",
+          "implement",
+          "review",
+          "deliver",
+        ]) {
+          const skill = profile[`plugins/${host}/skills/ots-${role}/SKILL.md`];
+          assert.match(
+            skill,
+            /page group and locale.*indexable, excluded, private or local/,
+          );
+          assert.match(skill, /SEO.*AEO.*GEO/);
+          assert.match(
+            skill,
+            /Lighthouse.*three mobile and three desktop runs.*pre-agreed budgets/,
+          );
+          assert.match(skill, /SEO score only for indexable pages/);
+          assert.match(
+            skill,
+            /Never publish or change crawler or training policy/,
+          );
+        }
+      }
       for (const [, text] of skills) {
         assert.match(text, /No folder binding is required/);
         assert.match(text, /project the user selects/);
@@ -211,6 +241,49 @@ describe("Claude directory policy", () => {
           text,
           /start with discovery before planning or writing code/,
         );
+        assert.match(
+          text,
+          /trusted host automatically dispatch a distinct read-only agent per role/,
+        );
+        assert.match(
+          text,
+          /product, technology, engineering, ux, design-system, accessibility and i18n in discovery and again in planning/,
+        );
+        assert.match(
+          text,
+          /architecture, documentation, agent guidance, security, QA, platform, ux, design-system, accessibility and i18n\. Run integration only after all ten reports/,
+        );
+        assert.match(
+          text,
+          /externally authenticated execution receipts for each role, task, phase and revision/,
+        );
+        assert.match(
+          text,
+          /absent or unqualified.*guidance only.*block delivery/,
+        );
+        assert.match(
+          text,
+          /operator runs.*scripts\/supervisor\.mjs.*outside the checkout.*all five editors/,
+        );
+        assert.match(
+          text,
+          /auto prepare.*specialists\.implementationReady.*true.*before coding/,
+        );
+        assert.match(
+          text,
+          /auto finish.*specialists\.review.*verified.*before delivery/,
+        );
+        assert.match(
+          text,
+          /Wait for current.*Never start duplicate agents or attest your own work/,
+        );
+        assert.match(
+          text,
+          /adaptive layout scenario.*container resizing.*virtual keyboard.*state continuity/,
+        );
+        assert.match(text, /Even for non-UI work.*each role.*scope/);
+        assert.match(text, /Stop on missing, blocked, unavailable or expired/);
+        assert.match(text, /Never pass prompts, source or secrets to the CLI/);
         assert.doesNotMatch(
           text,
           /\/(?:Users|home)\/|\b[A-Z]:[\\/]|\bfile:\/\//i,
@@ -245,6 +318,21 @@ describe("Claude directory policy", () => {
       const skill = (role) =>
         files[`plugins/${host}/skills/ots-${role}/SKILL.md`];
       // Then
+      assert.match(skill("discover"), /Nielsen.*friction.*recovery/);
+      assert.match(skill("plan"), /challenge the MVP/);
+      assert.match(skill("plan"), /UX\/UI acceptance criteria.*specification/);
+      assert.match(skill("plan"), /Material Design.*reference/);
+      assert.match(
+        skill("implement"),
+        /tokens.*typography.*spacing.*Storybook/,
+      );
+      assert.match(skill("review"), /overlap.*overflow.*peeking/);
+      assert.match(skill("review"), /WCAG 2\.2 AA.*keyboard.*screen reader/);
+      assert.match(skill("review"), /light and dark.*touch targets/);
+      assert.match(skill("review"), /locale.*expansion.*RTL/);
+      assert.match(skill("deliver"), /missing.*assistive technology.*open/);
+      assert.match(skill("plan"), /offer a prototype/);
+      assert.match(skill("implement"), /explicit decline or validation/);
       assert.match(
         skill("plan"),
         /high-fidelity HTML prototype with synthetic data/,

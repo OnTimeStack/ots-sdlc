@@ -1066,7 +1066,8 @@
                   "claude",
                   "codex",
                   "antigravity",
-                  "grok"
+                  "grok",
+                  "opencode"
                 ]
               },
               "request": {
@@ -1688,7 +1689,7 @@
               },
               "versionInstalled": {
                 "type": "string",
-                "const": "0.2.0-rc.13"
+                "const": "0.3.0"
               },
               "session": {
                 "type": "string",
@@ -2071,7 +2072,7 @@
               "properties": {
                 "version": {
                   "type": "string",
-                  "const": "0.2.0-rc.13"
+                  "const": "0.3.0"
                 },
                 "artifact": {
                   "type": "string",
@@ -2114,7 +2115,7 @@
               "properties": {
                 "version": {
                   "type": "string",
-                  "const": "0.2.0-rc.13"
+                  "const": "0.3.0"
                 },
                 "artifact": {
                   "type": "string",
@@ -2126,7 +2127,8 @@
                     "claude",
                     "codex",
                     "antigravity",
-                    "grok"
+                    "grok",
+                    "opencode"
                   ]
                 },
                 "edition": {
@@ -2186,7 +2188,7 @@
                     "properties": {
                       "version": {
                         "type": "string",
-                        "const": "0.2.0-rc.13"
+                        "const": "0.3.0"
                       },
                       "artifact": {
                         "type": "string",
@@ -2229,7 +2231,7 @@
                     "properties": {
                       "version": {
                         "type": "string",
-                        "const": "0.2.0-rc.13"
+                        "const": "0.3.0"
                       },
                       "artifact": {
                         "type": "string",
@@ -2241,7 +2243,8 @@
                           "claude",
                           "codex",
                           "antigravity",
-                          "grok"
+                          "grok",
+                          "opencode"
                         ]
                       },
                       "edition": {

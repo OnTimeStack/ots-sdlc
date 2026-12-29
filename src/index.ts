@@ -11,7 +11,20 @@ export {
   limitDecision,
 } from "./domain/context.js";
 export type { Document, Policy, Query } from "./domain/context.js";
-export { openWorkflow, planPin, staged } from "./adapters/workflow.js";
+export {
+  compareFeatures,
+  challengers,
+  planners,
+  comparisonSchema,
+} from "./domain/refinement.js";
+export type { Refinement, PlanningDecision } from "./domain/refinement.js";
+export type { RefinementPort } from "./application/refinement.js";
+export {
+  comparisonPin,
+  openWorkflow,
+  planPin,
+  staged,
+} from "./adapters/workflow.js";
 export {
   trace,
   controls,
@@ -35,12 +48,18 @@ export {
 export type { Protocol, Fact } from "./domain/harness.js";
 export {
   reviewSchema,
+  specialistPlan,
   dimensions,
   scorePairs,
   agreement,
   recordLabel,
 } from "./domain/review.js";
-export type { ReviewInput, Probe, Label } from "./domain/review.js";
+export type {
+  ReviewInput,
+  Probe,
+  Label,
+  SpecialistEvidence,
+} from "./domain/review.js";
 export { review, beforeDelivery } from "./application/review.js";
 export type { ReviewPort, ReviewBinding } from "./application/review.js";
 export {
@@ -63,6 +82,7 @@ export { openDraft, draftPin, matchesDraft } from "./adapters/discovery.js";
 export {
   capabilities,
   hosts,
+  executionClients,
   hostEvent,
   hostSchema,
   combine,
@@ -186,19 +206,6 @@ export {
   securityReceipt,
   assessSecurity,
 } from "./adapters/security.js";
-export {
-  orcaInput,
-  orcaProbe,
-  orcaSpecification,
-  type OrcaCLI,
-  type OrcaTarget,
-} from "./adapters/orca-cli.js";
-export {
-  orcaPreview,
-  inspectOrca,
-  openOrca,
-  type OrcaAuthority,
-} from "./adapters/orca.js";
 export { delegationPolicy, delegationBatch } from "./domain/delegation.js";
 export {
   delegationPreview,
@@ -217,3 +224,11 @@ export {
   feedbackPreview,
   issueApprovalPin,
 } from "./adapters/feedback.js";
+export {
+  experienceControls,
+  experienceChecks,
+  experiencePlan,
+  experienceReport,
+  confirmExperience,
+} from "./domain/experience.js";
+export { openAudit } from "./adapters/audit.js";

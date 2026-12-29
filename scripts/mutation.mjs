@@ -96,6 +96,7 @@ export function probe() {
       "tests/core.test.mjs",
       "tests/harness.test.mjs",
       "tests/workflow.test.mjs",
+      "scripts/refinement-fixture.mjs",
       "scripts/catalog.mjs",
       "scripts/inventory.mjs",
       "tests/quality.test.mjs",
