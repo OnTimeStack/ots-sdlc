@@ -1,3 +1,5 @@
+import { simulatedExperience } from "../scripts/refinement-fixture.mjs";
+import { createHash } from "node:crypto";
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -20,6 +22,7 @@ import {
   scorePairs,
   agreement,
   recordLabel,
+  specialistPlan,
 } from "../dist/index.js";
 const a = "a".repeat(64),
   b = "b".repeat(64);
@@ -133,10 +136,12 @@ describe("review cases from 1", () => {
   it("P06-06 Given the same author context, when a second pass runs, then independence is not claimed", () => {
     // Given
     const s = sample([clean], { reviewer: { ...reviewer, context: a } });
+    const alias = sample([clean], { reviewer: { ...reviewer, id: "AUTHOR" } });
     // When
     const result = review(s, signed);
     // Then
     assert.equal(result.role, "self");
+    assert.equal(review(alias, signed).role, "self");
   });
   it("P06-07 Given five repeated reports, when scoring a seeded fault, then recall counts it once", () => {
     // Given
@@ -460,5 +465,95 @@ describe("review cases from 28", () => {
       result.defects.filter((d) => d.origin === "introduced").length,
       1,
     );
+  });
+});
+
+describe("Context-specific delivery review", () => {
+  const observed = (assignment, index) => ({
+    ...binding,
+    role: assignment.role,
+    ...simulatedExperience(assignment.role, binding.revision),
+    reviewer: "specialist-" + index,
+    context: createHash("sha256")
+      .update(assignment.role + " context")
+      .digest("hex"),
+    receipt: createHash("sha256")
+      .update(assignment.role + " receipt")
+      .digest("hex"),
+    output: createHash("sha256")
+      .update(assignment.role + " output")
+      .digest("hex"),
+    start: assignment.role === "integration" ? 21 : 1,
+    end: assignment.role === "integration" ? 22 : 20 - index,
+    result: "pass",
+  });
+  function verify(rows, attest = signed, signer = "peer") {
+    return beforeDelivery(
+      binding,
+      {
+        snapshot: () => sample(),
+        attest: signed,
+        specialists: () => rows,
+        attestSpecialist: attest,
+      },
+      true,
+      signer,
+    );
+  }
+  it("P06-29 Given a human waiver, when any specialist is missing, then delivery stays blocked", () => {
+    // Given
+    const rows = specialistPlan.map(observed);
+    // When
+    const partial = rows.map((_, i) => rows.filter((_, j) => j !== i));
+    // Then
+    for (const group of partial) assert.throws(() => verify(group));
+    assert.throws(() =>
+      beforeDelivery(
+        binding,
+        { snapshot: () => sample(), attest: signed },
+        true,
+        "peer",
+      ),
+    );
+    assert.deepEqual(verify(rows).specialists, rows);
+  });
+  it("P06-30 Given a complete set, when a review is stale or untrusted, then reject the entire set", () => {
+    // Given
+    const rows = specialistPlan.map(observed);
+    // When
+    const changes = [
+      { role: rows[1].role },
+      { revision: a },
+      { task: "other" },
+      { pin: a },
+      { author: "other" },
+      { reviewer: binding.author },
+      { reviewer: binding.author.toUpperCase() },
+      { reviewer: reviewer.id.toUpperCase() },
+      { reviewer: rows[1].reviewer },
+      { reviewer: rows[1].reviewer.toUpperCase() },
+      { context: rows[1].context },
+      { context: a },
+      { receipt: rows[1].receipt },
+      { output: rows[1].output },
+      { output: undefined },
+      { start: 21 },
+      { start: rows[0].end },
+      { end: 21 },
+      { start: 0 },
+      { result: "blocked" },
+    ];
+    // Then
+    for (const change of changes)
+      assert.throws(() =>
+        verify([{ ...rows[0], ...change }, ...rows.slice(1)]),
+      );
+    assert.throws(() => verify(rows, () => false));
+    assert.throws(() => verify(rows, async () => true));
+    assert.throws(() => verify(rows, signed, "AUTHOR"));
+    assert.throws(() => verify(rows, signed, "SPECIALIST-0"));
+    const premature = structuredClone(rows);
+    premature.at(-1).start = 19;
+    assert.throws(() => verify(premature));
   });
 });

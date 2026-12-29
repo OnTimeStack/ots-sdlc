@@ -1,3 +1,4 @@
+import { experienceChecks } from "./experience.js";
 import { z } from "zod";
 import { key, digest } from "./workflow.js";
 export const copy = z
@@ -175,7 +176,11 @@ export function recommend(value: unknown) {
   const { renderer, system: s, candidates, decision } = request.parse(value);
   const fixed = { decision, install: false };
   if (renderer === "api")
-    return { ...fixed, action: "omit", reason: "This change only affects the backend" };
+    return {
+      ...fixed,
+      action: "omit",
+      reason: "This change only affects the backend",
+    };
   if (!Object.hasOwn(catalog, renderer))
     return { ...fixed, action: "hold", reason: "Verify renderer support" };
   if (s) {
@@ -248,20 +253,7 @@ export function recommend(value: unknown) {
     requiresVersionReview: !ranked.length,
   };
 }
-export const journeyChecks = [
-  "loading",
-  "empty",
-  "error",
-  "success",
-  "keyboard",
-  "focus",
-  "screenReader",
-  "contrast",
-  "touch",
-  "locale",
-  "responsive",
-  "visual",
-] as const;
+export const journeyChecks = experienceChecks;
 export function journey(input: unknown, expected: string) {
   const parsed = z
     .strictObject({

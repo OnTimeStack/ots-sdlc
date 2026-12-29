@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { lstatSync, readFileSync } from "node:fs";
 import {
   engineeringContract,
-  hosts,
+  executionClients as hosts,
   publicationSchema,
   releaseReport,
 } from "../dist/index.js";

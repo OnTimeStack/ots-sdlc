@@ -30,6 +30,7 @@ Check whether this delivery can be reversed if double bookings increase. Identif
 | Claude Code | Claude directory ZIP or local catalog | Five skills. The local manual catalog also declares MCP |
 | Codex | Desktop package with local MCP from the first submission | Confirm publisher identity and local MCP partner access before upload |
 | Grok Build | Native plugin directory and catalog | Verify the isolated editor install and reviewed public repository link before submission |
+| OpenCode | Project skills and native runtime from the core | Verify the installed server plugin separately from skill discovery |
 | Antigravity | Antigravity directory ZIP or local folder | Five skills and a manual review rule. Confirm server connectivity separately |
 
 The [mark](mark.svg) is the source artwork. The Claude package uses an equivalent [512 px PNG](mark.png). Validate that build with `claude plugin validate "$parent/catalog/plugins/claude" --profile directory --strict` before any upload. Its ring represents the delivery cycle and its check represents a verified observation. Keep the mark distinct from vendor endorsement. Verify display and contrast in each submission preview.

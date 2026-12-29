@@ -120,9 +120,9 @@
       "id": "UX-01",
       "stage": "specification",
       "runner": "P07",
-      "artifact": "UI and design system decision",
-      "criterion": "Compatible components and accessible interactions considered",
-      "remedy": "Review interaction states and record the decision",
+      "artifact": "User journey and interface acceptance matrix",
+      "criterion": "Approved system, UX, accessibility, responsive layout and locale checks specified",
+      "remedy": "Bind the experience plan and test the current journey with assistive technology",
       "trigger": "ui",
       "observer": "runtime"
     },

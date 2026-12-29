@@ -14,6 +14,7 @@ import {
   qualityControls,
   scoreTransitions,
   scoreJourney,
+  journeyChecks,
 } from "../dist/index.js";
 const a = "a".repeat(64),
   b = "b".repeat(64);
@@ -603,22 +604,7 @@ describe("quality cases from 30", () => {
         deprecated: false,
         compatible: true,
         rendered: true,
-        checks: Object.fromEntries(
-          [
-            "loading",
-            "empty",
-            "error",
-            "success",
-            "keyboard",
-            "focus",
-            "screenReader",
-            "contrast",
-            "touch",
-            "locale",
-            "responsive",
-            "visual",
-          ].map((k) => [k, true]),
-        ),
+        checks: Object.fromEntries(journeyChecks.map((k) => [k, true])),
       },
       degraded: true,
       human: null,

@@ -22,6 +22,20 @@ export function project(root) {
     throw Error("Select one canonical project");
   return root;
 }
+export function runtime() {
+  const node = realpathSync(process.execPath),
+    cli = join(import.meta.dirname, "../dist/cli.js");
+  for (const p of [node, cli]) {
+    if (
+      !isAbsolute(p) ||
+      realpathSync(p) !== p ||
+      !stat(p)?.isFile() ||
+      /[\x00-\x1F]/.test(p)
+    )
+      throw Error("Invalid local runtime");
+  }
+  return { node, cli };
+}
 function dir(path) {
   const s = stat(path);
   if (!s) return false;
@@ -29,47 +43,29 @@ function dir(path) {
     throw Error("Unsafe skills directory");
   return true;
 }
-function instructionStatus(root, editor) {
-  const priority =
-    editor === "delta"
-      ? ["AGENT.md", "AGENTS.md"]
-      : [
-          ".rules",
-          ".cursorrules",
-          ".windsurfrules",
-          ".clinerules",
-          ".github/copilot-instructions.md",
-          "AGENT.md",
-          "AGENTS.md",
-        ];
-  for (const path of priority) {
-    if (path.includes("/") && !dir(join(root, ".github"))) continue;
-    const file = stat(join(root, path));
-    if (!file) continue;
-    if (
-      !file.isFile() ||
-      file.nlink !== 1 ||
-      file.size > 1048576 ||
-      realpathSync(join(root, path)) !== join(root, path)
-    )
-      return "invalid";
-    const text = decode(join(root, path));
-    if (editor === "delta" && path === "AGENT.md" && !text.trim()) continue;
-    if (path !== "AGENTS.md") return "shadowed";
-    return text.trim() ? "present" : "invalid";
-  }
-  return "missing";
+function instructionStatus(root) {
+  const path = join(root, "AGENTS.md");
+  const file = stat(path);
+  if (!file) return "missing";
+  if (
+    !file.isFile() ||
+    file.nlink !== 1 ||
+    file.size > 1048576 ||
+    realpathSync(path) !== path
+  )
+    return "invalid";
+  return decode(path).trim() ? "present" : "invalid";
 }
 export function projectSkills(root, install, editor) {
-  if (!["zed", "delta"].includes(editor)) throw Error("Unknown editor");
+  if (editor !== "opencode") throw Error("Unknown editor");
   project(root);
-  const instructions = instructionStatus(root, editor);
+  const instructions = instructionStatus(root);
   const parent = join(root, ".agents"),
     folder = join(parent, "skills");
   dir(parent);
   dir(folder);
   const files = skillFiles();
-  const conflicts = duplicates(root, files, editor),
+  const conflicts = duplicates(root, files),
     missing = [];
   for (const [role, content] of Object.entries(files)) {
     const path = join(folder, role),
@@ -151,7 +147,7 @@ function skillName(file) {
   }
   return name;
 }
-function duplicates(root, files, editor) {
+function duplicates(root, files) {
   const conflicts = new Set();
   let entries = 2048,
     bytes = 4194304;
@@ -161,9 +157,25 @@ function duplicates(root, files, editor) {
       if (--entries < 0 || item.isSymbolicLink())
         throw Error("Review skill layout");
       const path = join(folder, item.name);
+      if (depth === 0) {
+        // OpenCode v2 uses the path as the ID. A flat Markdown file can also override a role.
+        const id = item.name.toLowerCase();
+        if (
+          item.isFile() &&
+          id.endsWith(".md") &&
+          Object.hasOwn(files, id.slice(0, -3))
+        )
+          conflicts.add(id.slice(0, -3));
+        if (
+          item.isDirectory() &&
+          Object.hasOwn(files, id) &&
+          (!shared || item.name !== id)
+        )
+          conflicts.add(id);
+      }
       if (item.isDirectory()) {
         if (depth === 0 && shared && Object.hasOwn(files, item.name)) continue;
-        if (!depth || editor === "delta") scan(path, depth + 1, shared);
+        scan(path, depth + 1, shared);
       } else if (item.name.toLowerCase() === "skill.md") {
         const s = stat(path);
         if (
@@ -179,10 +191,13 @@ function duplicates(root, files, editor) {
       }
     }
   }
-  for (const name of editor === "delta" ? [".agents", ".delta"] : [".agents"]) {
+  for (const name of [".agents", ".opencode", ".claude"]) {
     const parent = join(root, name),
       folder = join(parent, "skills");
-    if (dir(parent) && dir(folder)) scan(folder, 0, name === ".agents");
+    if (!dir(parent)) continue;
+    if (dir(folder)) scan(folder, 0, name === ".agents");
+    if (name === ".opencode" && dir(join(parent, "skill")))
+      scan(join(parent, "skill"), 0, false);
   }
   return [...conflicts];
 }

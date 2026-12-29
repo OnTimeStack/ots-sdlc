@@ -4,12 +4,13 @@ import { request } from "./evaluation.js";
 import { reviewSchema } from "./review.js";
 
 export const hosts = ["claude", "codex", "antigravity", "grok"] as const;
+export const executionClients = [...hosts, "opencode"] as const;
 export const edition = z.enum(["manual", "directory"]);
 import { adapterVersion } from "./version.js";
 export { adapterVersion };
 export const hostSchema = z.strictObject({
   protocol: z.literal(1),
-  host: z.enum(hosts),
+  host: z.enum(executionClients),
   edition,
   version: key,
   adapter: z.literal(adapterVersion),
@@ -104,7 +105,8 @@ export function route(value: unknown) {
   };
   return {
     workflow: map[intent],
-    needsTrustedHost: intent === "pause" || intent === "resume",
+    needsTrustedHost: true,
+    specialistEvidence: "required-for-progression",
     authorized: false,
   };
 }

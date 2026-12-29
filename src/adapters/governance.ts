@@ -1,15 +1,20 @@
+import { checkBrowserArchive } from "./browser-evidence.js";
+import { websiteControls } from "../domain/website.js";
+import { experienceControls } from "../domain/experience.js";
+import { challengers, planners } from "../domain/refinement.js";
+import { specialistPlan } from "../domain/review.js";
 import { adapterVersion } from "../domain/host-protocol.js";
 import { projectAudit, localBaseline } from "./project-audit.js";
 import { artifacts } from "./artifacts.js";
 import { environment } from "./dev-container.js";
 import { governanceCI } from "./governance-ci.js";
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import { homedir } from "node:os";
 import { join, sep } from "node:path";
-import { lstatSync, writeFileSync } from "node:fs";
+import { lstatSync, readdirSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import { identify, restricted, outsideGit } from "./local.js";
-import { readProjectFile } from "./project-files.js";
+import { readProjectFile, bundleReader } from "./project-files.js";
 import { parseIntegerMessage } from "./projection.js";
 import { inspectArchitecture } from "./architecture.js";
 import { inspectDocumentation } from "./documentation.js";
@@ -23,9 +28,24 @@ import {
   spec,
   documentationSchema,
 } from "../domain/documentation.js";
-import { digest } from "../domain/workflow.js";
+import { key, digest } from "../domain/workflow.js";
 
 import { monitoringChoices, monitoringPlan } from "../domain/monitoring.js";
+import { verifySpecialists, verifyCheckoutReview } from "./specialist-proof.js";
+const envelope = z.strictObject({
+  payload: z.string().max(16384),
+  signature: z.string().length(86),
+});
+const authority = z.strictObject({
+  publicKey: z.string().length(60),
+  supervisor: digest.optional(),
+  task: key,
+  pin: digest,
+  base: digest,
+  author: key,
+  preparation: envelope.nullable(),
+  review: envelope.nullable(),
+});
 const registration = z.strictObject({
   version: z.literal(1),
   checkout: digest,
@@ -38,10 +58,42 @@ const registration = z.strictObject({
   architecture: architectureSchema,
   patterns: z.string().trim().min(1).max(500),
   documentation: documentationSchema,
+  specialists: authority.optional(),
   verified: z.strictObject({ candidate: digest, receipt: digest }).nullable(),
 });
 function hash(value: unknown) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
+}
+// Bind raw working files, including hidden configuration, before accepting
+// execution evidence. Ignore only dependency trees and local control output.
+export function checkoutContent() {
+  const read = bundleReader();
+  const entries: Array<[string, number, string]> = [];
+  let count = 0;
+  function walk(dir: string, depth: number) {
+    if (depth > 24) throw Error();
+    for (const name of readdirSync(dir || ".").sort()) {
+      if (++count > 16384) throw Error();
+      const path = join(dir, name);
+      if (
+        path === ".git" ||
+        path === ".local-review" ||
+        name === "node_modules"
+      )
+        continue;
+      const info = lstatSync(path);
+      if (info.isDirectory()) walk(path, depth + 1);
+      else if (info.isFile())
+        entries.push([
+          path,
+          info.mode & 0o111,
+          createHash("sha256").update(read(path)).digest("hex"),
+        ]);
+      else throw Error();
+    }
+  }
+  walk("", 0);
+  return hash(entries);
 }
 // Discovery never writes trust state or reads a decision from the candidate tree.
 export function lookup(checkout: string) {
@@ -56,6 +108,91 @@ export function lookup(checkout: string) {
   const r = registration.parse(parseIntegerMessage(readProjectFile(file)));
   if (r.checkout !== checkout) throw Error();
   return r;
+}
+
+// Only an explicitly pinned observer can supply this registration's envelopes.
+// Removing any trusted input withdraws the corresponding grant immediately.
+function supervised(a?: z.infer<typeof authority>) {
+  if (!a?.supervisor) return a;
+  const home = join(homedir(), ".local/share/ots-sdlc/supervision");
+  const dir = join(home, a.supervisor);
+  try {
+    if (home.startsWith(process.cwd() + sep)) throw Error();
+    restricted(home, true);
+    restricted(dir, true);
+    outsideGit(dir);
+    const read = (name: string) => {
+      const path = join(dir, name + ".json");
+      restricted(path);
+      return parseIntegerMessage(readProjectFile(path));
+    };
+    const grant = read("grant");
+    if (
+      hash(grant) !== a.supervisor ||
+      z.object({ mode: z.literal("registered"), expires: z.int() }).parse(grant)
+        .expires <= Date.now()
+    )
+      throw Error();
+    const { signature, ...proof } = z
+      .strictObject({
+        signature: z.string().length(86),
+        stamp: z.literal(a.supervisor),
+        preparation: envelope,
+        review: envelope.nullable(),
+        inputs: z.strictObject({
+          choice: digest,
+          prototype: digest,
+          collector: digest.optional(),
+          verification: digest.optional(),
+          browser: digest.optional(),
+        }),
+      })
+      .parse(read("proof"));
+    const signer = createPublicKey({
+      key: Buffer.from(a.publicKey, "base64"),
+      type: "spki",
+      format: "der",
+    });
+    if (
+      !verify(
+        null,
+        Buffer.from("ots-observer-v1\nproof\n" + JSON.stringify(proof)),
+        signer,
+        Buffer.from(signature, "base64url"),
+      )
+    )
+      throw Error();
+    if (
+      hash(read("choice")) !== proof.inputs.choice ||
+      hash(read("prototype")) !== proof.inputs.prototype
+    )
+      throw Error();
+    const website =
+      JSON.parse(proof.preparation.payload).websiteScope === "website";
+    if (website) {
+      if (
+        !proof.inputs.collector ||
+        hash(read("collector")) !== proof.inputs.collector ||
+        z.object({ collector: digest }).parse(grant).collector !==
+          proof.inputs.collector
+      )
+        throw Error();
+      if (proof.review) {
+        const browser = read("browser");
+        if (hash(browser) !== proof.inputs.browser) throw Error();
+        checkBrowserArchive(dir, browser);
+      }
+    }
+    const review =
+      proof.review &&
+      proof.inputs.verification &&
+      hash(read("verification")) === proof.inputs.verification
+        ? proof.review
+        : null;
+    return { ...a, preparation: proof.preparation, review };
+  } catch {
+    return { ...a, preparation: null, review: null };
+  }
 }
 
 // Classify ordinary checkouts locally. Never emit remotes or follow Git includes.
@@ -251,6 +388,7 @@ export async function govern(
     adapterVersion,
     profile,
     checkout,
+    r ? checkoutContent() : null,
     records?.conflicts,
     records?.missing,
     records?.digest,
@@ -273,6 +411,40 @@ export async function govern(
     blockers.push("test-evidence-required");
   if (a.signals.browser && !docs.coverage?.diagrams)
     blockers.push("architecture-diagram-required");
+  const acks = supervised(r?.specialists);
+  const binding = acks && {
+    scope: "checkout" as const,
+    repository: checkout,
+    base: acks.base,
+    task: acks.task,
+    pin: acks.pin,
+    author: acks.author,
+  };
+  const prepared = !!(
+    acks &&
+    binding &&
+    verifySpecialists(
+      acks.publicKey,
+      acks.preparation,
+      { ...binding, revision: acks.base },
+      "prepare",
+    )
+  );
+  const reviewed = !!(
+    prepared &&
+    acks &&
+    binding &&
+    r?.verified?.candidate === candidate &&
+    verifyCheckoutReview(acks.publicKey, acks.preparation, acks.review, {
+      ...binding,
+      revision: candidate,
+      verification: r.verified.receipt,
+    })
+  );
+  // Scaffolding is separately authorized. It never grants implementation authority.
+  if (r && (!prepared || acks?.base !== candidate))
+    preparationBlockers.push("specialist-preparation-required");
+  if (r && !reviewed) blockers.push("specialist-review-required");
   if (r?.verified?.candidate !== candidate)
     blockers.push("current-verification-required");
   for (const item of [
@@ -288,6 +460,62 @@ export async function govern(
   const pass = active.length === 0;
   return {
     route: "governance",
+    specialists: {
+      required: true,
+      supervised: !!r?.specialists?.supervisor,
+      preparation: prepared ? "verified" : "pending",
+      review: reviewed ? "verified" : "pending",
+      implementationReady: phase === "prepare" && prepared && pass,
+      discovery: challengers.length,
+      planning: planners.length,
+      reviewers: specialistPlan.length,
+      experience: {
+        required: true,
+        controls: experienceControls,
+        website: {
+          controls: websiteControls,
+          collector: "supervisor-static-preview",
+          screenReader: "orca-firefox",
+          lighthouse: {
+            mobile: 3,
+            desktop: 3,
+            performance: "median",
+            otherCategories: "minimum",
+            seo: "indexable-only",
+          },
+        },
+        browserDetected: !!a.signals.browser,
+      },
+    },
+    ...(phase === "inspect" || phase === "prepare"
+      ? {
+          planningRequests: planners.map((item) => ({
+            ...item,
+            candidate,
+            when: "feature",
+            access: "read-only" as const,
+            authorized: false,
+          })),
+          prototypeOfferRequiredForFeatures: true,
+          discoveryRequests: challengers.map((item) => ({
+            ...item,
+            candidate,
+            when: "feature",
+            access: "read-only" as const,
+            authorized: false,
+          })),
+        }
+      : {}),
+    ...(phase === "finish" || phase === "audit"
+      ? {
+          reviewRequests: specialistPlan.map((item) => ({
+            ...item,
+            candidate,
+            access: "read-only" as const,
+            authorized: false,
+          })),
+        }
+      : {}),
     skill:
       phase === "audit"
         ? "ots-review"
@@ -300,11 +528,12 @@ export async function govern(
                   (b) =>
                     ![
                       "current-verification-required",
+                      "specialist-review-required",
                       "required-check-unverified",
                     ].includes(b),
                 )
               ? "ots-implement"
-              : blockers.includes("current-verification-required")
+              : blockers.includes("current-verification-required") || !reviewed
                 ? "ots-review"
                 : "ots-deliver",
     phase,

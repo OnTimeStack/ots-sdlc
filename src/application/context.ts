@@ -195,6 +195,73 @@ export function session(ports: Ports) {
         if (!a.valid.has(a.query.record)) return a.finish(held);
         return a.finish(project(a.valid, a.policy, actor, a.query));
       }),
+    matches: (checkout: string) => ports.checkout().path === checkout,
+    decisions: (input: unknown) =>
+      guard((proof) => {
+        const binding = z
+          .strictObject({
+            tenant: z.string(),
+            task: z.string(),
+            pin: z.string(),
+          })
+          .parse(input);
+        if (binding.tenant !== proof.policy.organization) throw Error();
+        const assignments = (proof.policy.decisions ?? []).filter(
+          (row) => row.task === binding.task && row.pin === binding.pin,
+        );
+        if (
+          new Set(
+            assignments.map((row) =>
+              JSON.stringify([row.product, row.project]),
+            ),
+          ).size > 1 ||
+          assignments.length > 5 ||
+          new Set(assignments.map((row) => row.record)).size !==
+            assignments.length
+        )
+          throw Error();
+        const items = [];
+        let deadline = proof.policy.expires;
+        for (const row of assignments) {
+          const { sourceTask, confirmed, pin, sourceDigest, ...target } = row;
+          if (sourceDigest !== proof.policy.sourceDigest) throw Error();
+          const query = {
+            ...target,
+            producer: binding.tenant,
+            destination: "local" as const,
+          };
+          const a = access(proof, query);
+          if (
+            !a.current ||
+            confirmed > proof.now ||
+            ports.clock() >= confirmed + 90 * 86400
+          )
+            throw Error();
+          const indexed = new Set(store.list());
+          for (const id of a.valid.keys())
+            if (!indexed.has(id)) a.valid.delete(id);
+          const item = a.valid.get(row.record);
+          // Derived summaries and instructions never become project decisions.
+          if (!item || item.kind !== "rule" || item.sources.length)
+            throw Error();
+          project(a.valid, a.policy, actor, { ...query, task: sourceTask });
+          deadline = Math.min(deadline, item.expires, confirmed + 90 * 86400);
+          items.push({
+            record: row.record,
+            sourceTask,
+            confirmed,
+            value: item.value,
+          });
+          a.finish(null);
+        }
+        const finalTime = z.int().min(proof.now).parse(ports.clock());
+        if (
+          finalTime >= deadline ||
+          new TextEncoder().encode(JSON.stringify(items)).length > 3500
+        )
+          throw Error();
+        return { status: "allowed", items } as const;
+      }),
     backup: () =>
       guard((proof) => {
         const a = access(proof);

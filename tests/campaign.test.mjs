@@ -12,7 +12,7 @@ import {
 } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
-import { hosts } from "../dist/index.js";
+import { executionClients as hosts } from "../dist/index.js";
 import { panel } from "./observation-fixture.mjs";
 import { campaign, scan } from "../scripts/campaign.mjs";
 import { fingerprint } from "../scripts/catalog.mjs";
@@ -110,8 +110,8 @@ async function setup(t, fault) {
                 unitCents: 1,
                 ceiling: 0,
                 stageLimit: 0,
-                attempts: 300,
-                stall: 300,
+                attempts: 360,
+                stall: 360,
                 limits,
                 stageLimits: limits,
                 approval: null,
@@ -228,7 +228,7 @@ async function setup(t, fault) {
   return { calls, workspaces, input };
 }
 describe("Operator campaign", () => {
-  it("P49-01 Given all four synthetic drivers, when rehearsing every profile, then reserve each turn and withhold live credit", async (t) => {
+  it("P49-01 Given all five synthetic drivers, when rehearsing every profile, then reserve each turn and withhold live credit", async (t) => {
     // Given
     const { input, calls, workspaces } = await setup(t);
     // When
@@ -239,10 +239,10 @@ describe("Operator campaign", () => {
       "rehearsed",
       JSON.stringify([result, calls.length]),
     );
-    assert.equal(result.completed, 48);
+    assert.equal(result.completed, 60);
     assert(!result.batch);
-    assert.equal(new Set(calls).size, 288);
-    assert.equal(new Set(workspaces).size, 48);
+    assert.equal(new Set(calls).size, 360);
+    assert.equal(new Set(workspaces).size, 60);
     assert(!workspaces.some((p) => existsSync(p)));
   });
   it("P49-02 Given an unverified workspace or exhausted allowance, when preparing the first request, then make no calls", async (t) => {

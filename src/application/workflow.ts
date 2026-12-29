@@ -1,4 +1,15 @@
-import { beforeDelivery, type ReviewPort } from "./review.js";
+import {
+  requireRefinement,
+  requirePlanning,
+  type RefinementPort,
+} from "./refinement.js";
+import { challengers, planners } from "../domain/refinement.js";
+import {
+  attestedSpecialists,
+  beforeDelivery,
+  type ReviewPort,
+} from "./review.js";
+import { specialistPlan } from "../domain/review.js";
 import { z } from "zod";
 import {
   workflowSchema,
@@ -72,6 +83,13 @@ type State = {
   stage: Stage;
   status: Status;
   review: "pending" | "approved" | "skip";
+  parentPin?: string;
+  decisionPin?: string;
+  refinement?: string;
+  planningDecision?: string;
+  experiencePin?: string;
+  integrationInputs?: string;
+  reviewed?: { digest: string; signer: string };
   sequence: number;
   lease: number;
   until: number;
@@ -97,11 +115,34 @@ export type Journal = {
   transaction<T>(fn: () => T): T;
   state(task: string): State | undefined;
   pool(task: string): Pool | undefined;
-  append(state: State, root: string, pool: Pool, entry: unknown): void;
+  append(
+    state: State,
+    root: string,
+    pool: Pool,
+    entry: unknown,
+    blind: boolean,
+  ): void;
   history(task: string): unknown[];
   close(): void;
 };
 export type Authority = {
+  continuity?:
+    | {
+        matches(checkout: string): boolean;
+        decisions(binding: { tenant: string; task: string; pin: string }):
+          | { status: "held" }
+          | {
+              status: "allowed";
+              items: {
+                record: string;
+                sourceTask: string;
+                confirmed: number;
+                value: string;
+              }[];
+            };
+      }
+    | undefined;
+  refinement?: RefinementPort | undefined;
   review?: ReviewPort | undefined;
   now(): number;
   current(task: string): string | null;
@@ -163,14 +204,15 @@ export function workflow(ports: Ports) {
     )
       throw Error();
   }
-  function root(s: State, now: number) {
+  function root(s: State, now: number, requireSameStage = true) {
     if (!s.plan.parent) return s;
     const p = load(s.plan.parent);
     check(p, now);
     if (
       p.plan.parent ||
       p.status !== "active" ||
-      p.stage !== s.stage ||
+      s.parentPin !== p.pin ||
+      (requireSameStage && p.stage !== s.stage) ||
       p.plan.tenant !== s.plan.tenant ||
       p.plan.policy !== s.plan.policy ||
       p.plan.tree !== s.plan.tree
@@ -178,12 +220,171 @@ export function workflow(ports: Ports) {
       throw Error();
     return p;
   }
-  function save(s: State, p: State, pool: Pool, entry: unknown) {
+  function featureDigest(s: State) {
+    if (s.plan.mode !== "feature") return;
+    const current = requireRefinement(
+      { task: s.plan.task, pin: s.pin, revision: s.plan.tree },
+      s.plan.actor,
+      ports.refinement,
+      ports.hash,
+    );
+    if (s.stage !== "discovery" && current !== s.refinement)
+      throw Error("Changed feature decision");
+    return current;
+  }
+  function planningDigest(s: State) {
+    if (s.plan.mode !== "feature") return;
+    if (!s.refinement) throw Error("Missing feature choice");
+    const current = requirePlanning(
+      {
+        task: s.plan.task,
+        pin: s.pin,
+        revision: s.plan.tree,
+        decision: s.refinement,
+      },
+      s.plan.actor,
+      ports.refinement,
+      ports.hash,
+    );
+    if (s.stage === "specification") s.experiencePin = current.experience;
+    else if (
+      current.decision !== s.planningDecision ||
+      current.experience !== s.experiencePin
+    )
+      throw Error("Changed prototype decision");
+    return current.decision;
+  }
+  function checkParent(s: State, p: State, now: number) {
+    if (s === p) return;
+    check(p, now);
+    if (
+      s.parentPin !== p.pin ||
+      p.status !== "active" ||
+      (p.plan.mode === "feature" && !p.planningDecision)
+    )
+      throw Error("Stale parent");
+    featureDigest(p);
+    planningDigest(p);
+  }
+  function reviewBinding(s: State) {
+    return {
+      task: s.plan.task,
+      revision: s.plan.tree,
+      pin: s.pin,
+      author: s.plan.actor,
+    };
+  }
+  function integrationInputs(s: State) {
+    const rows = attestedSpecialists(reviewBinding(s), ports.review);
+    if (
+      s.plan.mode === "feature" &&
+      ports.hash(rows.find((row) => row.role === "ux")?.experience?.plan) !==
+        s.experiencePin
+    )
+      throw Error("Experience plan drift");
+    return ports.hash(rows);
+  }
+  function currentStage(job: { task: string; pin: string }, stage: Stage) {
+    const s = load(job.task);
+    const now = z.int().nonnegative().parse(ports.now());
+    check(s, now);
+    if (s.status !== "active" || s.stage !== stage || s.pin !== job.pin)
+      return false;
+    if (s.plan.parent) checkParent(s, load(s.plan.parent), now);
+    if (stage !== "discovery") featureDigest(s);
+    if (stage === "verification" || stage === "review") planningDigest(s);
+    if (stage === "review" && s.integrationInputs !== integrationInputs(s))
+      return false;
+    return true;
+  }
+  // A partial handoff cannot undo a committed transition. Reconcile uncertain sends before retrying.
+  function handoff<T extends { task: string; pin: string }>(
+    jobs: T[],
+    stage: Stage,
+    enqueue: ((job: T) => boolean) | undefined,
+  ) {
+    if (!enqueue) return "pending";
+    for (const job of jobs) {
+      try {
+        if (
+          !currentStage(job, stage) ||
+          enqueue({ ...job }) !== true ||
+          !currentStage(job, stage)
+        )
+          return "reconcile";
+      } catch {
+        return "reconcile";
+      }
+    }
+    return "queued";
+  }
+  function save(
+    s: State,
+    p: State,
+    pool: Pool,
+    entry: unknown,
+    inputs?: string,
+  ) {
     s.sequence++;
-    j.append(s, p.plan.task, pool, entry);
+    j.append(s, p.plan.task, pool, entry, Boolean(p.plan.evaluation));
     return {
       status: s.status,
       stage: s.stage,
+      ...(s.stage === "discovery" &&
+      s.status === "active" &&
+      s.plan.mode === "feature"
+        ? {
+            challenges: challengers.map((c) => ({
+              ...c,
+              phase: "discovery" as const,
+              task: s.plan.task,
+              pin: s.pin,
+              revision: s.plan.tree,
+              access: "read-only" as const,
+            })),
+          }
+        : {}),
+      ...(s.stage === "specification" &&
+      s.status === "active" &&
+      s.plan.mode === "feature" &&
+      s.refinement
+        ? {
+            planningAssignments: planners.map((c) => ({
+              ...c,
+              phase: "specification" as const,
+              decision: s.refinement!,
+              task: s.plan.task,
+              pin: s.pin,
+              revision: s.plan.tree,
+              access: "read-only" as const,
+            })),
+            prototypeOffer: {
+              required: true,
+              decision: s.refinement,
+              task: s.plan.task,
+              revision: s.plan.tree,
+              pin: s.pin,
+            },
+          }
+        : {}),
+      ...((s.stage === "verification" || (s.stage === "review" && inputs)) &&
+      s.status === "active"
+        ? {
+            assignments: specialistPlan
+              .filter(
+                (item) =>
+                  (item.role === "integration") === (s.stage === "review"),
+              )
+              .map((item) => ({
+                ...item,
+                ...(inputs ? { inputs } : {}),
+                task: s.plan.task,
+                revision: s.plan.tree,
+                pin: s.pin,
+                access: "read-only" as const,
+              })),
+          }
+        : {}),
       review: s.review,
       pending: pool.pending?.attempt ?? null,
       ticket: {
@@ -195,7 +396,7 @@ export function workflow(ports: Ports) {
     };
   }
   function start(input: unknown) {
-    return guard((now) => {
+    const state = guard((now) => {
       const plan = workflowSchema.parse(input);
       validateGraph(plan.artifacts);
       const old = j.state(plan.task);
@@ -223,6 +424,7 @@ export function workflow(ports: Ports) {
       const p = plan.parent ? load(plan.parent) : s;
       if (plan.parent) {
         check(p, now);
+        s.parentPin = p.pin;
         if (
           p.plan.parent ||
           p.plan.tenant !== plan.tenant ||
@@ -242,6 +444,15 @@ export function workflow(ports: Ports) {
       if (pool.pending) throw Error();
       return save(s, p, pool, { type: "start", at: now });
     });
+    if (!("challenges" in state) || !state.challenges) return state;
+    return {
+      ...state,
+      discoveryHandoff: handoff(
+        state.challenges,
+        "discovery",
+        ports.refinement?.enqueue?.bind(ports.refinement),
+      ),
+    };
   }
   // A superseded or expired task cannot issue a new action. Only an independently
   // witnessed resolution can close its last unknown attempt.
@@ -291,6 +502,47 @@ export function workflow(ports: Ports) {
       return save(s, p, pool, { ...facts, proof: witness, at: now });
     });
   }
+  function readDecisions(s: State, parent: State) {
+    const binding = { tenant: s.plan.tenant, task: s.plan.task, pin: s.pin };
+    const shared =
+      !parent.plan.evaluation && !s.plan.evaluation && ports.continuity
+        ? ports.continuity.decisions(binding)
+        : undefined;
+    if (shared?.status === "held") throw Error();
+    const items = shared?.items ?? [];
+    if (s.decisionPin && s.decisionPin !== ports.hash(items))
+      throw Error("Replan changed decisions");
+    return items;
+  }
+  function projection(s: State, now: number) {
+    check(s, now);
+    const parent = root(s, now, false);
+    const pool = j.pool(parent.plan.task);
+    if (
+      !pool ||
+      !["active", "interrupted"].includes(s.status) ||
+      s.stage === "complete"
+    )
+      throw Error();
+    const items = readDecisions(s, parent);
+    const end = z.int().min(now).parse(ports.now());
+    check(s, end);
+    root(s, end, false);
+    return {
+      authorized: false as const,
+      stage: s.stage,
+      revision: s.plan.revision,
+      sequence: s.sequence,
+      decisions: items,
+      next: pool.pending
+        ? pool.pending.task === s.plan.task
+          ? "reconcile"
+          : "wait"
+        : s.until > end
+          ? "wait"
+          : "claim",
+    };
+  }
   function claim(task: string, identity: unknown, seconds: number) {
     return guard((now) => {
       const s = load(task);
@@ -314,15 +566,36 @@ export function workflow(ports: Ports) {
         return save(s, p, pool, { type: "expiry", at: now });
       }
       check(s, now);
+      const summary =
+        ports.continuity || s.decisionPin ? projection(s, now) : undefined;
+      if (summary?.decisions.length)
+        s.decisionPin = ports.hash(summary.decisions);
+      if (summary) {
+        now = z.int().min(now).parse(ports.now());
+        check(s, now);
+        if (!Number.isSafeInteger(now + seconds)) throw Error();
+      }
       s.status = "active";
       s.host = host;
       s.lease++;
       s.until = Math.min(now + seconds, s.plan.expires);
-      return save(s, p, pool, { type: "claim", at: now });
+      const result = save(s, p, pool, { type: "claim", at: now });
+      return summary
+        ? {
+            ...result,
+            continuity: {
+              ...summary,
+              sequence: s.sequence,
+              next: summary.next === "claim" ? "continue" : summary.next,
+            },
+          }
+        : result;
     });
   }
   function apply(token: Ticket, input: unknown) {
-    return guard((now) => {
+    let reviewStage: "verification" | "review" | undefined,
+      discovered = false;
+    const state = guard((now) => {
       const t = ticket.parse(token),
         event = events.parse(input);
       const s = load(t.task);
@@ -343,22 +616,55 @@ export function workflow(ports: Ports) {
         event.ranges = event.ranges.map(lineage);
       const phase = s.plan.task + "/" + s.stage;
       const counter = (pool.phases[phase] ??= counts(now));
-      const snapshot =
-        event.type === "advance" && s.stage === "review"
-          ? beforeDelivery(
-              {
-                task: s.plan.task,
-                revision: s.plan.tree,
-                pin: s.pin,
-                author: s.plan.actor,
-              },
-              ports.review,
-              event.choice === "skip",
-              event.proof.signer,
-            )
+      discovered = event.type === "advance" && s.stage === "discovery";
+      if (event.type === "advance") {
+        if (s.stage === "implementation") reviewStage = "verification";
+        if (s.stage === "verification") reviewStage = "review";
+      }
+      const writing =
+        event.type === "reserve" && event.request.action !== "read";
+      const validate = event.type === "advance" || writing;
+      const requireCurrentDecisions =
+        event.type === "reserve" || event.type === "advance";
+      if (requireCurrentDecisions && s.decisionPin) readDecisions(s, p);
+      const refinement = validate ? featureDigest(s) : undefined;
+      if (refinement) s.refinement = refinement;
+      const planningDecision =
+        validate && s.stage !== "discovery" ? planningDigest(s) : undefined;
+      if (planningDecision) s.planningDecision = planningDecision;
+      if (validate) checkParent(s, p, now);
+      const inputs =
+        reviewStage === "review" ? integrationInputs(s) : undefined;
+      if (inputs) s.integrationInputs = inputs;
+      const delivering =
+        validate && ["delivery", "observation", "learning"].includes(s.stage);
+      if (delivering && !s.reviewed)
+        throw Error("Missing prior specialist evidence");
+      const decision = delivering
+        ? { skip: s.review === "skip", signer: s.reviewed!.signer }
+        : event.type === "advance" && s.stage === "review"
+          ? { skip: event.choice === "skip", signer: event.proof.signer }
           : undefined;
-      const reviewDigest = snapshot ? ports.hash(snapshot) : undefined;
+      const readReview = () => {
+        if (!decision) return;
+        const reviewed = beforeDelivery(
+          reviewBinding(s),
+          ports.review,
+          decision.skip,
+          decision.signer,
+        );
+        if (
+          ports.hash(reviewed.specialists.slice(0, -1)) !== s.integrationInputs
+        )
+          throw Error("Changed integration inputs");
+        return ports.hash(reviewed);
+      };
+      const reviewDigest = readReview();
+      if (delivering && s.reviewed?.digest !== reviewDigest)
+        throw Error("Changed specialist evidence");
       if ("proof" in event) {
+        if (!delivering && reviewDigest)
+          s.reviewed = { digest: reviewDigest, signer: event.proof.signer };
         const { proof, ...facts } = event;
         if (
           ports.verify(
@@ -366,6 +672,9 @@ export function workflow(ports: Ports) {
               pin: s.pin,
               ticket: t,
               facts,
+              ...(refinement ? { refinement } : {}),
+              ...(planningDecision ? { planningDecision } : {}),
+              ...(inputs ? { integrationInputs: inputs } : {}),
               ...(reviewDigest ? { reviewDigest } : {}),
             }),
             structuredClone(proof),
@@ -407,6 +716,8 @@ export function workflow(ports: Ports) {
           s.status = "rejected";
           s.stage = "specification";
           s.review = "pending";
+          delete s.reviewed;
+          delete s.integrationInputs;
           s.until = 0;
         }
         if (event.type === "reserve") {
@@ -437,32 +748,79 @@ export function workflow(ports: Ports) {
           advance(s, event);
         }
       }
+      if (planningDecision && planningDecision !== planningDigest(s))
+        throw Error("Prototype evidence changed");
+      if (validate && refinement !== featureDigest(s))
+        throw Error("Feature evidence changed");
+      if (requireCurrentDecisions && s.decisionPin) readDecisions(s, p);
       const end = z.int().min(now).parse(ports.now());
+      if (validate) checkParent(s, p, end);
       check(s, end);
       if (end >= s.until && s.status === "active") throw Error();
-      if (event.type === "reserve") {
-        root(s, end);
-        if (!ports.safe(event.request)) throw Error();
-      }
-      return save(s, p, pool, {
-        ...event,
-        ...(reviewDigest ? { reviewDigest } : {}),
-        at: now,
-      });
+      if (event.type === "reserve") root(s, end);
+      // The last authority check can revoke a receipt. Keep physical path validation last.
+      if (
+        (inputs && inputs !== integrationInputs(s)) ||
+        readReview() !== reviewDigest
+      )
+        throw Error("Specialist evidence changed during verification");
+      if (event.type === "reserve" && !ports.safe(event.request)) throw Error();
+      return save(
+        s,
+        p,
+        pool,
+        {
+          ...event,
+          ...(planningDecision ? { planningDecision } : {}),
+          ...(inputs ? { integrationInputs: inputs } : {}),
+          ...(refinement ? { refinement } : {}),
+          ...(reviewDigest ? { reviewDigest } : {}),
+          at: now,
+        },
+        inputs,
+      );
     });
+    if (
+      discovered &&
+      "planningAssignments" in state &&
+      state.planningAssignments
+    )
+      return {
+        ...state,
+        planningHandoff: handoff(
+          state.planningAssignments,
+          "specification",
+          ports.refinement?.enqueue?.bind(ports.refinement),
+        ),
+      };
+    if (!reviewStage || !("assignments" in state) || !state.assignments)
+      return state;
+    return {
+      ...state,
+      handoff: handoff(
+        state.assignments,
+        reviewStage,
+        ports.review?.enqueue?.bind(ports.review),
+      ),
+    };
   }
   return {
     start,
     claim,
     apply,
     recover,
+    resume: (task: string) => guard((now) => projection(load(task), now)),
     history: (task: string) => j.history(key.parse(task)),
     close: () => j.close(),
   };
 }
 function advance(s: State, e: Extract<Event, { type: "advance" }>) {
   if (s.stage === "baseline" || s.stage === "review") {
-    if (!e.choice || e.proof.signer === s.plan.actor) throw Error();
+    if (
+      !e.choice ||
+      e.proof.signer.toLowerCase() === s.plan.actor.toLowerCase()
+    )
+      throw Error();
     if (s.stage === "review") s.review = e.choice;
   } else if (e.choice) throw Error();
   if (s.stage === "implementation") {

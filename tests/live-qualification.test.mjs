@@ -4,7 +4,7 @@ import { writeFileSync, mkdtempSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { hosts } from "../dist/index.js";
+import { executionClients as hosts } from "../dist/index.js";
 import { materialize } from "../scripts/plugins.mjs";
 import { metricPin as pin } from "../scripts/metric-gate.mjs";
 import {
@@ -21,7 +21,7 @@ it("P45-01 Given independent observation fixtures, when reconciling the complete
   // When
   const report = check(batch);
   // Then
-  assert.equal(report.rows.length, 48);
+  assert.equal(report.rows.length, 60);
   assert.deepEqual(report.qualified, hosts);
   assert.equal(report.complete, true);
   assert.equal(report.authorized, false);
@@ -78,7 +78,7 @@ it("P45-04 Given a skipped review, when grading the session, then reject the aff
   const result = check(b);
   // Then
   assert.equal(result.rows[0].status, "FAIL");
-  assert.equal(result.qualified.length, 3);
+  assert.equal(result.qualified.length, hosts.length - 1);
 });
 function temporary(fn) {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "observations-")));

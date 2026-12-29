@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { hosts } from "../dist/index.js";
+import { executionClients as hosts } from "../dist/index.js";
 import { fixtureProfiles } from "../scripts/fixtures.mjs";
 import { panel, grade } from "../scripts/model-decisions.mjs";
 import { metricPin as pin } from "../scripts/metric-gate.mjs";
@@ -38,8 +38,8 @@ describe("Local decision panel", () => {
     // When
     const inputs = plan.map((r) => r.input);
     // Then
-    assert.equal(inputs.length, 432);
-    assert.equal(new Set(inputs.map((x) => x.id)).size, 432);
+    assert.equal(inputs.length, 540);
+    assert.equal(new Set(inputs.map((x) => x.id)).size, 540);
     for (const row of inputs)
       assert.deepEqual(Object.keys(row), ["id", "system", "user"]);
     for (const family of fixtureProfiles()) {
@@ -64,13 +64,13 @@ describe("Local decision panel", () => {
     // When
     const report = grade(observations, source);
     // Then
-    assert.equal(report.correct, 432);
+    assert.equal(report.correct, 540);
     assert.equal(report.liveQualified, false);
     assert.equal(report.authorized, false);
     assert.equal(qualify(report, source).complete, false);
     for (const host of hosts) assert.equal(report.counts[host].total, 108);
     for (const family of fixtureProfiles())
-      assert.equal(report.counts[family].total, 36);
+      assert.equal(report.counts[family].total, 45);
   });
   it("P64-03 Given a single bad decision, when all others pass, then retain the miss and fail the panel", () => {
     // Given
@@ -80,9 +80,9 @@ describe("Local decision panel", () => {
     const report = grade(observations, source);
     // Then
     assert.equal(report.status, "FAIL");
-    assert.equal(report.correct, 431);
+    assert.equal(report.correct, 539);
     assert.equal(report.misses.length, 1);
-    assert.equal(report.counts.discover.correct, 47);
+    assert.equal(report.counts.discover.correct, 59);
   });
   it("P64-04 Given stale or duplicate evidence, when checking the model or task binding, then refuse the panel", () => {
     // Given

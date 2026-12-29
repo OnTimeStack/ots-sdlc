@@ -88,10 +88,10 @@ it("P46-01 Given all offline checks, when live and runtime proof is absent, then
   // Then
   assert.equal(result.offline, true);
   assert.equal(result.blocked, true);
-  assert.equal(result.liveMissing.length, 48);
+  assert.equal(result.liveMissing.length, 60);
   assert.deepEqual(
     Object.values(m.totals).map((r) => r.passed),
-    [12, 120, 192, 48, 384, 48,84,768],
+    [12, 120, 192, 60, 384, 48,84,768],
   );
 });
 it("P46-02 Given an incomplete run, when a diagnostic is repeated or misplaced, then fail the mandatory check", () => {

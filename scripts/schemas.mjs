@@ -2,9 +2,10 @@ import { verifyInventory } from "./coverage.mjs";
 import { readFileSync, writeFileSync } from "node:fs";
 import { z } from "zod";
 import {
+  experiencePlan,
+  experienceReport,
   feedbackInput,
   monitoringWindow,
-  orcaInput,
   delegationBatch,
   securityPolicy,
   securityBatch,
@@ -41,9 +42,10 @@ import {
   contextSchema,
 } from "../dist/index.js";
 const contracts = {
+  "experience-plan.v1": experiencePlan,
+  "experience-report.v1": experienceReport,
   "feedback.v1": feedbackInput,
   "monitoring-window.v1": monitoringWindow,
-  "orca.v1": orcaInput,
   "delegation.v1": delegationBatch,
   "security-policy.v1": securityPolicy,
   "security-evidence.v1": securityBatch,

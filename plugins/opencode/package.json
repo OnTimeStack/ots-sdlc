@@ -1,0 +1,7 @@
+{
+  "name": "ots-sdlc-opencode",
+  "private": true,
+  "version": "0.3.0",
+  "type": "module",
+  "exports": { ".": "./index.js" }
+}

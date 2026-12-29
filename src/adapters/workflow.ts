@@ -1,3 +1,4 @@
+import { comparisonSchema } from "../domain/refinement.js";
 import { DatabaseSync } from "node:sqlite";
 import { createHash } from "node:crypto";
 import { lstatSync, realpathSync, openSync, closeSync } from "node:fs";
@@ -13,10 +14,18 @@ import { workflowSchema, type Effect } from "../domain/workflow.js";
 function hash(value: unknown) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
 }
+export function comparisonPin(input: unknown) {
+  return hash(comparisonSchema.parse(input));
+}
 export function planPin(value: unknown) {
   return hash(workflowSchema.parse(value));
 }
-function journal(root: string, binding: string): Journal {
+type Observer = {
+  record(input: unknown, terminal?: boolean): boolean;
+  matches(checkout: string): boolean;
+};
+function journal(root: string, binding: string, audit?: Observer): Journal {
+  let pending: { event: unknown; last: boolean } | undefined;
   const file = join(root, "workflow.sqlite");
   for (let dir = root; ; dir = dirname(dir)) {
     if (lstatSync(join(dir, ".git"), { throwIfNoEntry: false }))
@@ -68,21 +77,34 @@ function journal(root: string, binding: string): Journal {
       .get(name);
     return row ? JSON.parse(String(row[column])) : undefined;
   }
+  function observe() {
+    if (!pending || !audit) return;
+    // Diagnostics cannot roll back or veto a committed workflow transition.
+    const { event, last } = pending;
+    pending = undefined;
+    try {
+      audit.record(event, last);
+    } catch {
+      /* Independent optional storage. */
+    }
+  }
   return {
     state: (name) => last("state", name),
     pool: (name) => last("pool", name),
     transaction(fn) {
+      pending = undefined;
       db.exec("BEGIN IMMEDIATE");
       try {
         const result = fn();
         db.exec("COMMIT");
+        observe();
         return result;
       } catch {
         db.exec("ROLLBACK");
         throw Error();
       }
     },
-    append(s, root, pool, event) {
+    append(s, root, pool, event, blind) {
       db.prepare(
         "INSERT INTO events(task,seq,root,state,pool,event) VALUES(?,?,?,?,?,?)",
       ).run(
@@ -93,6 +115,21 @@ function journal(root: string, binding: string): Journal {
         JSON.stringify(pool),
         JSON.stringify(event),
       );
+      if (audit && s.host && !blind && !s.plan.evaluation)
+        pending = {
+          event: {
+            task: s.plan.task,
+            pin: s.pin,
+            run: s.host.run,
+            sequence: s.sequence,
+            stage: s.stage,
+            type: (event as { type: string }).type,
+            ...(s.host.model ? { modelDigest: hash(s.host.model) } : {}),
+          },
+          last:
+            s.stage === "complete" ||
+            ["cancelled", "expired", "rejected"].includes(s.status),
+        };
     },
     history(name) {
       return db
@@ -132,11 +169,19 @@ export function physical(root: string, name: string, create = false) {
   return false;
 }
 export function openWorkflow(
-  options: Authority & { checkout: string; directory: string },
+  options: Authority & {
+    checkout: string;
+    directory: string;
+    audit?: Observer;
+  },
 ) {
   const { checkout, directory } = options;
   const identity = identify(checkout);
   identify(directory);
+  if (options.continuity && options.continuity.matches(checkout) !== true)
+    throw Error("Context scope mismatch");
+  if (options.audit && !options.audit.matches(checkout))
+    throw Error("Audit scope mismatch");
   if (
     checkout === directory ||
     checkout.startsWith(directory + sep) ||
@@ -151,10 +196,12 @@ export function openWorkflow(
     );
   }
   return workflow({
+    continuity: options.continuity,
     review: options.review,
+    refinement: options.refinement,
     safe,
     hash,
-    journal: journal(directory, hash(identity)),
+    journal: journal(directory, hash(identity), options.audit),
     now: () => options.now(),
     verify: (binding, proof) => options.verify(binding, proof),
     current: (task) =>

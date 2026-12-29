@@ -129,6 +129,20 @@ export const registrySchema = z.strictObject({
   manager: id,
   identities: z.array(z.strictObject({ id, root: identity })).max(256),
   grants: z.array(grant).max(512),
+  // Only the independently pinned registry can confirm reuse on a receiving plan.
+  decisions: z
+    .array(
+      z.strictObject({
+        ...target,
+        sourceTask: id,
+        sourceDigest: digest,
+        record: id,
+        confirmed: integer,
+        pin: digest,
+      }),
+    )
+    .max(512)
+    .optional(),
   revoked: unique,
   contaminated: unique,
   caps: z.array(dimension).max(128),

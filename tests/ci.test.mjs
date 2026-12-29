@@ -6,6 +6,7 @@ import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { verifyRange } from "../scripts/signed-range.mjs";
+import { specialistFixture } from "./specialist-fixture.mjs";
 const cwd = mkdtempSync(join(tmpdir(), "signed-test-"));
 after(() => rmSync(cwd, { recursive: true, force: true }));
 const { privateKey, publicKey: key } = generateKeyPairSync("ed25519");
@@ -37,6 +38,14 @@ const base = git("rev-parse", "HEAD");
 mkdirSync(join(cwd, "docs"));
 const write = (name, data) => writeFileSync(join(cwd, name), data);
 write("test.mjs", "export {}");
+const host = generateKeyPairSync("ed25519");
+function specialists(head, task, keys = host, mutate) {
+  return specialistFixture(
+    { scope: "range", repository: "123", revision: head, base, task },
+    keys,
+    mutate,
+  );
+}
 function pair({
   skip = true,
   mixed = false,
@@ -111,14 +120,43 @@ function pair({
       path,
     );
   commit("implementation", mixed ? !skip : skip);
-  return { cwd, base, head: parent, repository: "123", publicKey, baseline };
+  const { publicKey: specialistKey, proof } = specialists(parent, task);
+  return {
+    cwd,
+    base,
+    head: parent,
+    repository: "123",
+    publicKey,
+    baseline,
+    specialistKey,
+    specialistProofs: { [task]: proof },
+  };
 }
 describe("Signed change verification", () => {
   it("P18-01 Given a signed skip, when checking the range, then neither signature counts as approval", () => {
     // Given
     const input = pair();
+    const sameSigner = specialists(input.head, "DEMO-01", {
+      publicKey: key,
+      privateKey,
+    });
     // When
     const result = verifyRange(input);
+    const missing = () => verifyRange({ ...input, specialistProofs: {} });
+    const cli = spawnSync(
+      process.execPath,
+      [resolve("scripts/signed-range.mjs"), input.repository, base, input.head],
+      {
+        cwd,
+        encoding: "utf8",
+        env: {
+          ...env,
+          OTS_REVIEW_PUBLIC_KEY: publicKey,
+          OTS_SPECIALIST_KEY: input.specialistKey,
+          OTS_SPECIALIST_PROOFS: JSON.stringify(input.specialistProofs),
+        },
+      },
+    );
     // Then
     assert.deepEqual(result, {
       status: "passed",
@@ -126,6 +164,16 @@ describe("Signed change verification", () => {
       signedReviews: 0,
       signedSkips: 2,
     });
+    assert.equal(cli.status, 0);
+    assert.deepEqual(JSON.parse(cli.stdout), result);
+    assert.throws(missing);
+    assert.throws(() =>
+      verifyRange({
+        ...input,
+        specialistKey: publicKey,
+        specialistProofs: { "DEMO-01": sameSigner.proof },
+      }),
+    );
   });
   for (const [id, label, fixture] of [
     ["13", "a missing unit contract", () => pair({ missingUnit: true })],
@@ -174,8 +222,25 @@ describe("Signed change verification", () => {
   it("P18-10 Given two tasks with different choices, when verifying the range, then preserve both dispositions", () => {
     // Given
     const input = pair({ task: "DEMO-02", parent: pair().head, skip: false });
+    const first = specialists(input.head, "DEMO-01").proof;
+    const proofs = { "DEMO-01": first, ...input.specialistProofs };
+    const original = JSON.parse(first.payload).rows[0];
+    const duplicates = ["receipt", "context", "output"].map(
+      (field) =>
+        specialists(input.head, "DEMO-02", host, (batch) => {
+          batch.rows[6][field] = original[field];
+        }).proof,
+    );
     // When
-    const result = verifyRange(input);
+    const result = verifyRange({ ...input, specialistProofs: proofs });
+    const missingSkip = () => verifyRange(input);
+    const missingReview = () =>
+      verifyRange({ ...input, specialistProofs: { "DEMO-01": first } });
+    const replay = () =>
+      verifyRange({
+        ...input,
+        specialistProofs: { ...proofs, "DEMO-02": first },
+      });
     // Then
     assert.deepEqual(result, {
       status: "passed",
@@ -183,6 +248,16 @@ describe("Signed change verification", () => {
       signedReviews: 2,
       signedSkips: 2,
     });
+    assert.throws(missingSkip);
+    assert.throws(missingReview);
+    assert.throws(replay);
+    for (const duplicate of duplicates)
+      assert.throws(() =>
+        verifyRange({
+          ...input,
+          specialistProofs: { ...proofs, "DEMO-02": duplicate },
+        }),
+      );
   });
   for (const [id, event] of [
     ["11", "pull_request"],
@@ -218,6 +293,8 @@ describe("Signed change verification", () => {
             GITHUB_EVENT_PATH: join(cwd, "event.json"),
             GITHUB_REPOSITORY_ID: "123",
             "INPUT_PUBLIC-KEY": publicKey,
+            "INPUT_SPECIALIST-KEY": p.specialistKey,
+            "INPUT_SPECIALIST-PROOFS": JSON.stringify(p.specialistProofs),
           },
         });
         // Then

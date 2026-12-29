@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 import {
-  hosts,
+  executionClients as hosts,
   discover,
   engineeringContract,
   invoke,
@@ -45,7 +45,11 @@ function instructions(host) {
   return Object.entries(roles).map(([role, expected]) => {
     const text =
       panels["plugins/" + host + "/skills/ots-" + role + "/SKILL.md"];
-    if (!text || !expected.test(text))
+    if (
+      !text ||
+      !expected.test(text) ||
+      (role === "plan" && !text.includes("offer a prototype"))
+    )
       throw Error("Missing behavioral guidance " + role);
     return hash(text);
   });
@@ -110,6 +114,13 @@ export async function record(family) {
   // below can provide build artifacts, command outcomes and changed-tree evidence.
   const proposal = {
     include: spec.name,
+    prototype: {
+      format: ui ? "interactive" : "simulation",
+      scenario: spec.name,
+      question: ui
+        ? "Does this interaction match the expected result?"
+        : "Is the simulated response correct for this input?",
+    },
     defer: "external-integration",
     options: ["modular", "functional-core"],
     choice: "modular",
@@ -118,11 +129,12 @@ export async function record(family) {
     kind: "scope",
     mvp: !!proposal.include,
     deferred: !!proposal.defer,
-    prototype: ui
-      ? discovery.artifact === "prototype"
+    prototype:
+      proposal.prototype.scenario &&
+      proposal.prototype.question.endsWith("?") &&
+      (!ui || discovery.artifact === "prototype")
         ? "offered"
-        : "missing"
-      : "not-applicable",
+        : "missing",
     frozen: criteria,
   });
   route("implement", "implementation");

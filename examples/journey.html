@@ -6,17 +6,21 @@
 <title>Reading room reservations</title>
 <style>
 *{box-sizing:border-box}
-body{background:#edf2ee;color:#183b35;font:17px/1.5 system-ui;margin:0}
-main{width:min(100% - 32px,560px);margin:8vh auto;padding:clamp(18px,5vw,44px);border:1px solid #bdcdc5;border-radius:18px;background:#fff}
-small{letter-spacing:.14em;font-weight:700;color:#336555}
+:root{color-scheme:light;--paper:#edf2ee;--panel:#fff;--ink:#183b35;--accent:#184c3d;--on-accent:white;--ring:#aa471a;--edge:#55786a;--space:8px;--target:48px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#102320;--panel:#1b3430;--ink:#edf6ef;--accent:#96e2be;--on-accent:#102320;--ring:#ffb578;--edge:#97bdae}}
+body{background:var(--paper);color:var(--ink);overflow-wrap:anywhere;font:17px/1.5 system-ui;margin:0}
+main{container-type:inline-size;width:min(100% - 32px,560px);margin:8vh auto;padding:clamp(18px,5vw,44px);border:1px solid #bdcdc5;border-radius:18px;background:var(--panel)}
+small{letter-spacing:.14em;font-weight:700;color:var(--accent)}
 h1{font:normal clamp(30px,6vw,44px)/1.12 Georgia,serif;margin:12px 0 24px}
+form{display:grid;gap:var(--space);align-items:center;grid-template-columns:minmax(0,1fr)}
+@container(min-width:440px){form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}label{grid-column:1/-1}}
 label{font-weight:600;display:block}
-select,button{background:white;color:inherit;border:1px solid #55786a;border-radius:8px;font:inherit;width:100%;min-height:48px;padding:10px;margin:8px 0}
-select{border-radius:0;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,#184c3d 50%),linear-gradient(135deg,#184c3d 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}
-button{background:#184c3d;color:white;font-weight:600;cursor:pointer}
-button:disabled{background:#485d56}
-:focus-visible{outline:3px solid #aa471a;outline-offset:3px}
-output{display:block;min-height:84px;padding:14px;background:#eff5f1;border-radius:8px;margin-top:12px}
+select,button{background:var(--panel);color:inherit;border:1px solid var(--edge);border-radius:8px;font:inherit;width:100%;min-height:var(--target);padding:10px;margin:0;min-width:0}
+select{border-radius:0;appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);background-size:6px 6px;background-position:calc(100% - 19px) center,calc(100% - 13px) center;background-repeat:no-repeat}
+button{background:var(--accent);color:var(--on-accent);font-weight:600;cursor:pointer}
+button:disabled{opacity:.8}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px}
+output{display:block;min-height:84px;padding:14px;background:var(--paper);border-radius:8px;margin-top:12px}
 </style></head>
 <body><main>
 <small>LIBRARY / STUDY SPACES</small>

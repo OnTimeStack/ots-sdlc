@@ -81,7 +81,12 @@ function fixture(tenant = "orchard") {
     refresh();
   }
   write();
-  const open = (actor = "reader", project = checkout, store = state) => {
+  const open = (
+    actor = "reader",
+    project = checkout,
+    store = state,
+    clock = () => 1800000000,
+  ) => {
     const handle = connect({
       actor,
       checkout: project,
@@ -89,7 +94,7 @@ function fixture(tenant = "orchard") {
       state: store,
       authority,
       current: () => live,
-      now: () => 1800000000,
+      now: clock,
     });
     cleanup.push(() => handle.close());
     return handle;
@@ -568,5 +573,114 @@ describe("Reviewed context projections", () => {
     assert.equal(draft.sourceChanged, true);
     assert.equal(draft.added, 0);
     assert.equal(f.read.get(f.query).status, "held");
+  });
+});
+
+function sharedRule() {
+  const f = fixture();
+  const pin = "a".repeat(64);
+  f.doc.revision++;
+  f.doc.records[0].kind = "rule";
+  const binding = {
+    sourceTask: "search",
+    sourceDigest: createHash("sha256")
+      .update(JSON.stringify(f.doc))
+      .digest("hex"),
+    task: "export",
+    record: "keyboard",
+    project: "web",
+    product: "garden",
+    purpose: "review",
+    contract: "controls",
+    confirmed: 1799999900,
+    pin,
+  };
+  f.registry.decisions = [binding];
+  f.registry.grants.push({ ...f.grant, task: "export" });
+  f.registry.epoch++;
+  f.write();
+  f.admin.promote(f.admin.preview());
+  const read = () =>
+    f.read.decisions({ task: "export", tenant: "orchard", pin });
+  return { f, read };
+}
+describe("Project decision continuity", () => {
+  it("P03-35 Given a confirmed project rule, when an eligible task resumes, then the reviewed source is reused", () => {
+    // Given
+    const { f, read } = sharedRule();
+    // When
+    const result = read();
+    // Then
+    assert.equal(result.items[0].value, f.doc.records[0].value);
+    assert.equal(result.items[0].sourceTask, "search");
+    assert.equal(f.read.get({ ...f.query, task: "export" }).status, "held");
+  });
+  it("P03-36 Given a shared decision, when a grant or the source is revoked, then a reopened reader cannot use it", () => {
+    // Given
+    const { f, read } = sharedRule();
+    assert.equal(read().items.length, 1);
+    // When
+    f.registry.revoked = ["keyboard"];
+    f.registry.epoch++;
+    f.refresh();
+    // Then
+    assert.equal(
+      f
+        .open()
+        .decisions({ task: "export", tenant: "orchard", pin: "a".repeat(64) })
+        .status,
+      "held",
+    );
+  });
+  it("P03-37 Given an exact decision binding, when either scope lacks permission, then the reader receives no decision", () => {
+    // Given
+    const { f, read } = sharedRule();
+    // When
+    f.registry.grants[0].deny = true;
+    f.registry.epoch++;
+    f.refresh();
+    // Then
+    assert.equal(read().status, "held");
+    f.registry.grants.reverse();
+    f.registry.grants[0].deny = true;
+    f.registry.grants[1].deny = false;
+    f.registry.epoch++;
+    f.refresh();
+    assert.equal(read().status, "held");
+  });
+});
+describe("Shared decision freshness", () => {
+  it("P03-38 Given a decision expiring during the read, when final authority is checked, then withhold the whole handoff", () => {
+    // Given
+    const { f } = sharedRule();
+    let tick = 0;
+    const deadline = f.registry.decisions[0].confirmed + 90 * 86400;
+    const reader = f.open("reader", f.checkout, f.state, () =>
+      ++tick > 2 ? deadline : deadline - 1,
+    );
+    // When
+    const result = reader.decisions({
+      task: "export",
+      tenant: "orchard",
+      pin: "a".repeat(64),
+    });
+    // Then
+    assert.equal(result.status, "held");
+    assert.ok(tick >= 3);
+  });
+});
+describe("Decision version binding", () => {
+  it("P03-39 Given a revised source under the same identifier, when the source is promoted again, then a past sharing decision cannot authorize the changed text", () => {
+    // Given
+    const { f, read } = sharedRule();
+    assert.equal(read().status, "allowed");
+    // When
+    f.doc.records[0].value = "Replace the previous format.";
+    f.doc.revision++;
+    f.registry.epoch++;
+    f.write();
+    f.admin.promote(f.admin.preview());
+    // Then
+    assert.equal(read().status, "held");
   });
 });

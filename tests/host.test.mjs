@@ -15,6 +15,7 @@ import { spawnSync } from "node:child_process";
 import {
   capabilities,
   hosts,
+  executionClients,
   adapterVersion,
   invoke,
   connectHost,
@@ -118,11 +119,24 @@ describe("host cases from 1", () => {
     // Given
     const f = fixture();
     // When
-    const result = hosts.map(
+    const result = executionClients.map(
       (id) => f.connect(host(id), temp()).dispatch(event).status,
     );
     // Then
-    assert.deepEqual(result, ["pass", "pass", "pass", "pass"]);
+    assert.deepEqual(result, ["pass", "pass", "pass", "pass", "pass"]);
+    for (const intent of [
+      "discover",
+      "plan",
+      "implement",
+      "review",
+      "fix",
+      "deliver",
+    ]) {
+      const route = invoke("ots_route", { intent });
+      assert.equal(route.needsTrustedHost, true);
+      assert.equal(route.specialistEvidence, "required-for-progression");
+      assert.equal(route.authorized, false);
+    }
   });
   it("P08-02 Given two event sources, when a Git notification repeats an editor action, then one call occurs", () => {
     // Given
@@ -547,5 +561,33 @@ describe("host cases from 35", () => {
     // Then
     assert.equal(result.status, "pending");
     assert.equal(f.state.calls, 0);
+  });
+});
+
+describe("Private status", () => {
+  it("P08-36 Given an isolated host, when checking continuity, then only non-content metadata leaves the host", () => {
+    // Given
+    let allowed = true;
+    const run = mcpSession({
+      current: () => allowed,
+      resume: () => ({
+        stage: "review",
+        next: "claim",
+        sequence: 3,
+        authorized: false,
+        decisions: ["private"],
+      }),
+    });
+    run(message(1, "initialize", { protocolVersion: "2025-11-25" }));
+    run(message(undefined, "notifications/initialized"));
+    const request = message(2, "tools/call", { name: "ots_continuity" });
+    // When
+    const response = run(request);
+    allowed = false;
+    // Then
+    assert.equal(JSON.parse(response.result.content[0].text).stage, "review");
+    assert.ok(!JSON.stringify(response).includes("private"));
+    assert.equal(run(request).error.code, -32602);
+    assert.equal(ready()(request).error.code, -32602);
   });
 });

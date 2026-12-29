@@ -5,6 +5,12 @@ inputs:
   public-key:
     description: Trusted base64 Ed25519 SPKI verification key
     required: true
+  specialist-key:
+    description: Independent trusted host Ed25519 SPKI verification key in base64
+    required: true
+  specialist-proofs:
+    description: JSON object of signed specialist proofs keyed by task ID for this pull request range
+    required: true
 runs:
   using: node24
   main: scripts/github.mjs

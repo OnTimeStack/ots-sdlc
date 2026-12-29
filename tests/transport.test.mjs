@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, writeFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { hosts } from "../dist/index.js";
+import { executionClients as hosts } from "../dist/index.js";
 import { generate } from "../scripts/marketplace.mjs";
 import { metricPin as pin } from "../scripts/metric-gate.mjs";
 import {
@@ -32,7 +32,7 @@ async function sample(t, fault) {
       function execute(r) {
         calls.push(r);
         assert.equal(r.host, host);
-        assert.equal(r.surface, host === "antigravity" ? "editor" : "cli");
+        assert.equal(r.surface, ["antigravity", "opencode"].includes(host) ? "editor" : "cli");
         assert.equal(r.thread, r.phase === "discover" ? null : thread);
         return {
           thread:
@@ -54,7 +54,9 @@ async function sample(t, fault) {
             isolated: true,
             includedOnly: true,
             observerReady: true,
-            ...(host === "codex" && fault !== "profile"
+            ...(host === "opencode" && fault !== "native"
+              ? { nativeRuntimeVerified: true } : {}),
+            ...(["codex", "opencode"].includes(host) && fault !== "profile"
               ? { disposablePluginProfile: true }
               : {}),
             expires: Date.now() + 60000,
@@ -119,13 +121,17 @@ it("P51-01 Given every host and profile, when the six protected turns execute, t
     assert(driver.finish(session));
     await driver.close();
   }
-  assert.equal(calls.length, 288);
+  assert.equal(calls.length, 360);
 });
 it("P51-02 Given a changed runtime or unavailable reservation, when opening a turn, then refuse without dispatch", async (t) => {
   // Given
   const missing = await sample(t, "profile");
   await assert.rejects(missing.open("codex", "java"));
+  await assert.rejects(missing.open("opencode", "java"));
   assert.equal(missing.calls.length, 0);
+  const unverified = await sample(t, "native");
+  await assert.rejects(unverified.open("opencode", "java"));
+  assert.equal(unverified.calls.length, 0);
   for (const mode of ["budget", "drift", "ambiguous"]) {
     const { open, calls, dir } = await sample(t, mode);
     const { send } = await open("codex", "java");

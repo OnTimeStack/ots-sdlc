@@ -1,3 +1,7 @@
+import {
+  simulatedExperience,
+  simulatedRefinement,
+} from "./refinement-fixture.mjs";
 import { milestone, simulatedReports } from "./rehearsal-evidence.mjs";
 import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,6 +12,7 @@ import {
   planPin,
   controls,
   trace,
+  specialistPlan,
 } from "../dist/index.js";
 import { metricPin as hash } from "./metric-gate.mjs";
 import { fixtureProfiles } from "./fixtures.mjs";
@@ -173,7 +178,25 @@ export function replay(project, work, omit) {
         b.ticket.task === task &&
         p.receipt === proof.receipt &&
         p.signer === proof.signer,
+      refinement: simulatedRefinement(),
       review: {
+        // Synthetic evidence restricted to this local workflow simulation.
+        specialists: (binding, stage) =>
+          specialistPlan
+            .slice(0, stage === "verification" ? -1 : undefined)
+            .map(({ role }) => ({
+              ...binding,
+              role,
+              ...simulatedExperience(role, binding.revision),
+              reviewer: "simulated-" + role,
+              context: hash([role, "context"]),
+              receipt: hash([role, "receipt"]),
+              output: hash([role, "output"]),
+              start: role === "integration" ? 3 : 1,
+              end: role === "integration" ? 4 : 2,
+              result: "pass",
+            })),
+        attestSpecialist: (row) => row.reviewer === "simulated-" + row.role,
         snapshot: (binding) => ({
           ...binding,
           version: 1,

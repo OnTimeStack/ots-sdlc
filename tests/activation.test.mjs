@@ -25,6 +25,9 @@ it("P55-01 Given a scoped setup grant on each official profile, when preparing t
           readFileSync(join(base, "AGENTS.md"), "utf8"),
           /Eval-Driven Design/,
         );
+        const guidance = readFileSync(join(base, "AGENTS.md"), "utf8");
+        assert.match(guidance, /auto prepare.*specialists\.implementationReady/);
+        assert.match(guidance, /Never start duplicate agents/);
         assert.match(next.evaluation.design, /^[a-f0-9]{64}$/);
       },
       "project-ci",

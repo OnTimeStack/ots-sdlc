@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { digest, key } from "./workflow.js";
-import { hosts, adapterVersion } from "./host-protocol.js";
+import { executionClients, adapterVersion } from "./host-protocol.js";
 export const guardrails = [
   "G01",
   "G02",
@@ -30,7 +30,7 @@ const scope = z.union([
   }),
   z.strictObject({
     ...common,
-    host: z.enum(hosts),
+    host: z.enum(executionClients),
     edition: z.enum(["manual", "directory"]),
     surface: z.enum(["cli", "editor"]),
     hostVersion: key,

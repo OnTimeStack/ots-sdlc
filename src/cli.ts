@@ -34,36 +34,6 @@ async function readReference(expected?: string) {
 
 async function main() {
   if (
-    process.argv.length === 6 &&
-    process.argv[2] === "orca" &&
-    process.argv[3] === "inspect"
-  ) {
-    const { inspectOrca } = await import("./adapters/orca.js");
-    const result = inspectOrca(
-      await readReference(),
-      { executable: process.argv[4]!, dataRoot: process.argv[5]! },
-      Math.floor(Date.now() / 1000),
-    );
-    console.log(JSON.stringify(result));
-    if (!result.pass) process.exitCode = 2;
-    return true;
-  }
-  if (
-    process.argv.length === 4 &&
-    process.argv[2] === "orca" &&
-    ["probe", "preview"].includes(process.argv[3]!)
-  ) {
-    const { orcaPreview, orcaProbe } = await import("./index.js");
-    const input = await readReference();
-    const result =
-      process.argv[3] === "probe"
-        ? orcaProbe(input)
-        : orcaPreview(input, Math.floor(Date.now() / 1000));
-    console.log(JSON.stringify(result));
-    if ("pass" in result ? !result.pass : !result.binding) process.exitCode = 2;
-    return true;
-  }
-  if (
     process.argv.length === 4 &&
     process.argv[2] === "feedback" &&
     process.argv[3] === "preview"

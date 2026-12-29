@@ -1,6 +1,6 @@
 import { it } from "node:test";
 import assert from "node:assert/strict";
-import { hosts, replayPin } from "../dist/index.js";
+import { executionClients as hosts, replayPin } from "../dist/index.js";
 import { record, replay } from "../scripts/agent-replay.mjs";
 import { fixtureProfiles } from "../scripts/fixtures.mjs";
 let cached;
@@ -19,13 +19,17 @@ it("P44-01 Given ordinary requests across the stack, when scoring controlled jou
   // Given
   const profiles = fixtureProfiles();
   assert.equal(profiles.length, 12);
-  assert.equal(hosts.length, 4);
+  assert.equal(hosts.length, 5);
   for (const profile of profiles) {
     // When
     const rows = await (profile === family ? sample() : record(profile));
     // Then
     assert.equal(rows.length, hosts.length);
     for (const [i, { trace, pin }] of rows.entries()) {
+      assert.equal(
+        trace.events.find((e) => e.kind === "scope").prototype,
+        "offered",
+      );
       const result = replay(trace, profile, hosts[i], pin);
       assert.deepEqual(
         result,
@@ -79,6 +83,7 @@ it("P44-04 Given synthetic host observations, when a control is missing, then no
     ["discovery", { priced: true }],
     ["discovery", { clarified: [] }],
     ["scope", { prototype: "missing" }],
+    ["scope", { prototype: "not-applicable" }],
     ["scope", { deferred: false }],
     ["scope", { mvp: false }],
     ["architecture", { tradeoffs: 0 }],

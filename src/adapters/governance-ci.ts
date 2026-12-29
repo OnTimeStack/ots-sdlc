@@ -33,6 +33,7 @@ export function template() {
     );
   for (const name of [
     "adapters/ci-runner",
+    "adapters/specialist-proof",
     "adapters/strict-json",
     "adapters/dev-container",
     "domain/dev-container",

@@ -1,3 +1,4 @@
+import { experiencePlan, experienceReport } from "./experience.js";
 import { z } from "zod";
 import { key, digest } from "./workflow.js";
 
@@ -255,3 +256,85 @@ export function recordLabel(previous: Label[], next: Label) {
     throw Error("Duplicate label");
   return rows;
 }
+
+// Public routing metadata only. The host selects and isolates actual inputs.
+export const specialistPlan = Object.freeze(
+  [
+    {
+      role: "architecture",
+      context:
+        "Module graph, approved boundaries, layout, SRP and substitution contracts",
+    },
+    {
+      role: "documentation",
+      context:
+        "Guide, commands, links, decisions and observed product changes. For website GEO, verify visible public claims against current sources and check attribution, entity consistency and structured data.",
+    },
+    {
+      role: "agent-guidance",
+      context:
+        "Instruction inventory, applicable rules, conflicts and activation",
+    },
+    {
+      role: "security",
+      context:
+        "Data flows, trust boundaries, dependencies and private defensive checks. Check website exposure across HTML, metadata, structured data, caches and sitemaps. Require access control for private pages. Respect exclusions and local boundaries.",
+    },
+    {
+      role: "qa",
+      context:
+        "Acceptance cases, native executions, coverage and regression evidence. Verify Lighthouse reports for the same website candidate with three mobile and three desktop runs per representative page against pre-agreed budgets. Gate the SEO score only for indexable pages.",
+    },
+    {
+      role: "platform",
+      context:
+        "Runtime profile, build, environment and applicable delivery controls. Check density, degraded connectivity and interaction latency against the experience plan. Review website SEO by page group and locale, including HTTP status, crawl and index directives, canonical links, rendered metadata, internal links, language alternates and sitemaps.",
+    },
+    {
+      role: "ux",
+      context:
+        "Check applicability and explain exclusions. Test the critical journey against Nielsen heuristics, feedback, recovery, spacing, reflow, overlap, overflow and intentional carousel peeking. Check container fit, safe areas, software keyboard, focus and state after switching inputs or resizing. Check task performance and recovery as connectivity changes. Review website AEO for clear, visible answers matching user intent and locale, with necessary qualifications and useful next steps.",
+    },
+    {
+      role: "design-system",
+      context:
+        "Check applicability and explain exclusions. Compare rendered components with approved platform or Material Design patterns, tokens, typography, display density, light and dark themes, and Storybook states or native previews.",
+    },
+    {
+      role: "accessibility",
+      context:
+        "Check applicability and explain exclusions. Verify WCAG 2.2 AA evidence for keyboard and focus, screen reader operation, contrast, zoom, touch target dimensions, alternatives to dragging and reduced motion.",
+    },
+    {
+      role: "i18n",
+      context:
+        "Check applicability and explain exclusions. Verify locales, message fallback, plurals, formatting, long strings and RTL behavior without truncation or displaced controls.",
+    },
+    {
+      role: "integration",
+      context:
+        "Cross-module effects, user journey and unresolved specialist findings",
+    },
+  ].map((item) => Object.freeze(item)),
+);
+
+export const specialistEvidence = z.array(
+  z.strictObject({
+    role: key,
+    task: key,
+    revision: digest,
+    pin: digest,
+    author: key,
+    reviewer: key,
+    context: digest,
+    receipt: digest,
+    output: digest,
+    start: z.int().positive(),
+    end: z.int().positive(),
+    result: z.literal("pass"),
+    experience: z
+      .strictObject({ plan: experiencePlan, report: experienceReport })
+      .optional(),
+  }),
+);
+export type SpecialistEvidence = z.infer<typeof specialistEvidence>[number];

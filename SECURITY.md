@@ -4,7 +4,7 @@ Send vulnerability reports privately to **diego.moraes+sdlc@ontimestack.com**. T
 
 Include the version, checksum, affected boundary, expected result and a synthetic reproduction. Omit credentials, prompts, traces, personal data and customer material. Never open a public issue containing sensitive details. Public distribution requires a verified private reporting channel and a responsible maintainer.
 
-Stop using affected builds, isolate outputs, revoke grants, review potential exposure and rotate exposed credentials through their issuers. Preserve minimal evidence. The maintainer should freeze distribution, assess scope, coordinate a reviewed fix and notify affected users through authorized channels. Only the RC8 beta is under evaluation. There is no support guarantee.
+Stop using affected builds, isolate outputs, revoke grants, review potential exposure and rotate exposed credentials through their issuers. Preserve minimal evidence. The maintainer should freeze distribution, assess scope, coordinate a reviewed fix and notify affected users through authorized channels. The 0.3.0 candidate is under evaluation. There is no support guarantee.
 
 ## Before opening distribution
 
