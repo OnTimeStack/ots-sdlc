@@ -26,6 +26,14 @@ export function replaceCatalog(document, replacement) {
 
 const groups = [
   [
+    "Blind operational autonomy",
+    "P70",
+    "Bind isolated attempts, native observations, negative controls and current specialist evidence.",
+    "P70-01",
+    "P70-02",
+    "Obtain independent live client observations in all three work types.",
+  ],
+  [
     "Protected Pages deployment",
     "P69",
     "Pin required publishers and check the latest protected revision before deploying static files.",
@@ -638,6 +646,7 @@ export function catalog(ids) {
           P67: "product-evidence",
           P68: "documented-commands",
           P69: "pages",
+          P70: "autonomy",
           P64: "model-decisions",
           P54: "engineering",
           P49: "campaign",

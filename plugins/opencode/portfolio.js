@@ -73,7 +73,13 @@ function fitsLifecycle(q, provider, request, critical) {
 export async function portfolioChoice(
   data,
   profile,
-  { home, controller = accountStatus, execute = false, lifecycle = false } = {},
+  {
+    home,
+    controller = accountStatus,
+    assignment,
+    execute = false,
+    lifecycle = false,
+  } = {},
 ) {
   const { model, policy, agent, sessionID } = data;
   const now = data.now ?? Date.now();
@@ -158,7 +164,12 @@ export async function portfolioChoice(
     const winner = rank(pool, critical);
     if (!winner) break;
     const delegated = winner.kind !== "existing";
-    const ticket = requestID();
+    const ticket =
+      lifecycle && assignment && winner.kind === "subscription"
+        ? createHash("sha256")
+            .update(JSON.stringify([sessionID, assignment, winner.id]))
+            .digest("hex")
+        : requestID();
     if (execute && delegated) {
       let ok = false;
       try {
@@ -198,6 +209,9 @@ export async function portfolioChoice(
       quality: winner.quality,
       usd: winner.usd,
       funding: winner.kind,
+      ...(execute && lifecycle && winner.kind === "subscription"
+        ? { subscriptionClaim: ticket }
+        : {}),
       delegated,
       input,
       output,

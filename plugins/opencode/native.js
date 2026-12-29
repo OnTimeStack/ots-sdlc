@@ -1,6 +1,6 @@
 import { attachCapture } from "./native-capture.js";
 import { greenfield, ownerGuidance } from "./native-greenfield.js";
-import { binding, openProject, nextLocal } from "./native-phases.js";
+import { advisoryStage, binding, openProject, nextLocal } from "./native-phases.js";
 import { verifiedTimeline } from "./native-workflow.js";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -12,7 +12,6 @@ import { protect } from "./native-budget.js";
 import { reviewCycle } from "./native-repair.js";
 import { specialists } from "./native-dispatch.js";
 import {
-  classify,
   discoveryHandoff,
   completed,
   terminalReceipt,
@@ -28,11 +27,11 @@ const instructions = {
   implementation:
     "Describe the observed local files, tests and open issues. Distinguish local review from formal authorization, CI and deployment. Explain that this local trial is immutable and a new planning session is needed to act on it. Never claim delivery approval or verified interface behavior from a domain check.",
   prototype:
-    "Conduct an interactive synthetic walkthrough in chat. Let the owner validate or revise it. No files were written. Request explicit architecture choice and permission for local implementation when appropriate.",
+    "Conduct an interactive synthetic walkthrough in chat. Let the owner validate or revise it. No files were written. After the walkthrough explain that the owner may request changes.",
   discovery:
     "Compare the simplest and alternative paths, main disagreement, risks and a small test that would reverse the ranking. Recommend one with reasons. Honor prior answers and delegated responsibilities. Keep open technical checks with the team. Explain how the team will verify them and state any limits. Never ask the owner to specify test methods, proof criteria or implementation details. Ask one decision at a time. A recommendation is not consent.",
   planning:
-    "The current local host supports dependency-free ECMAScript modules and static pages with separate scripts and styles through a local loopback server. Respect that boundary when comparing implementation options. Distinguish unsupported scope explicitly. Propose a smallest useful end-to-end release, exclusions, acceptance criteria, tradeoffs, architecture options and a concrete synthetic prototype before scope freeze. Ask the owner to choose architecture, request or decline a prototype and decide whether to implement locally. Do not treat interest as validation. For local permission ask for three separate sentences naming the architecture, declining or validating the demonstrated prototype, and authorizing local implementation. Keep unresolved answers in planning.",
+    "The current local host supports dependency-free ECMAScript modules and static pages with separate scripts and styles through a local loopback server. Respect that boundary when comparing implementation options. Distinguish unsupported scope explicitly. Propose a smallest useful end-to-end release, exclusions, acceptance criteria, tradeoffs, architecture options and a concrete synthetic prototype before scope freeze. Separate product alternatives from software architecture. Only offer supported architecture choices by name (modular or functional core). Ask first whether to try the proposed prototype. Never request validation of a demonstration that has not run. Do not treat interest as validation. End with only the concrete question of whether to try the prototype. Do not solicit implementation permission or provide an approval template in this phase. Keep unresolved answers in planning.",
   review:
     "Distinguish verification, specialist review, formal approval, CI and deployment. Explain observed failures, next correction and any evidence gap. Never issue an approval.",
 };
@@ -228,7 +227,7 @@ export async function native(ctx) {
         /\b(review|verify|audit|revise|verifique|regression|regressão|corrija|corrigir|bug|fix|falha)\b/i.test(
           text,
         ));
-    let stage = classify(text, state.stage, review);
+    let stage = advisoryStage(state, text, review, live);
     if (project.localDevelopment === true) {
       check(!state.build?.finished, "completed trial is immutable");
       const bound = binding(config, project, live);
@@ -377,6 +376,9 @@ export async function native(ctx) {
                 ? "Ask only the concrete owner choice that would resolve this."
                 : "Explain that the technical gate remains unresolved. Summarize the smallest next planning change. Do not suggest approval as a bypass.")
             : instructions[stage]) +
+          (stage === "prototype" ? (project.localDevelopment === true
+            ? " Only after the demonstration, explain the three separate decisions needed to proceed: architecture, explicit validation or decline of the prototype, and permission for local implementation."
+            : " This is an advisory preview only. Ask for feedback on the demonstration. Do not solicit write permission or promise implementation.") : "") +
           (handoff ? " " + handoff.instruction : "") +
           (stage === "implementation" ? ownerGuidance(checks) : "") +
           verifiedTimeline(rounds, reports) +
@@ -434,6 +436,7 @@ export async function native(ctx) {
       if (ticket.provider === "openai") {
         check(
           ticket.choice.funding === "subscription" &&
+            /^[0-9a-f]{64}$/.test(ticket.choice.subscriptionClaim) &&
             e.request.url === "https://api.openai.com/v1/responses" &&
             e.request.method === "POST" &&
             /^Bearer (?!sk-)\S+$/i.test(
@@ -450,6 +453,9 @@ export async function native(ctx) {
       ticket.log.append("transport", {
         sessionID: e.sessionID,
         claim: ticket.id,
+        ...(ticket.provider === "openai"
+          ? { subscriptionClaim: ticket.choice.subscriptionClaim }
+          : {}),
         model: ticket.model,
       });
     } catch (err) {

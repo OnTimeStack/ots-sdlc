@@ -316,7 +316,7 @@ Generated GitHub workflows require [product test results](docs/automation.md#nat
 <!-- capability results -->
 Offline checks covered 12 profiles, 84 lifecycle transitions, 768 failed or absent checkpoint observations, 384 missing or failed control scenarios, 120 workflow journeys, 192 injected faults, 48 regression cases and 60 simulated plugin scenarios. [Publication checks](docs/conformance.md#p46-release-policy) require separate native, container and live evidence.
 
-**61 test groups · 1292 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
+**62 test groups · 1338 registered cases.** [Case IDs](tests/cases.json) · [Coverage by group](contracts/capabilities.v1.json)
 
 <details>
 <summary>Full test inventory, case counts and platform limits</summary>
@@ -325,6 +325,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 
 | Runner and tests | Input | Cases | Constraint |
 | --- | --- | ---: | --- |
+| [Blind operational autonomy](tests/autonomy.test.mjs) | Bind isolated attempts, native observations, negative controls and current specialist evidence. | 43 | Obtain independent live client observations in all three work types. |
 | [Protected Pages deployment](tests/pages.test.mjs) | Pin required publishers and check the latest protected revision before deploying static files. | 7 | Validate the real environment, deployment and public bytes separately. |
 | [Documented command compatibility](tests/documented-commands.test.mjs) | Check local command targets and exact engine requirements without executing project instructions. | 6 | Rehearse commands separately in a trusted environment. |
 | [Product test execution](tests/product-evidence.test.mjs) | Bind isolated suites and protected native results to the inspected revision and profile. | 12 | Check the actual workers, scope and trusted publishers on the candidate SHA. |
@@ -332,7 +333,7 @@ All registered cases passed locally on macOS with Node 24.21.0. Each case counts
 | [Existing project audit](tests/project-audit.test.mjs) | Compare policy, agent guidance and product test configuration on each profile. | 4 | Verify test execution, builds and provider enforcement separately. |
 | [Model decision checks](tests/model-decisions.test.mjs) | Matched decisions, review controls and evidence isolation. | 11 | Offline scoring tests only. Run models and qualify clients separately. |
 | [Retired orchestration commands](tests/orca.test.mjs) | Reject obsolete CLI and library entry points. | 2 | Local checks only. Verify deployed enforcement independently. |
-| [OpenCode compatibility](tests/opencode.test.mjs) · [zed.test.mjs](tests/zed.test.mjs) · [delta.test.mjs](tests/delta.test.mjs) · [portfolio-pacing.test.mjs](tests/portfolio-pacing.test.mjs) · [regions.test.mjs](tests/regions.test.mjs) · [native-budget.test.mjs](tests/native-budget.test.mjs) · [native-checks.test.mjs](tests/native-checks.test.mjs) · [native-workflow.test.mjs](tests/native-workflow.test.mjs) · [client-contract.test.mjs](tests/client-contract.test.mjs) · [native-materialize.test.mjs](tests/native-materialize.test.mjs) · [native-observer.test.mjs](tests/native-observer.test.mjs) · [native-phases.test.mjs](tests/native-phases.test.mjs) | Check project skills, Git persistence, local MCP, native specialist routing, cost controls and retired installers. | 179 | Local checks only. Verify deployed enforcement independently. |
+| [OpenCode compatibility](tests/opencode.test.mjs) · [zed.test.mjs](tests/zed.test.mjs) · [delta.test.mjs](tests/delta.test.mjs) · [portfolio-pacing.test.mjs](tests/portfolio-pacing.test.mjs) · [regions.test.mjs](tests/regions.test.mjs) · [native-budget.test.mjs](tests/native-budget.test.mjs) · [native-checks.test.mjs](tests/native-checks.test.mjs) · [native-workflow.test.mjs](tests/native-workflow.test.mjs) · [client-contract.test.mjs](tests/client-contract.test.mjs) · [native-materialize.test.mjs](tests/native-materialize.test.mjs) · [native-observer.test.mjs](tests/native-observer.test.mjs) · [native-phases.test.mjs](tests/native-phases.test.mjs) | Check project skills, Git persistence, local MCP, native specialist routing, cost controls and retired installers. | 182 | Local checks only. Verify deployed enforcement independently. |
 | [Incident feedback](tests/feedback.test.mjs) | Connect verified findings to private lessons, scoped issues and recurring checks. | 6 | Local checks only. Verify deployed enforcement independently. |
 | [Optional observability](tests/monitoring.test.mjs) | Require complete daily signals and guard each scheduled read. | 8 | Local checks only. Verify deployed enforcement independently. |
 | [Scoped delegation](tests/delegation.test.mjs) | Compare specialists across frozen cases and limit handoff authority. | 6 | Local checks only. Verify deployed enforcement independently. |

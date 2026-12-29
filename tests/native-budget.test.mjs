@@ -627,3 +627,48 @@ it("P62-184 Given a completed renewal, when both the closed history and baseline
   // Then
   assert.throws(() => renew("preview", { current: 75000, proposed: 150000 }));
 });
+
+import { holdClientRequest } from "../plugins/opencode/native-budget.js";
+
+it("P62-192 Given two native budgets sharing a balance, when their combined holds exceed the balance, then deny the later call", async (t) => {
+  // Given
+  const { grant, data, file } = fixture(t);
+  await protect(request(), ticket, grant);
+  const first = JSON.parse(readFileSync(file)).data.paidMicroUSD;
+  data.credits.total_credits = (first * 1.5) / 1e6;
+  data.credits.total_usage = 0;
+  // When
+  const next = protect(
+    request(),
+    { ...ticket, id: "c".repeat(64) },
+    { ...grant, budget: "d".repeat(64) },
+  );
+  // Then
+  await assert.rejects(next);
+  assert.equal(JSON.parse(readFileSync(file)).data.paidMicroUSD, first);
+});
+it("P62-193 Given a continuing client grant, when reserving a new turn, then require an existing ledger and keep the original claims", async (t) => {
+  // Given
+  const { grant, file, calls } = fixture(t);
+  const hold = () =>
+    holdClientRequest({
+      grant,
+      id: "c".repeat(64),
+      authorization,
+      model: ticket.model,
+      output: 100,
+      signal: new AbortController().signal,
+      build: (provider) => ({ model: ticket.model, max_tokens: 100, provider }),
+    });
+  // When
+  await assert.rejects(hold());
+  assert.equal(calls.length, 0);
+  await protect(request(), ticket, grant);
+  const result = await hold();
+  // Then
+  const ledger = JSON.parse(readFileSync(file)).data;
+  assert.equal(ledger.claims.length, 2);
+  assert.equal(result.amount, ledger.claims[1].amount);
+  assert.equal(JSON.parse(result.body).provider.data_collection, "deny");
+  await assert.rejects(hold());
+});
